@@ -577,6 +577,19 @@ Grammar
                 </div>
 
 
+                {% if continue_url %}
+
+                    <a
+                        class="start-button"
+                        href="{{ continue_url }}"
+                        style="margin-top: 12px;"
+                    >
+                        Продолжить ещё →
+                    </a>
+
+                {% endif %}
+
+
             {% elif next_url %}
 
 

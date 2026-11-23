@@ -236,6 +236,61 @@ def grammar_home(request):
             )
 
 
+    # После выполнения обязательного плана
+    # пользователь может добровольно идти дальше.
+    # Дневная норма и streak уже остаются
+    # засчитанными за сегодняшний день.
+    continue_url = None
+
+    if (
+        today_total > 0
+        and
+        today_completed == today_total
+    ):
+
+        required_step = (
+            get_required_grammar_step(
+                request.user
+            )
+        )
+
+        if (
+            required_step["type"]
+            ==
+            "practice"
+        ):
+
+            continue_url = (
+                reverse(
+                    "grammar:block_practice",
+                    kwargs={
+                        "block_order":
+                            required_step[
+                                "block"
+                            ].order,
+                    },
+                )
+                +
+                "?new=1"
+            )
+
+        elif (
+            required_step["type"]
+            ==
+            "lesson"
+        ):
+
+            continue_url = reverse(
+                "grammar:lesson",
+                kwargs={
+                    "slug":
+                        required_step[
+                            "lesson"
+                        ].slug,
+                },
+            )
+
+
     return render(
         request,
         "grammar/home.html",
@@ -268,6 +323,9 @@ def grammar_home(request):
 
             "next_url":
                 next_url,
+
+            "continue_url":
+                continue_url,
 
             "has_activity":
                 today_completed > 0,
