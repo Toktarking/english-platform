@@ -1,0 +1,68 @@
+
+<style>
+.gradivo-legal-footer{
+    width:100%;
+    margin-top:42px;
+    padding:24px 18px 30px;
+    border-top:1px solid #e8e9ef;
+    background:#fff;
+    color:#9299a8;
+    font-size:12px;
+    line-height:1.5;
+}
+.gradivo-legal-footer-inner{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px 24px;
+}
+.gradivo-legal-footer-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 18px;
+}
+.gradivo-legal-footer a{
+    color:#737b8d;
+    text-decoration:none;
+    font-weight:700;
+}
+.gradivo-legal-footer a:hover{
+    color:#6d3ed5;
+}
+@media(max-width:900px){
+    .gradivo-legal-footer{
+        padding-bottom:105px;
+    }
+}
+</style>
+
+<footer class="gradivo-legal-footer">
+ <div class="gradivo-legal-footer-inner">
+
+  <div>
+   © {% now "Y" %} Gradivo
+  </div>
+
+  <div class="gradivo-legal-footer-links">
+   <a href="{% url 'gradivo_offer' %}">
+    Публичная оферта
+   </a>
+
+   <a href="{% url 'gradivo_privacy' %}">
+    Конфиденциальность
+   </a>
+
+   <a href="{% url 'gradivo_payment_info' %}">
+    Оплата и доступ
+   </a>
+
+   <a href="{% url 'gradivo_contacts' %}">
+    Контакты
+   </a>
+  </div>
+
+ </div>
+</footer>

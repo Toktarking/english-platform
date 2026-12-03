@@ -361,3 +361,65 @@ FREEDOMPAY_TESTING_MODE = (
     ==
     "true"
 )
+
+
+
+# GRADIVO_LEGAL_SETTINGS_V1
+
+GRADIVO_BRAND_NAME = os.environ.get(
+    "GRADIVO_BRAND_NAME",
+    "Gradivo",
+)
+
+# Full legal name, for example:
+# ИП Иванов Иван Иванович
+GRADIVO_LEGAL_NAME = os.environ.get(
+    "GRADIVO_LEGAL_NAME",
+    "",
+)
+
+# ИИН for ИП / БИН for ТОО
+GRADIVO_IIN_BIN = os.environ.get(
+    "GRADIVO_IIN_BIN",
+    "",
+)
+
+GRADIVO_LEGAL_ADDRESS = os.environ.get(
+    "GRADIVO_LEGAL_ADDRESS",
+    "",
+)
+
+GRADIVO_SUPPORT_EMAIL = os.environ.get(
+    "GRADIVO_SUPPORT_EMAIL",
+    "",
+)
+
+GRADIVO_SUPPORT_PHONE = os.environ.get(
+    "GRADIVO_SUPPORT_PHONE",
+    "",
+)
+
+# Optional bank / settlement details shown in the offer.
+GRADIVO_BANK_DETAILS = os.environ.get(
+    "GRADIVO_BANK_DETAILS",
+    "",
+)
+
+# Example:
+# "Республика Казахстан, г. Алматы, дата-центр ..."
+# Must reflect the actual storage arrangement.
+GRADIVO_DATA_STORAGE_LOCATION = os.environ.get(
+    "GRADIVO_DATA_STORAGE_LOCATION",
+    "",
+)
+
+# Leave blank to use the current host.
+GRADIVO_SITE_URL = os.environ.get(
+    "GRADIVO_SITE_URL",
+    "",
+)
+
+GRADIVO_LEGAL_EFFECTIVE_DATE = os.environ.get(
+    "GRADIVO_LEGAL_EFFECTIVE_DATE",
+    "03.12.2026",
+)

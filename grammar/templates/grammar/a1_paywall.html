@@ -238,6 +238,11 @@ h1{
 <div class="note">
  Доступ открывается автоматически
  после подтверждения платежа Freedom Pay.
+ <br><br>
+ Нажимая «Оплатить», вы принимаете
+ <a href="{% url 'gradivo_offer' %}">Публичную оферту</a>
+ и подтверждаете ознакомление с
+ <a href="{% url 'gradivo_privacy' %}">Политикой конфиденциальности</a>.
 </div>
 
 <a
@@ -248,5 +253,7 @@ h1{
 
 </div>
 </div>
+{% include "grammar/_legal_footer.html" %}
+
 </body>
 </html>

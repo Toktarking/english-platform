@@ -1,0 +1,112 @@
+{% extends "grammar/legal_base.html" %}
+
+{% block title %}
+Контакты · Gradivo
+{% endblock %}
+
+{% block content %}
+
+<h1>Контакты</h1>
+
+<div class="meta">
+ Служба поддержки Gradivo
+</div>
+
+<p>
+ По вопросам доступа к курсу, оплаты,
+ восстановления аккаунта и работы платформы
+ можно связаться с нами по указанным ниже контактам.
+</p>
+
+<div class="requisites">
+
+ <div class="req-row">
+  <div class="req-label">Бренд</div>
+  <div class="req-value">
+   {{ brand_name }}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">Продавец / Исполнитель</div>
+  <div class="req-value">
+   {% if legal_name %}
+    {{ legal_name }}
+   {% else %}
+    <span class="missing">Не заполнено</span>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">ИИН / БИН</div>
+  <div class="req-value">
+   {% if iin_bin %}
+    {{ iin_bin }}
+   {% else %}
+    <span class="missing">Не заполнено</span>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">Адрес</div>
+  <div class="req-value">
+   {% if legal_address %}
+    {{ legal_address }}
+   {% else %}
+    <span class="missing">Не заполнено</span>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">Email</div>
+  <div class="req-value">
+   {% if support_email %}
+    <a href="mailto:{{ support_email }}">
+     {{ support_email }}
+    </a>
+   {% else %}
+    <span class="missing">Не заполнено</span>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">Телефон</div>
+  <div class="req-value">
+   {% if support_phone %}
+    <a href="tel:{{ support_phone }}">
+     {{ support_phone }}
+    </a>
+   {% else %}
+    <span class="missing">Не заполнено</span>
+   {% endif %}
+  </div>
+ </div>
+
+ <div class="req-row">
+  <div class="req-label">Сайт</div>
+  <div class="req-value">
+   {{ site_url }}
+  </div>
+ </div>
+
+</div>
+
+<h2>Обращения по оплате</h2>
+
+<p>
+ Если деньги были списаны, но доступ не появился,
+ укажите в обращении имя пользователя Gradivo,
+ дату платежа и сумму.
+</p>
+
+<p>
+ Не отправляйте по электронной почте полный номер
+ банковской карты, CVV/CVC-код, SMS-коды
+ или пароль от банковского приложения.
+</p>
+
+{% endblock %}

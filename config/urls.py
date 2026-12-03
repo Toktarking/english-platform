@@ -11,10 +11,37 @@ from grammar import a1_module_practice
 from grammar import a1_portal
 from grammar import gradivo_admin
 from grammar import payments as gradivo_payments
+from grammar import legal_pages as gradivo_legal
 from grammar import a1_course_view, a1_learning
 
 
 urlpatterns = [
+    # GRADIVO_LEGAL_ROUTES_V1
+
+    path(
+        "legal/offer/",
+        gradivo_legal.offer,
+        name="gradivo_offer",
+    ),
+
+    path(
+        "legal/privacy/",
+        gradivo_legal.privacy,
+        name="gradivo_privacy",
+    ),
+
+    path(
+        "legal/contacts/",
+        gradivo_legal.contacts,
+        name="gradivo_contacts",
+    ),
+
+    path(
+        "legal/payment/",
+        gradivo_legal.payment_and_access,
+        name="gradivo_payment_info",
+    ),
+
     # GRADIVO_COMMERCE_ROUTES_V1
 
     path(
