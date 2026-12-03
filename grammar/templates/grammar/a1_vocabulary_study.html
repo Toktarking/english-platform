@@ -1,0 +1,93 @@
+{% extends "vocabulary/base.html" %}
+{% block title %}Vocabulary {{ lesson.number }} · A1{% endblock %}
+{% block content %}
+<style>
+.a1study{max-width:690px;margin:24px auto 65px;padding:0 15px;color:#252746}
+.a1study-top{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.a1study-back{color:#6e55bb;text-decoration:none;font-size:13px;font-weight:800}
+.a1study-label{color:#736a9c;font-size:12px;font-weight:850}
+.a1study h1{font-size:clamp(26px,4vw,35px);line-height:1.2;margin:8px 0 7px;color:#22224c}
+.a1study-sub{color:#6e7390;font-size:13px;line-height:1.5;margin:0}
+.a1study-track{height:9px;background:#edeaf6;border-radius:99px;overflow:hidden;margin:22px 0 7px}
+.a1study-track>div{background:#6542d7;height:100%;border-radius:99px}
+.a1study-progress{color:#68708a;font-size:12px;margin-bottom:20px}
+.a1study-card{background:white;border:1px solid #e5e3f0;border-radius:23px;padding:clamp(20px,4vw,32px);box-shadow:0 15px 40px rgba(35,28,82,.055)}
+.a1study-prompt{font-size:14px;font-weight:800;color:#7866a5}
+.a1study-cue{font-size:clamp(20px,4vw,27px);font-weight:900;line-height:1.35;color:#27284b;margin:19px 0 25px;overflow-wrap:anywhere}
+.a1study-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a1study-choice{cursor:pointer;border:1px solid #d9d7e6;background:#fbfaff;border-radius:13px;padding:17px 13px;font-size:15px;font-weight:750;text-align:center;color:#2e2b54}
+.a1study-choice:hover,.a1study-choice:focus{border-color:#8867e6;background:#f2edff}
+.a1study-choice[disabled]{opacity:.52;cursor:wait}
+.a1study-input{border:1px solid #d9d7e6;border-radius:13px;padding:15px;width:100%;font-size:18px;box-sizing:border-box}
+.a1study-submit{cursor:pointer;margin-top:13px;width:100%;border:0;background:#6843d4;color:white;border-radius:13px;padding:16px;font-size:15px;font-weight:900}
+.a1study-feedback{font-size:13px;min-height:25px;margin-top:12px;font-weight:800}
+.a1study-good{color:#137b53}.a1study-error{color:#b72d4b}
+.a1study-audio{border:0;border-radius:16px;padding:15px 24px;background:#eeeaff;color:#5940c6;font-size:20px;cursor:pointer}
+@media(max-width:510px){.a1study-grid{grid-template-columns:1fr}.a1study-choice{padding:14px}}
+</style>
+<main class="a1study">
+  <div class="a1study-top"><a class="a1study-back" href="{% url 'a1_course' %}">← К модулям</a><span class="a1study-label">A1 · Урок {{ lesson.number }}</span></div>
+  <h1>{{ lesson.title }}</h1>
+  <p class="a1study-sub">Новая последовательность Vocabulary: слова изучаются без изменения старого плана и системы наград.</p>
+  <div class="a1study-track"><div style="width:{{ progress_percent }}%"></div></div>
+  <div class="a1study-progress">Закреплено {{ finished }} из {{ total }} слов · 2 коротких задания на слово</div>
+  <div class="a1study-card">
+    {% if missing_count %}
+      <p class="a1study-error">Не найдено {{ missing_count }} слов из этого урока в локальной базе. Практика остановлена, чтобы не потерять данные.</p>
+    {% elif is_completed %}
+      <div class="a1study-prompt">Урок завершён</div>
+      <div class="a1study-cue">Отлично! Все слова пройдены.</div>
+      <a class="a1study-submit" style="display:block;text-decoration:none;text-align:center" href="{% url 'a1_course' %}">Вернуться к учебному маршруту →</a>
+    {% elif question %}
+      <div class="a1study-prompt">{{ question.prompt }}</div>
+      {% if question.audio_url %}
+      <button type="button" id="a1Sound" class="a1study-audio" aria-label="Воспроизвести слово">▶ Слушать</button>
+      <audio id="a1Audio" preload="none" src="{{ question.audio_url }}"></audio>
+      {% else %}<div class="a1study-cue">{{ question.cue }}</div>{% endif %}
+      <form id="a1AnswerForm" method="post" action="{% url 'a1_vocab_study' lesson.number %}">
+        {% csrf_token %}
+        <input type="hidden" name="source_id" value="{{ question.source_id }}">
+        <input type="hidden" name="mode" value="{{ question.mode }}">
+        {% if question.input_kind == 'choice' %}
+          <div class="a1study-grid">
+            {% for choice in question.options %}<button type="button" class="a1study-choice" data-answer="{{ choice }}">{{ choice }}</button>{% endfor %}
+          </div>
+          <input type="hidden" id="a1Answer" name="answer">
+        {% else %}
+          <input class="a1study-input" name="answer" id="a1Answer" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="Напиши слово по-английски">
+          <button class="a1study-submit" id="a1Check" type="submit">Проверить</button>
+        {% endif %}
+        <div id="a1Feedback" class="a1study-feedback" role="status" aria-live="polite"></div>
+      </form>
+    {% endif %}
+  </div>
+</main>
+<script>
+(function(){
+  const form=document.getElementById('a1AnswerForm');
+  const sound=document.getElementById('a1Sound');
+  if(sound) sound.addEventListener('click',()=>{document.getElementById('a1Audio').play().catch(()=>{});});
+  if(!form) return;
+  const feedback=document.getElementById('a1Feedback');
+  const answer=document.getElementById('a1Answer');
+  let sending=false;
+  async function submitValue(v){
+    if(sending) return;
+    answer.value=v;
+    if(!String(v||'').trim()) return;
+    sending=true;
+    feedback.className='a1study-feedback';feedback.textContent='Проверяем…';
+    try{
+      const res=await fetch(form.action,{method:'POST',credentials:'same-origin',body:new FormData(form)});
+      const data=await res.json();
+      if(!res.ok){feedback.className='a1study-feedback a1study-error';feedback.textContent=data.error||'Ошибка проверки';sending=false;return;}
+      if(data.correct){feedback.className='a1study-feedback a1study-good';feedback.textContent='✓ Верно!';
+        window.setTimeout(()=>window.location.assign(data.completed?data.next_url:window.location.href),550);
+      }else{feedback.className='a1study-feedback a1study-error';feedback.textContent=data.message||'Попробуй ещё раз';sending=false;}
+    }catch(e){feedback.className='a1study-feedback a1study-error';feedback.textContent='Нет соединения. Попробуй ещё раз.';sending=false;}
+  }
+  form.addEventListener('submit',ev=>{ev.preventDefault();submitValue(answer.value);});
+  for(const button of form.querySelectorAll('[data-answer]'))button.addEventListener('click',()=>submitValue(button.dataset.answer));
+})();
+</script>
+{% endblock %}

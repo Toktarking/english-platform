@@ -1,0 +1,45 @@
+{% extends "vocabulary/base.html" %}
+{% load static %}
+{% block title %}Vocabulary {{ lesson_order }} · A1{% endblock %}
+{% block content %}
+<style>
+.av-wrap{max-width:850px;margin:20px auto 65px;padding:0 17px;color:#1a2440}
+.av-back{display:inline-flex;margin-bottom:13px;text-decoration:none;color:#6b4acf;font-weight:800;font-size:13px}
+.av-header{background:linear-gradient(110deg,#292458,#6748bf);color:#fff;border-radius:21px;padding:25px;margin-bottom:16px}
+.av-header small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;opacity:.75;font-weight:900}
+.av-header h1{margin:8px 0 5px;font-size:27px;color:white;font-weight:900}
+.av-header p{margin:0;color:#e6e1ff;font-size:13px}
+.av-note{background:#fff8ee;border:1px solid #f0dfc4;color:#8d6328;padding:12px;border-radius:12px;font-size:12px;line-height:1.55;margin-bottom:15px}
+.av-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.av-card{background:#fff;border:1px solid #e5e8f1;border-radius:16px;padding:17px;min-height:154px;box-shadow:0 3px 14px rgba(22,32,70,.035)}
+.av-word{font-size:23px;font-weight:900;color:#30275f;margin-bottom:6px}
+.av-ru{font-weight:750;font-size:14px;margin:0 0 5px;color:#26344f}
+.av-kz{font-size:12px;margin:0 0 8px;color:#5f7087}
+.av-example{font-size:12px;color:#68748c;border-top:1px solid #eeeff5;padding-top:9px;margin-top:9px}
+.av-audio{font-size:11px;color:#5e41b8;text-decoration:none;font-weight:800}
+.av-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.av-action{padding:12px 14px;border-radius:11px;color:#fff!important;background:#6746ce;font-weight:850;font-size:13px;text-decoration:none}
+.av-action-secondary{background:#f1edff;color:#6042b5!important}
+@media(max-width:650px){.av-grid{grid-template-columns:1fr}.av-header{padding:20px}.av-header h1{font-size:23px}}
+</style>
+<div class="av-wrap">
+ <a class="av-back" href="{% url 'a1_course' %}">← Все модули A1</a>
+ <div class="av-header"><small><img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;"> · A1 · Vocabulary {{ lesson_order }}</small><h1>{{ item.title }}</h1><p>{{ words|length }} слов в новой тематической последовательности</p></div>
+ <div class="av-note">Это ознакомление со словами нового урока. Открытие карточек не записывает завершение урока; полноценная интерактивная практика пока доступна через действующий раздел Vocabulary.</div>
+ {% if missing_count %}<div class="av-note">В базе пока отсутствуют {{ missing_count }} слов из учебного плана. Перед запуском нужно сверить импорт.</div>{% endif %}
+ <div class="av-grid">
+  {% for word in words %}
+   <article class="av-card">
+    <div class="av-word">{{ word.word }}</div>
+    <p class="av-ru">{{ word.translation_ru }}</p>
+    <p class="av-kz">{{ word.translation_kz }}</p>
+    {% if word.audio_file %}<audio controls preload="none" style="width:100%;height:34px;margin:4px 0 2px"><source src="{{ word.audio_file.url }}"></audio>{% endif %}
+    {% if word.example_en %}<div class="av-example">{{ word.example_en }}</div>{% endif %}
+   </article>
+  {% empty %}
+   <p>В текущей базе не найдены слова этого урока.</p>
+  {% endfor %}
+ </div>
+ <div class="av-actions"><a class="av-action" href="{% url 'vocabulary:dashboard' %}">К действующей практике Vocabulary</a><a class="av-action av-action-secondary" href="{% url 'a1_course' %}">Вернуться к модулям</a></div>
+</div>
+{% endblock %}

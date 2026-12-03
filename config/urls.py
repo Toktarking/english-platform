@@ -6,9 +6,40 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 
 from vocabulary import views as vocabulary_views
+from grammar import a1_vocab_classic
+from grammar import a1_module_practice
+from grammar import a1_portal
+from grammar import a1_course_view, a1_learning
 
 
 urlpatterns = [
+    # A1_PORTAL_ROUTES_20261123 (LOCAL ONLY; old routes unchanged)
+    path("learn/", a1_portal.home, name="a1_app_home"),
+    path("learn/balance/", a1_portal.balance, name="a1_app_balance"),
+    path("learn/rewards/", a1_portal.rewards, name="a1_app_rewards"),
+    path("learn/profile/", a1_portal.profile, name="a1_app_profile"),
+
+    # A1_CLASSIC_VOCAB_REUSE_20261123: new content, original UI & JS.
+    path("learn/a1/vocabulary/<int:number>/practice/", a1_vocab_classic.vocabulary_practice, name="a1_vocab_practice"),
+    path("learn/a1/vocabulary/<int:number>/card-progress/", a1_vocab_classic.vocabulary_cards_progress, name="a1_vocab_card_progress"),
+    path("learn/a1/vocabulary/<int:number>/practice-progress/", a1_vocab_classic.vocabulary_practice_progress, name="a1_vocab_practice_progress"),
+
+    # A1_LOCAL_GRAMMAR_NAV_FIX_20261123
+    path(
+        "learn/a1/grammar/<int:original_order>/",
+        a1_course_view.a1_local_grammar_open,
+        name="a1_local_grammar_open",
+    ),
+    # Separate A1 vocabulary pilot; old Vocabulary views remain unchanged.
+    path("learn/a1/vocabulary/<int:number>/study/", a1_vocab_classic.vocabulary_cards, name="a1_vocab_study"),
+    # New A1 learning path (read-only pilot; legacy routes stay intact).
+    path(
+        "learn/a1/module/<int:module_number>/vocabulary-practice/",
+        a1_module_practice.module_vocabulary_practice,
+        name="a1_module_vocabulary_practice",
+    ),
+    path("learn/a1/", a1_course_view.a1_course, name="a1_course"),
+    path("learn/a1/vocabulary/<int:number>/", a1_course_view.a1_vocabulary_preview, name="a1_vocabulary_preview"),
 
     path(
         "admin/",

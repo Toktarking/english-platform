@@ -1,0 +1,962 @@
+{% load static %}
+
+{# A1_DESKTOP_SIDEBAR_V1 #}
+
+<div class="a1-mobile-navigation">
+{% comment %}Bottom navigation for the local A1 student portal.{% endcomment %}
+<style>
+/* A1_PORTAL_BOTTOM_MENU_V1 */
+.a1-nav-shell{position:fixed;inset:auto 0 0;z-index:9000;pointer-events:none}
+.a1-nav-bar{pointer-events:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;max-width:720px;margin:auto;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:75px;background:rgba(255,255,255,.97);border:1px solid #e5e7eb;border-bottom:0;border-radius:23px 23px 0 0;box-shadow:0 -10px 32px rgba(25,34,70,.11);backdrop-filter:blur(14px)}
+.a1-nav-item{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:7px 3px;text-decoration:none!important;color:#9aa3b5!important;min-width:0;transition:background .2s,color .2s}
+.a1-nav-item:hover{background:#faf8ff;color:#6841dd!important}
+.a1-nav-item.is-current{background:#f6f2ff;color:#7437ef!important}
+.a1-nav-item svg{display:block;flex-shrink:0;width:23px;height:23px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.a1-nav-item span{display:block;font-size:10px;line-height:1.2;font-weight:800;white-space:normal;word-break:normal}
+body:has(.a1-nav-shell) .navbar-right{display:none!important}
+body:has(.a1-nav-shell) main{padding-bottom:110px!important}
+@media(max-width:470px){.a1-nav-item span{font-size:9px}.a1-nav-item{padding:6px 1px}.a1-nav-bar{min-height:72px}}
+</style>
+<div class="a1-nav-shell">
+ <nav class="a1-nav-bar" aria-label="Основное меню">
+  <a class="a1-nav-item {% if nav_active == 'home' %}is-current{% endif %}" href="{% url 'a1_app_home' %}" {% if nav_active == 'home' %}aria-current="page"{% endif %}>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9"/><path d="M9 21v-7h6v7"/></svg><span>Главная</span>
+  </a>
+  <a class="a1-nav-item {% if nav_active == 'study' or not nav_active %}is-current{% endif %}" href="{% url 'a1_course' %}" {% if nav_active == 'study' or not nav_active %}aria-current="page"{% endif %}>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-7-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/><path d="M12 6v14"/></svg><span>Учебный план</span>
+  </a>
+  <a class="a1-nav-item {% if nav_active == 'balance' %}is-current{% endif %}" href="{% url 'a1_app_balance' %}" {% if nav_active == 'balance' %}aria-current="page"{% endif %}>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M16 11h5v5h-5a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V3h11"/></svg><span>Баланс</span>
+  </a>
+  <a class="a1-nav-item {% if nav_active == 'rewards' %}is-current{% endif %}" href="{% url 'a1_app_rewards' %}" {% if nav_active == 'rewards' %}aria-current="page"{% endif %}>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8H9a2.5 2.5 0 1 1 2.5-2.5L12 8Zm0 0h3a2.5 2.5 0 1 0-2.5-2.5L12 8Z"/></svg><span>Награды</span>
+  </a>
+  <a class="a1-nav-item {% if nav_active == 'profile' %}is-current{% endif %}" href="{% url 'a1_app_profile' %}" {% if nav_active == 'profile' %}aria-current="page"{% endif %}>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Профиль</span>
+  </a>
+ </nav>
+</div>
+
+</div>
+
+
+
+
+
+<style>
+
+/* ============================================================
+   DESKTOP SIDEBAR
+   ============================================================ */
+
+.a1-desktop-sidebar {
+    display: none;
+}
+
+
+/* ============================================================
+   DESKTOP ONLY
+   ============================================================ */
+
+@media (min-width: 901px) {
+
+    /* --------------------------------------------
+       Hide old mobile/bottom navigation
+       -------------------------------------------- */
+
+    .a1-mobile-navigation {
+        display: none !important;
+    }
+
+
+    /* --------------------------------------------
+       Sidebar
+       -------------------------------------------- */
+
+    .a1-desktop-sidebar {
+        position: fixed;
+
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        z-index: 10050;
+
+        display: flex;
+        flex-direction: column;
+
+        width: 242px;
+
+        padding:
+            30px
+            20px
+            26px;
+
+        background: #ffffff;
+
+        border-right:
+            1px solid
+            #ebeaf2;
+
+        box-shadow:
+            7px 0 30px
+            rgba(35, 31, 75, .035);
+    }
+
+
+    /* --------------------------------------------
+       Logo
+       -------------------------------------------- */
+
+    .a1-desktop-logo {
+        display: flex;
+        align-items: center;
+
+        min-height: 64px;
+
+        padding:
+            0
+            10px;
+
+        margin-bottom: 28px;
+
+        text-decoration: none;
+    }
+
+
+    .a1-desktop-logo img {
+        display: block;
+
+        width: 178px;
+        max-width: 100%;
+        height: auto;
+
+        object-fit: contain;
+        object-position: left center;
+    }
+
+
+    /* --------------------------------------------
+       Navigation
+       -------------------------------------------- */
+
+    .a1-desktop-nav {
+        display: flex;
+        flex-direction: column;
+
+        gap: 7px;
+    }
+
+
+    .a1-desktop-item {
+        display: flex;
+        align-items: center;
+
+        gap: 13px;
+
+        min-height: 49px;
+
+        padding:
+            0
+            14px;
+
+        border-radius: 12px;
+
+        color: #555d72;
+
+        font-size: 13px;
+        font-weight: 750;
+
+        text-decoration: none;
+
+        transition:
+            background .15s ease,
+            color .15s ease,
+            transform .15s ease;
+    }
+
+
+    .a1-desktop-item:hover {
+        background: #f7f4ff;
+
+        color: #6645d0;
+
+        transform: translateX(1px);
+    }
+
+
+    .a1-desktop-item.is-current {
+        background:
+            linear-gradient(
+                135deg,
+                #eee9ff,
+                #f3efff
+            );
+
+        color: #6846d5;
+    }
+
+
+    .a1-desktop-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        flex:
+            0 0
+            30px;
+
+        width: 30px;
+        height: 30px;
+
+        color: currentColor;
+    }
+
+
+    .a1-desktop-icon svg {
+        width: 21px;
+        height: 21px;
+
+        fill: none;
+
+        stroke: currentColor;
+        stroke-width: 1.9;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+
+    /* --------------------------------------------
+       Bottom account label
+       -------------------------------------------- */
+
+    .a1-desktop-bottom {
+        margin-top: auto;
+
+        padding:
+            18px
+            12px
+            0;
+
+        border-top:
+            1px solid
+            #f0eff5;
+    }
+
+
+    .a1-desktop-user {
+        color: #a0a5b5;
+
+        font-size: 10px;
+        font-weight: 700;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* ========================================================
+       HIDE OLD TOP NAVBAR — A1 DESKTOP ONLY
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar) .navbar {
+        display: none !important;
+    }
+
+
+    /* ========================================================
+       MOVE MAIN CONTENT TO THE RIGHT
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar) main {
+        width:
+            calc(
+                100% - 242px
+            );
+
+        margin-left: 242px;
+
+        padding-top: 32px !important;
+
+        box-sizing: border-box;
+    }
+
+
+    /*
+       Base template has its own container width.
+       On desktop A1 we give the content more space.
+    */
+
+    body:has(.a1-desktop-sidebar)
+    main > .container {
+
+        width:
+            min(
+                1180px,
+                calc(100% - 58px)
+            ) !important;
+
+        max-width: none !important;
+
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+
+    /* --------------------------------------------
+       A1 course page
+       -------------------------------------------- */
+
+    body:has(.a1-desktop-sidebar)
+    .a1-wrap {
+
+        width: 100%;
+
+        max-width: 1180px;
+
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+
+    /* --------------------------------------------
+       Portal screens
+       -------------------------------------------- */
+
+    body:has(.a1-desktop-sidebar)
+    .portal-wrap,
+    body:has(.a1-desktop-sidebar)
+    .a1-balance-page {
+
+        width:
+            min(
+                100%,
+                1080px
+            );
+
+        max-width: none;
+
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   Everything stays as before
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    .a1-desktop-sidebar {
+        display: none !important;
+    }
+
+
+    .a1-mobile-navigation {
+        display: block;
+    }
+
+}
+
+</style>
+
+
+<aside
+    class="a1-desktop-sidebar"
+    aria-label="Основная навигация"
+>
+
+    <!-- LOGO -->
+
+    <a
+        class="a1-desktop-logo"
+        href="{% url 'a1_app_home' %}"
+        aria-label="Gradivo"
+    >
+
+        <img
+            src="{% static 'grammar/brand/logo.png' %}"
+            alt="Gradivo"
+        >
+
+    </a>
+
+
+    <!-- NAV -->
+
+    <nav class="a1-desktop-nav">
+
+
+        <!-- HOME -->
+
+        <a
+            class="
+                a1-desktop-item
+                {% if nav_active == 'home' %}
+                    is-current
+                {% endif %}
+            "
+            href="{% url 'a1_app_home' %}"
+        >
+
+            <span class="a1-desktop-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <path
+                        d="M3 10.5 12 3l9 7.5"
+                    ></path>
+
+                    <path
+                        d="M5 9.5V21h14V9.5"
+                    ></path>
+
+                    <path
+                        d="M9 21v-6h6v6"
+                    ></path>
+
+                </svg>
+
+            </span>
+
+            <span>
+                Главная
+            </span>
+
+        </a>
+
+
+        <!-- STUDY -->
+
+        <a
+            class="
+                a1-desktop-item
+                {% if nav_active == 'study' or not nav_active %}
+                    is-current
+                {% endif %}
+            "
+            href="{% url 'a1_course' %}"
+        >
+
+            <span class="a1-desktop-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <path
+                        d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z"
+                    ></path>
+
+                    <path
+                        d="M20 5.5A3.5 3.5 0 0 0 16.5 2H13v17h3.5A3.5 3.5 0 0 1 20 22V5.5Z"
+                    ></path>
+
+                </svg>
+
+            </span>
+
+            <span>
+                Учебный план
+            </span>
+
+        </a>
+
+
+        <!-- BALANCE -->
+
+        <a
+            class="
+                a1-desktop-item
+                {% if nav_active == 'balance' %}
+                    is-current
+                {% endif %}
+            "
+            href="{% url 'a1_app_balance' %}"
+        >
+
+            <span class="a1-desktop-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <rect
+                        x="3"
+                        y="6"
+                        width="18"
+                        height="14"
+                        rx="3"
+                    ></rect>
+
+                    <path
+                        d="M16 11h5v5h-5a2.5 2.5 0 0 1 0-5Z"
+                    ></path>
+
+                    <path
+                        d="M6 6V4h11a2 2 0 0 1 2 2"
+                    ></path>
+
+                </svg>
+
+            </span>
+
+            <span>
+                Баланс
+            </span>
+
+        </a>
+
+
+        <!-- REWARDS -->
+
+        <a
+            class="
+                a1-desktop-item
+                {% if nav_active == 'rewards' %}
+                    is-current
+                {% endif %}
+            "
+            href="{% url 'a1_app_rewards' %}"
+        >
+
+            <span class="a1-desktop-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <path
+                        d="M20 12v9H4v-9"
+                    ></path>
+
+                    <path
+                        d="M2 7h20v5H2z"
+                    ></path>
+
+                    <path
+                        d="M12 7v14"
+                    ></path>
+
+                    <path
+                        d="M12 7H8.5A2.5 2.5 0 1 1 11 4.5V7Z"
+                    ></path>
+
+                    <path
+                        d="M12 7h3.5A2.5 2.5 0 1 0 13 4.5V7Z"
+                    ></path>
+
+                </svg>
+
+            </span>
+
+            <span>
+                Награды
+            </span>
+
+        </a>
+
+
+        <!-- PROFILE -->
+
+        <a
+            class="
+                a1-desktop-item
+                {% if nav_active == 'profile' %}
+                    is-current
+                {% endif %}
+            "
+            href="{% url 'a1_app_profile' %}"
+        >
+
+            <span class="a1-desktop-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                    <circle
+                        cx="12"
+                        cy="8"
+                        r="4"
+                    ></circle>
+
+                    <path
+                        d="M4 21a8 8 0 0 1 16 0"
+                    ></path>
+
+                </svg>
+
+            </span>
+
+            <span>
+                Профиль
+            </span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="a1-desktop-bottom">
+
+        <div class="a1-desktop-user">
+
+            {{ request.user.username }}
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- A1_DESKTOP_GLOBAL_FULL_WIDTH_V1 -->
+
+<style>
+
+@media (min-width: 901px) {
+
+    /* ========================================================
+       ENTIRE RIGHT WORKSPACE
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar) main {
+        width:
+            calc(
+                100% - 242px
+            ) !important;
+
+        max-width: none !important;
+
+        margin-left:
+            242px !important;
+
+        margin-right:
+            0 !important;
+
+        box-sizing:
+            border-box;
+    }
+
+
+    /*
+     * Base Django container must no longer
+     * limit the desktop application width.
+     */
+
+    body:has(.a1-desktop-sidebar)
+    main > .container {
+
+        width:
+            100% !important;
+
+        max-width:
+            none !important;
+
+        margin:
+            0 !important;
+
+        padding:
+            0
+            34px
+            60px !important;
+
+        box-sizing:
+            border-box;
+    }
+
+
+    /* ========================================================
+       A1 COURSE / STUDY PLAN
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar)
+    .a1-wrap {
+
+        width:
+            100% !important;
+
+        max-width:
+            none !important;
+
+        margin-left:
+            0 !important;
+
+        margin-right:
+            0 !important;
+
+        padding-left:
+            0 !important;
+
+        padding-right:
+            0 !important;
+
+        box-sizing:
+            border-box;
+    }
+
+
+    /* ========================================================
+       HOME
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar)
+    .a1-desktop-home-v2 {
+
+        width:
+            100% !important;
+
+        max-width:
+            none !important;
+
+        margin-left:
+            0 !important;
+
+        margin-right:
+            0 !important;
+    }
+
+
+    /* ========================================================
+       PORTAL PAGES
+       Balance / Rewards / Profile
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar)
+    .portal-wrap,
+
+    body:has(.a1-desktop-sidebar)
+    .portal-page,
+
+    body:has(.a1-desktop-sidebar)
+    .portal-shell,
+
+    body:has(.a1-desktop-sidebar)
+    .a1-portal-page,
+
+    body:has(.a1-desktop-sidebar)
+    .a1-balance-page,
+
+    body:has(.a1-desktop-sidebar)
+    .a1-rewards-page,
+
+    body:has(.a1-desktop-sidebar)
+    .a1-profile-page {
+
+        width:
+            100% !important;
+
+        max-width:
+            none !important;
+
+        margin-left:
+            0 !important;
+
+        margin-right:
+            0 !important;
+
+        padding-left:
+            0 !important;
+
+        padding-right:
+            0 !important;
+
+        box-sizing:
+            border-box;
+    }
+
+
+    /* ========================================================
+       GENERAL SAFETY
+       If a portal screen uses one outer DIV with a max-width,
+       remove only that outer desktop limitation.
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar)
+    main > .container
+    > div:not(.a1-mobile-navigation):not(.a1-desktop-sidebar),
+
+    body:has(.a1-desktop-sidebar)
+    main > .container
+    > section {
+
+        max-width:
+            none !important;
+    }
+
+
+    /* ========================================================
+       LARGE MONITORS
+       ======================================================== */
+
+    @media (min-width: 1500px) {
+
+        body:has(.a1-desktop-sidebar)
+        main > .container {
+
+            padding-left:
+                42px !important;
+
+            padding-right:
+                42px !important;
+        }
+
+    }
+
+}
+
+</style>
+
+
+
+<!-- A1_DESKTOP_SAFE_SIZE_V1 -->
+
+<style>
+
+@media (min-width: 901px) {
+
+    /* ========================================================
+       IMPORTANT:
+       полностью отменяем старое transform-масштабирование
+       ======================================================== */
+
+    .a1-desktop-sidebar {
+        transform: none !important;
+
+        width: 242px !important;
+
+        height: auto !important;
+
+        top: 0 !important;
+        bottom: 0 !important;
+    }
+
+
+    body:has(.a1-desktop-sidebar) main {
+
+        transform: none !important;
+
+        margin-left:
+            242px !important;
+
+        width:
+            calc(
+                100% - 242px
+            ) !important;
+    }
+
+
+    /* ========================================================
+       RIGHT SIDE
+       
+       Увеличиваем содержимое примерно на 10%,
+       но уменьшаем его CSS-ширину обратно.
+       
+       Поэтому справа оно всё равно занимает
+       ровно доступную область.
+       ======================================================== */
+
+    body:has(.a1-desktop-sidebar)
+    main > .container {
+
+        zoom: 1.10;
+
+        width:
+            90.9091% !important;
+
+        max-width:
+            none !important;
+
+        margin-left:
+            0 !important;
+
+        margin-right:
+            0 !important;
+
+        box-sizing:
+            border-box;
+    }
+
+
+    /* ========================================================
+       SIDEBAR — слегка крупнее,
+       но без масштабирования всего блока
+       ======================================================== */
+
+    .a1-desktop-logo img {
+
+        width:
+            190px !important;
+
+        max-width:
+            100% !important;
+    }
+
+
+    .a1-desktop-logo {
+
+        margin-bottom:
+            31px !important;
+    }
+
+
+    .a1-desktop-item {
+
+        min-height:
+            53px !important;
+
+        padding:
+            0
+            15px !important;
+
+        gap:
+            14px !important;
+
+        font-size:
+            14px !important;
+    }
+
+
+    .a1-desktop-icon {
+
+        width:
+            32px !important;
+
+        height:
+            32px !important;
+
+        flex-basis:
+            32px !important;
+    }
+
+
+    .a1-desktop-icon svg {
+
+        width:
+            23px !important;
+
+        height:
+            23px !important;
+    }
+
+
+    .a1-desktop-user {
+
+        font-size:
+            11px !important;
+    }
+
+}
+
+
+/* MOBILE НЕ ТРОГАЕМ */
+
+@media (max-width: 900px) {
+
+    body main > .container {
+        zoom: 1 !important;
+    }
+
+}
+
+</style>
+

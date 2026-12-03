@@ -1,3 +1,4 @@
+from django.conf import settings
 import json
 
 from datetime import date, timedelta
@@ -341,6 +342,14 @@ def grammar_lesson(request, slug):
         is_published=True,
     )
 
+    # TESTER MODE
+    # toktar343 может открывать любой Grammar Lesson.
+    tester_mode = (
+        request.user.username
+        ==
+        "toktar343"
+    )
+
     # REQUIRED GRAMMAR ORDER
 
     existing_progress = (
@@ -366,7 +375,23 @@ def grammar_lesson(request, slug):
     )
 
 
-    if not already_completed:
+    # A1_LOCAL_GRAMMAR_NAV_FIX_20261123: only a LOCAL SQLite pilot can
+    # open a chosen original Grammar lesson outside the old linear order.
+    a1_local_chosen = (
+        settings.DEBUG
+        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
+        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1")
+        and request.session.get("a1_local_selected_grammar_slug") == lesson.slug
+    )
+
+
+    # TESTER: bypass required lesson order.
+    # Реальный GrammarLessonProgress не меняется.
+    if tester_mode:
+        already_completed = True
+
+
+    if not already_completed and not a1_local_chosen:
 
         required_step = (
             get_required_grammar_step(
@@ -554,6 +579,7 @@ def grammar_lesson(request, slug):
         {
             "lesson": lesson,
             "progress": progress,
+            "tester_mode": tester_mode,
             "sections": sections,
             "exercises": exercises,
 
@@ -576,6 +602,82 @@ def grammar_lesson(request, slug):
                 start_with_final,
         },
     )
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def restart_grammar_lesson(
+    request,
+    slug,
+):
+
+    lesson = get_object_or_404(
+        GrammarLesson,
+        slug=slug,
+        is_published=True,
+    )
+
+
+    progress, _ = (
+        GrammarLessonProgress.objects
+        .select_for_update()
+        .get_or_create(
+            user=request.user,
+            lesson=lesson,
+        )
+    )
+
+
+    # Сбрасываем урок к первому шагу.
+    progress.status = (
+        GrammarLessonProgress
+        .Status
+        .IN_PROGRESS
+    )
+
+    progress.current_step_index = 0
+    progress.max_seen_step_index = 0
+
+    progress.score = 0
+    progress.correct_answers = 0
+    progress.total_questions = 0
+
+    progress.xp_earned = 0
+
+    progress.started_at = timezone.now()
+    progress.completed_at = None
+
+
+    progress.save(
+        update_fields=[
+            "status",
+            "current_step_index",
+            "max_seen_step_index",
+            "score",
+            "correct_answers",
+            "total_questions",
+            "xp_earned",
+            "started_at",
+            "completed_at",
+            "updated_at",
+        ]
+    )
+
+
+    # Старый результат Final Test больше
+    # не должен показываться.
+    request.session.pop(
+        _review_session_key(lesson),
+        None,
+    )
+
+
+    return redirect(
+        "grammar:lesson",
+        slug=lesson.slug,
+    )
+
 
 
 @login_required
@@ -756,12 +858,30 @@ def grammar_final_test(
         )
     )
 
+    # Обычный пользователь после завершения урока
+    # не должен заново открывать Final Test.
+    #
+    # Но в локальном A1 tester mode разрешаем повторный вход,
+    # иначе completed-урок зацикливается на последнем
+    # тренировочном вопросе.
+    tester_mode = (
+        request.session.get(
+            "a1_local_selected_grammar_slug"
+        )
+        ==
+        lesson.slug
+    )
+
     if (
         progress.status
         ==
         GrammarLessonProgress
         .Status
         .COMPLETED
+
+        and
+
+        not tester_mode
     ):
 
         return redirect(
@@ -1538,6 +1658,33 @@ def grammar_plan(request):
     )
 
 
+    tester_mode = (
+        request.user.username
+        ==
+        "toktar343"
+    )
+
+    all_lessons = []
+
+    if tester_mode:
+
+        all_lessons = list(
+            GrammarLesson.objects
+            .filter(
+                level="A1",
+                order__range=(1, 60),
+                is_published=True,
+            )
+            .order_by("order")
+        )
+
+        for lesson in all_lessons:
+
+            lesson.tester_completed = (
+                lesson.id in completed_ids
+            )
+
+
     total_lessons = (
         GrammarLesson.objects
         .filter(
@@ -1577,6 +1724,12 @@ def grammar_plan(request):
 
             "remaining_lessons":
                 remaining_lessons,
+
+            "tester_mode":
+                tester_mode,
+
+            "all_lessons":
+                all_lessons,
 
             "total_days":
                 len(calendar),

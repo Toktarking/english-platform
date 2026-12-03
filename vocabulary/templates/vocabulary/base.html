@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 
 <html lang="en">
@@ -923,10 +924,10 @@
         <!-- LOGO -->
 
         <a
-            href="{% if request.resolver_match.namespace == 'grammar' %}{% url 'grammar:home' %}{% elif request.session.trial_guest_user_id %}{% url 'vocabulary:trial_dashboard' %}{% else %}{% url 'vocabulary:home' %}{% endif %}"
+            href="{% if request.session.trial_guest_user_id %}{% url 'vocabulary:trial_dashboard' %}{% elif request.user.is_authenticated %}/learn/{% else %}{% url 'vocabulary:home' %}{% endif %}"
             class="logo"
         >
-            English Platform
+            <img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;">
         </a>
 
 
@@ -968,8 +969,11 @@
                 <!-- VOCABULARY -->
 
                 <div class="main-nav">
+                    <a href="{% url 'a1_app_home' %}" class="nav-link nav-a1-course">Мой курс A1</a>
 
-                    <a
+                    {# A1_UNIFIED_HEADER_NAV_20261123 #}
+{% if request.path|slice:":7" != "/learn/" and request.resolver_match.namespace != "grammar" and request.resolver_match.url_name != "lesson_detail" and request.resolver_match.url_name != "lesson_practice" and request.resolver_match.url_name != "unified_group_practice" and request.resolver_match.url_name != "group_practice1" and request.resolver_match.url_name != "group_practice2" and request.resolver_match.url_name != "group_practice3" and request.resolver_match.url_name != "group_practice4" %}
+<a
                         href="{% url 'vocabulary:home' %}"
                         class="nav-link nav-vocabulary"
                     >
@@ -982,6 +986,7 @@
                     >
                         Grammar
                     </a>
+{% endif %}
 
                 </div>
 

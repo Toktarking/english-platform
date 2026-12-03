@@ -1,0 +1,3736 @@
+{% extends "vocabulary/base.html" %}
+{% load a1_next_day_action %}
+{% load a1_topic_visual %}
+{% load static %}
+{% load a1_module2_gate %}
+{% load a1_module_gate %}
+{% load a1_module_practice %}
+{% block title %}Главная · <img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;"> A1{% endblock %}
+{% block content %}
+
+<div class="a1-home-current-ui">
+
+{% a1_module1_practice request.user as module1_practice %}
+{% include "grammar/a1_portal_styles.html" %}
+{% include "grammar/a1_home_hero.html" %}
+<section class="portal">
+ <div class="portal-kicker">ПЛАН НА СЕГОДНЯ</div>
+ <h1 class="portal-heading">Добро пожаловать, {{ request.user.username }}</h1>
+ <p class="portal-subtitle">Сегодня {{ today|date:"d.m.Y" }}</p>
+ <article class="portal-panel">
+  <div class="portal-row"><h2 class="portal-title">План на сегодня</h2><span class="portal-pill">День {{ learning_day }} из {{ learning_days_total }}</span></div>
+  <p class="portal-soft" style="margin:7px 0 0">Один урок Grammar и все Vocabulary до следующей темы Grammar</p>
+  {% if advance_mode %}<p class="portal-soft" style="color:#7441dc;font-weight:800;margin:10px 0 0">⚡ Сверх плана: задания следующего учебного дня</p>{% endif %}
+  <div class="portal-row portal-soft" style="margin-top:18px"><span>Выполнено сегодня</span><span>{{ done_in_day }} из {{ day_total }} шагов</span></div>
+  <div class="portal-progress
+
+  {# A1_MODULE2_NEXT_DAY_GATE_V4 #}
+  {% a1_module2_gate request.user as module2_gate %}
+{% if day_is_complete %} is-complete{% endif %}" role="progressbar" aria-valuenow="{{ day_percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс учебного дня"><span style="width:{{ day_percent }}%"></span></div>
+  {# A1_PLAN_ROWS_NOT_CLICKABLE_20261123 #}
+  <div class="portal-steps">
+   {% for step in daily_steps %}
+    <div class="portal-step{% if step.completed %} is-complete{% endif %}">
+     <span class="portal-ico" aria-hidden="true">{% if step.completed %}✓{% elif step.kind == "grammar" %}▶{% else %}📖{% endif %}</span>
+     <span class="portal-step-content">
+      <span class="portal-step-name">{% if step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %} {{ step.number }} · {{ step.title }}</span>
+      <span class="portal-step-note">Модуль {{ step.module_id }} · {{ step.module_title }}{% if not step.url %} · Недоступно{% endif %}</span>
+     </span>
+     {% if step.completed %}<span class="portal-complete-badge">✓ Выполнено</span>{% else %}<span class="portal-next-label">По плану</span>{% endif %}
+    </div>
+   {% empty %}
+    <p class="portal-soft">Все шаги A1 завершены. Отличная работа!</p>
+   {% endfor %}
+  </div>
+  {# A1_FINISHED_STEP_GREEN_V1 #}
+  {# A1_MODULE1_PRACTICE_GATE_V1 #}
+
+  {% if first_step and first_step.module_id == 2 and not module1_practice.completed %}
+
+    <div
+     class="portal-daily-complete"
+     role="status"
+    >
+     🎯 Module 1 почти завершён
+    </div>
+
+    <a
+     class="portal-primary"
+     href="{{ module1_practice.url }}"
+    >
+     Пройти Vocabulary Practice →
+    </a>
+
+  {% else %}
+
+  {# A1_MODULE1_PRACTICE_GATE_TEMPLATE_V1 #}
+  {% a1_module1_gate request.user as module1_gate %}
+
+  {% if day_is_complete %}
+
+    {% if module1_gate.practice_pending %}
+
+      <div
+        class="portal-daily-complete"
+        role="status"
+      >
+        🎯 Все уроки Module 1 завершены. Остался Vocabulary Practice 1
+      </div>
+
+      <a
+        class="portal-next-day"
+        href="{{ module1_gate.practice_url }}"
+      >
+        Пройти Vocabulary Practice 1 →
+      </a>
+
+    {% else %}
+
+      <div
+        class="portal-daily-complete"
+        role="status"
+      >
+        ✓ Все задания этого дня выполнены!
+      </div>
+
+      {% if next_day_available %}
+        {% if module2_gate.practice_pending %}
+
+      <a
+       class="portal-next-day"
+       href="{{ module2_gate.practice_url }}"
+      >
+       Пройти Vocabulary Practice 2 →
+      </a>
+
+     {% else %}
+
+<a
+          class="portal-next-day"
+          href="{% url 'a1_app_home' %}?next_day=1"
+        >
+          Перейти к следующему дню →
+        </a>
+
+     {% endif %}
+      {% endif %}
+
+    {% endif %}
+  {% elif first_step and first_step.url %}
+    <a class="portal-primary" href="{{ first_step.url }}">Продолжить обучение →</a>{% elif first_step %}<a class="portal-primary" href="{% url 'a1_course' %}">Посмотреть учебный план →</a>{% else %}<a class="portal-primary" href="{% url 'a1_course' %}">Мой учебный план →</a>{% endif %}
+  {% endif %}
+ </article>
+ <p class="portal-soft" style="font-size:11px;line-height:1.5">Это локальный план следующих уроков A1. Старый календарь Vocabulary и условия выплат пока не изменены.</p>
+</section>
+
+</div>
+
+
+<!-- A1_DESKTOP_HOME_DASHBOARD_V2 -->
+
+<style>
+
+/* ============================================================
+   DESKTOP HOME V2
+   ============================================================ */
+
+.a1-desktop-home-v2 {
+    display: none;
+}
+
+
+@media (min-width: 901px) {
+
+    /*
+     * Старую Главную скрываем только на компьютере.
+     * На телефоне она остаётся без изменений.
+     */
+
+    .a1-home-current-ui {
+        display: none !important;
+    }
+
+
+    .a1-desktop-home-v2,
+    .a1-desktop-home-v2 * {
+        box-sizing: border-box;
+    }
+
+
+    .a1-desktop-home-v2 {
+        display: block;
+
+        width:
+            min(
+                1080px,
+                calc(100% - 60px)
+            );
+
+        margin:
+            10px
+            auto
+            70px;
+
+        color: #202538;
+    }
+
+
+    /* ========================================================
+       GREETING
+       ======================================================== */
+
+    .gd-home-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 24px;
+
+        margin-bottom: 24px;
+    }
+
+
+    .gd-home-title {
+        margin: 0;
+
+        color: #171c2d;
+
+        font-size: 32px;
+        line-height: 1.12;
+
+        font-weight: 900;
+
+        letter-spacing: -.035em;
+    }
+
+
+    .gd-home-date {
+        margin-top: 7px;
+
+        color: #8c93a5;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+
+    .gd-home-fire {
+        display: flex;
+        align-items: center;
+
+        gap: 9px;
+
+        min-height: 52px;
+
+        padding:
+            0
+            17px;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #ebebf2;
+
+        border-radius: 15px;
+
+        box-shadow:
+            0 6px 20px
+            rgba(31, 35, 70, .045);
+    }
+
+
+    .gd-home-fire-icon {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+
+    .gd-home-fire-copy strong {
+        display: block;
+
+        color: #303548;
+
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+
+    .gd-home-fire-copy span {
+        display: block;
+
+        margin-top: 2px;
+
+        color: #9ba0af;
+
+        font-size: 9px;
+        font-weight: 650;
+    }
+
+
+    /* ========================================================
+       CURRENT LESSON
+       ======================================================== */
+
+    .gd-current {
+        position: relative;
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            245px;
+
+        min-height: 228px;
+
+        overflow: hidden;
+
+        background:
+            linear-gradient(
+                126deg,
+                #5631cf 0%,
+                #7041e3 57%,
+                #8b50ed 100%
+            );
+
+        border-radius: 22px;
+
+        box-shadow:
+            0 10px 28px
+            rgba(91, 56, 188, .13);
+    }
+
+
+    .gd-current-copy {
+        position: relative;
+        z-index: 2;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        padding:
+            29px
+            36px;
+    }
+
+
+    .gd-current-badge {
+        display: inline-flex;
+        align-items: center;
+
+        width: fit-content;
+
+        margin-bottom: 12px;
+
+        padding:
+            6px
+            10px;
+
+        background:
+            rgba(255,255,255,.14);
+
+        border:
+            1px solid
+            rgba(255,255,255,.17);
+
+        border-radius: 999px;
+
+        color:
+            rgba(255,255,255,.90);
+
+        font-size: 10px;
+        font-weight: 850;
+    }
+
+
+    .gd-current-title {
+        max-width: 660px;
+
+        margin: 0;
+
+        color: #ffffff;
+
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 900;
+    }
+
+
+    .gd-current-module {
+        margin-top: 8px;
+
+        color:
+            rgba(255,255,255,.76);
+
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+
+    .gd-current-button {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        width: fit-content;
+
+        min-height: 42px;
+
+        margin-top: 20px;
+
+        padding:
+            0
+            17px;
+
+        background: #ffffff;
+
+        border-radius: 12px;
+
+        color: #633bd0 !important;
+
+        font-size: 11px;
+        font-weight: 900;
+
+        text-decoration: none;
+
+        box-shadow:
+            0 5px 15px
+            rgba(50, 29, 120, .14);
+    }
+
+
+    /* ========================================================
+       MODULE VISUAL
+       ======================================================== */
+
+    .gd-current-visual {
+        position: relative;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    .gd-current-visual::before {
+        content: "";
+
+        position: absolute;
+
+        width: 260px;
+        height: 260px;
+
+        right: -100px;
+        top: -95px;
+
+        border-radius: 50%;
+
+        background:
+            rgba(255,255,255,.065);
+
+        box-shadow:
+            0 0 0 55px
+            rgba(255,255,255,.028);
+    }
+
+
+    .gd-module-picture {
+        position: relative;
+        z-index: 2;
+
+        width: 148px;
+        height: 125px;
+    }
+
+
+    .gd-picture-back {
+        position: absolute;
+
+        right: 2px;
+        bottom: 2px;
+
+        width: 116px;
+        height: 88px;
+
+        background:
+            rgba(230, 222, 255, .72);
+
+        border-radius: 17px;
+
+        transform:
+            rotate(9deg);
+
+        box-shadow:
+            0 13px 25px
+            rgba(50, 29, 110, .18);
+    }
+
+
+    .gd-picture-front {
+        position: absolute;
+
+        top: 5px;
+        left: 3px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 120px;
+        height: 92px;
+
+        background:
+            linear-gradient(
+                145deg,
+                #f4f0ff,
+                #cbb9ff
+            );
+
+        border-radius: 17px;
+
+        color: #673bd3;
+
+        box-shadow:
+            0 13px 27px
+            rgba(50, 29, 110, .20);
+
+        font-size: 35px;
+        font-weight: 950;
+
+        transform:
+            rotate(-7deg);
+    }
+
+
+    /* ========================================================
+       MODULE PROGRESS
+       ======================================================== */
+
+    .gd-progress {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            72px;
+
+        gap: 22px;
+
+        align-items: center;
+
+        margin-top: 14px;
+
+        padding:
+            18px
+            21px;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #e8e9ef;
+
+        border-radius: 17px;
+
+        box-shadow:
+            0 5px 18px
+            rgba(32, 36, 72, .035);
+    }
+
+
+    .gd-progress-title {
+        margin-bottom: 10px;
+
+        color: #292f42;
+
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+
+    .gd-progress-track {
+        height: 9px;
+
+        overflow: hidden;
+
+        background: #ebe8f5;
+
+        border-radius: 999px;
+    }
+
+
+    .gd-progress-bar {
+        width: 0%;
+        height: 100%;
+
+        background:
+            linear-gradient(
+                90deg,
+                #6943dc,
+                #8349ef
+            );
+
+        border-radius: inherit;
+
+        transition:
+            width
+            .35s ease;
+    }
+
+
+    .gd-progress-note {
+        margin-top: 7px;
+
+        color: #959bad;
+
+        font-size: 9px;
+        line-height: 1.4;
+    }
+
+
+    .gd-progress-percent {
+        color: #34394b;
+
+        font-size: 22px;
+        font-weight: 950;
+
+        text-align: right;
+    }
+
+
+    /* ========================================================
+       NEXT LESSONS
+       ======================================================== */
+
+    .gd-next {
+        margin-top: 27px;
+    }
+
+
+    .gd-next-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
+
+        margin-bottom: 14px;
+    }
+
+
+    .gd-next-title {
+        margin: 0;
+
+        color: #242a3d;
+
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+
+    .gd-next-all {
+        color: #7350d9 !important;
+
+        font-size: 10px;
+        font-weight: 850;
+
+        text-decoration: none;
+    }
+
+
+    .gd-next-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 13px;
+    }
+
+
+    .gd-next-card {
+        display: flex;
+        align-items: center;
+
+        gap: 12px;
+
+        min-width: 0;
+        min-height: 84px;
+
+        padding:
+            13px
+            14px;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #e7e8ee;
+
+        border-radius: 15px;
+
+        color: inherit;
+
+        text-decoration: none;
+
+        box-shadow:
+            0 4px 16px
+            rgba(31, 35, 70, .03);
+
+        transition:
+            transform .15s ease,
+            border-color .15s ease;
+    }
+
+
+    a.gd-next-card:hover {
+        transform: translateY(-1px);
+
+        border-color: #d7caf9;
+    }
+
+
+    .gd-next-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        flex:
+            0 0
+            42px;
+
+        width: 42px;
+        height: 42px;
+
+        background: #f3efff;
+
+        border-radius: 12px;
+
+        color: #7044db;
+
+        font-size: 17px;
+    }
+
+
+    .gd-next-copy {
+        min-width: 0;
+    }
+
+
+    .gd-next-name {
+        color: #303548;
+
+        font-size: 10px;
+        font-weight: 850;
+
+        line-height: 1.4;
+    }
+
+
+    .gd-next-module {
+        margin-top: 4px;
+
+        color: #999faf;
+
+        font-size: 9px;
+        line-height: 1.4;
+    }
+
+
+    .gd-next-empty {
+        grid-column:
+            1 / -1;
+
+        padding: 23px;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #e7e8ee;
+
+        border-radius: 15px;
+
+        color: #9298a8;
+
+        font-size: 11px;
+    }
+
+}
+
+
+/* ============================================================
+   MOBILE — ORIGINAL UI
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    .a1-desktop-home-v2 {
+        display: none !important;
+    }
+
+
+    .a1-home-current-ui {
+        display: block !important;
+    }
+
+}
+
+</style>
+
+
+<section
+    class="a1-desktop-home-v2"
+    data-module-id="{{ first_step.module_id|default:'' }}"
+>
+
+
+    <!-- GREETING -->
+
+    <header class="gd-home-head">
+
+        <div>
+
+            <h1 class="gd-home-title">
+                Добро пожаловать, {{ request.user.username }}
+            </h1>
+
+            <div class="gd-home-date">
+                Сегодня {{ today|date:"d.m.Y" }}
+            </div>
+
+        </div>
+
+
+        <div class="gd-home-fire">
+
+            <div class="gd-home-fire-icon">
+                🔥
+            </div>
+
+            <div class="gd-home-fire-copy">
+
+                <strong>
+                    Сегодня
+                </strong>
+
+                <span>
+                    Продолжаем обучение
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    {% if first_step %}
+
+    <!-- CURRENT LESSON -->
+
+    <section class="gd-current">
+
+
+        <div class="gd-current-copy">
+
+            <div class="gd-current-badge">
+
+                Текущий урок ·
+                Module {{ first_step.module_id }}
+
+            </div>
+
+
+            <h2 class="gd-current-title">
+
+                {% if first_step.kind == "grammar" %}
+                    Grammar
+                {% else %}
+                    Vocabulary
+                {% endif %}
+
+                {{ first_step.number }}
+                ·
+                {{ first_step.title }}
+
+            </h2>
+
+
+            <div class="gd-current-module">
+
+                {{ first_step.module_title }}
+
+            </div>
+
+
+            {% if first_step.url %}
+
+            <a
+                class="gd-current-button"
+                href="{{ first_step.url }}"
+            >
+                Продолжить урок →
+            </a>
+
+            {% else %}
+
+            <a
+                class="gd-current-button"
+                href="{% url 'a1_course' %}"
+            >
+                Открыть учебный план →
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- MODULE PICTURE -->
+
+        <div class="gd-current-visual">
+
+            <div class="gd-module-picture">
+
+                <div class="gd-picture-back">
+                </div>
+
+                {% a1_topic_visual first_step as topic_visual %}
+
+                <div
+                    class="
+                        gd-picture-front
+                        gd-picture-front--{{ topic_visual.variant }}
+                        {% if topic_visual.compact %}gd-picture-front--compact{% endif %}
+                    "
+                >
+
+                    <span class="gd-picture-main">
+                        {{ topic_visual.main }}
+                    </span>
+
+                    <span class="gd-picture-small">
+                        {{ topic_visual.small }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MODULE PROGRESS -->
+
+    <section class="gd-progress">
+
+        <div>
+
+            <div
+                class="gd-progress-title"
+                id="gd-progress-title"
+            >
+                Твой прогресс ·
+                {{ first_step.module_title }}
+            </div>
+
+
+            <div class="gd-progress-track">
+
+                <div
+                    class="gd-progress-bar"
+                    id="gd-progress-bar"
+                ></div>
+
+            </div>
+
+
+            <div
+                class="gd-progress-note"
+                id="gd-progress-note"
+            >
+                Загружаем прогресс модуля…
+            </div>
+
+        </div>
+
+
+        <div
+            class="gd-progress-percent"
+            id="gd-progress-percent"
+        >
+            —
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- UPCOMING LESSONS -->
+
+    <section class="gd-next">
+
+
+        <div class="gd-next-head">
+
+            <h2 class="gd-next-title">
+                Ближайшие уроки
+            </h2>
+
+
+            <a
+                class="gd-next-all"
+                href="{% url 'a1_course' %}"
+            >
+                Весь учебный план →
+            </a>
+
+        </div>
+
+
+        <!-- A1_DESKTOP_NEXT_LESSONS_STATUS_V1 -->
+
+        <div
+            class="gd-next-grid"
+            role="list"
+        >
+
+
+            {% for step in daily_steps %}
+
+
+            <div
+                role="listitem"
+                class="
+                    gd-next-card
+
+                    {% if step.completed %}
+
+                        gd-next-card--done
+
+                    {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+
+                        gd-next-card--current
+
+                    {% else %}
+
+                        gd-next-card--upcoming
+
+                    {% endif %}
+                "
+            >
+
+
+                <div class="gd-next-icon">
+
+                    {% if step.kind == "grammar" %}
+                        ▶
+                    {% else %}
+                        📖
+                    {% endif %}
+
+                </div>
+
+
+                <div class="gd-next-copy">
+
+                    <div class="gd-next-name">
+
+                        {% if step.kind == "grammar" %}
+                            Grammar
+                        {% else %}
+                            Vocabulary
+                        {% endif %}
+
+                        {{ step.number }}
+                        ·
+                        {{ step.title }}
+
+                    </div>
+
+
+                    <div class="gd-next-module">
+
+                        Module {{ step.module_id }}
+                        ·
+                        {{ step.module_title }}
+
+                    </div>
+
+
+                    <div class="gd-next-status">
+
+                        {% if step.completed %}
+
+                            <span class="gd-next-status-done">
+                                ✓ Пройдено
+                            </span>
+
+                        {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+
+                            <span class="gd-next-status-current">
+                                ● Текущий урок
+                            </span>
+
+                        {% else %}
+
+                            <span class="gd-next-status-soon">
+                                Скоро
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% empty %}
+
+            <div class="gd-next-empty">
+                Все ближайшие уроки выполнены.
+            </div>
+
+            {% endfor %}
+
+
+        </div>
+
+</section>
+
+
+</section>
+
+
+
+
+<style>
+
+/* ============================================================
+   A1 DESKTOP NEXT LESSON STATES
+   ============================================================ */
+
+@media (min-width: 901px) {
+
+    /*
+     * Карточки больше не являются кнопками.
+     */
+
+    .gd-next-card {
+        cursor: default !important;
+
+        transition:
+            border-color .15s ease,
+            background .15s ease,
+            box-shadow .15s ease !important;
+    }
+
+
+    .gd-next-card:hover {
+        transform: none !important;
+    }
+
+
+    /* ========================================================
+       COMPLETED
+       ======================================================== */
+
+    .gd-next-card--done {
+
+        background:
+            rgba(
+                63,
+                185,
+                123,
+                .09
+            ) !important;
+
+        border-color:
+            rgba(
+                59,
+                170,
+                113,
+                .22
+            ) !important;
+    }
+
+
+    .gd-next-card--done
+    .gd-next-icon {
+
+        background:
+            rgba(
+                61,
+                181,
+                119,
+                .12
+            ) !important;
+
+        color:
+            #23955e !important;
+    }
+
+
+    /* ========================================================
+       CURRENT
+       ======================================================== */
+
+    .gd-next-card--current {
+
+        background:
+            rgba(
+                255,
+                193,
+                7,
+                .12
+            ) !important;
+
+        border-color:
+            rgba(
+                224,
+                168,
+                0,
+                .38
+            ) !important;
+
+        box-shadow:
+            0 6px 20px
+            rgba(
+                188,
+                145,
+                22,
+                .07
+            ) !important;
+    }
+
+
+    .gd-next-card--current
+    .gd-next-icon {
+
+        background:
+            rgba(
+                255,
+                193,
+                7,
+                .16
+            ) !important;
+
+        color:
+            #b27b00 !important;
+    }
+
+
+    /* ========================================================
+       UPCOMING
+       ======================================================== */
+
+    .gd-next-card--upcoming {
+
+        background:
+            rgba(
+                148,
+                163,
+                184,
+                .075
+            ) !important;
+
+        border-color:
+            rgba(
+                148,
+                163,
+                184,
+                .20
+            ) !important;
+    }
+
+
+    .gd-next-card--upcoming
+    .gd-next-icon {
+
+        background:
+            rgba(
+                148,
+                163,
+                184,
+                .11
+            ) !important;
+
+        color:
+            #7d8798 !important;
+    }
+
+
+    /* ========================================================
+       STATUS
+       ======================================================== */
+
+    .gd-next-status {
+        margin-top: 7px;
+    }
+
+
+    .gd-next-status span {
+
+        display: inline-flex;
+        align-items: center;
+
+        min-height: 22px;
+
+        padding:
+            3px
+            8px;
+
+        border-radius: 999px;
+
+        font-size: 8px;
+        line-height: 1;
+
+        font-weight: 850;
+
+        white-space: nowrap;
+    }
+
+
+    .gd-next-status-done {
+
+        background:
+            rgba(
+                49,
+                163,
+                101,
+                .11
+            );
+
+        color:
+            #258655;
+    }
+
+
+    .gd-next-status-current {
+
+        background:
+            rgba(
+                255,
+                190,
+                0,
+                .16
+            );
+
+        color:
+            #9e7000;
+    }
+
+
+    .gd-next-status-soon {
+
+        background:
+            rgba(
+                125,
+                136,
+                153,
+                .10
+            );
+
+        color:
+            #7d8797;
+    }
+
+}
+
+</style>
+
+
+
+
+<!-- A1_TOPIC_VISUAL_V3 -->
+
+<style>
+
+@media (min-width: 901px) {
+
+    /* ========================================================
+       FRONT 3D CARD
+       ======================================================== */
+
+    .gd-picture-front {
+
+        display: flex !important;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 3px;
+
+        overflow: hidden;
+
+        color:
+            #6435d2;
+    }
+
+
+    .gd-picture-main {
+
+        display: block;
+
+        max-width: 108px;
+
+        font-size: 34px;
+        line-height: .98;
+
+        font-weight: 950;
+
+        letter-spacing: -.045em;
+
+        text-align: center;
+
+        white-space: nowrap;
+    }
+
+
+    .gd-picture-small {
+
+        display: block;
+
+        max-width: 100px;
+
+        margin-top: 5px;
+
+        overflow: hidden;
+
+        color:
+            rgba(
+                84,
+                52,
+                180,
+                .72
+            );
+
+        font-size: 7px;
+        line-height: 1.1;
+
+        font-weight: 950;
+
+        letter-spacing: .075em;
+
+        text-align: center;
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* Длинный главный текст */
+
+    .gd-picture-front--compact
+    .gd-picture-main {
+
+        font-size: 25px;
+    }
+
+
+    /* ========================================================
+       THEME COLORS
+       ======================================================== */
+
+
+    /* LANGUAGE / GRAMMAR */
+
+    .gd-picture-front--grammar,
+    .gd-picture-front--communication,
+    .gd-picture-front--review {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f5f0ff,
+                #cdbdff
+            );
+    }
+
+
+    /* PEOPLE / FAMILY */
+
+    .gd-picture-front--people,
+    .gd-picture-front--family,
+    .gd-picture-front--health {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f8efff,
+                #d6c0ff
+            );
+    }
+
+
+    /* NUMBERS / TIME */
+
+    .gd-picture-front--numbers,
+    .gd-picture-front--calendar,
+    .gd-picture-front--time {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f3efff,
+                #c6b7ff
+            );
+    }
+
+
+    /* HOME / CITY */
+
+    .gd-picture-front--home,
+    .gd-picture-front--objects,
+    .gd-picture-front--place,
+    .gd-picture-front--city {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f0f1ff,
+                #bdc7ff
+            );
+    }
+
+
+    /* SCHOOL / WORK / TECHNOLOGY */
+
+    .gd-picture-front--school,
+    .gd-picture-front--work,
+    .gd-picture-front--tech,
+    .gd-picture-front--routine {
+
+        background:
+            linear-gradient(
+                145deg,
+                #eef4ff,
+                #bdc9ff
+            );
+    }
+
+
+    /* HOBBIES */
+
+    .gd-picture-front--hobby,
+    .gd-picture-front--sport,
+    .gd-picture-front--music,
+    .gd-picture-front--art {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f6efff,
+                #cfbbff
+            );
+    }
+
+
+    /* ACTION */
+
+    .gd-picture-front--action {
+
+        background:
+            linear-gradient(
+                145deg,
+                #f0efff,
+                #c4b8ff
+            );
+    }
+
+
+    /* FOOD / SHOP */
+
+    .gd-picture-front--food,
+    .gd-picture-front--shop,
+    .gd-picture-front--quantity {
+
+        background:
+            linear-gradient(
+                145deg,
+                #fff0f8,
+                #d8b8ff
+            );
+    }
+
+
+    /* PRESENT CONTINUOUS / CLOTHES / WEATHER */
+
+    .gd-picture-front--continuous,
+    .gd-picture-front--clothes,
+    .gd-picture-front--weather {
+
+        background:
+            linear-gradient(
+                145deg,
+                #eef0ff,
+                #bdc5ff
+            );
+    }
+
+
+    /* NATURE / TRAVEL */
+
+    .gd-picture-front--nature,
+    .gd-picture-front--travel {
+
+        background:
+            linear-gradient(
+                145deg,
+                #eef7ff,
+                #bdcfff
+            );
+    }
+
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const dashboard =
+            document.querySelector(
+                ".a1-desktop-home-v2"
+            );
+
+
+        if (!dashboard) {
+            return;
+        }
+
+
+        const moduleId =
+            dashboard.dataset.moduleId;
+
+
+        if (!moduleId) {
+            return;
+        }
+
+
+        /*
+         * Не считаем прогресс второй раз.
+         * Берём готовый реальный прогресс
+         * со страницы учебного плана.
+         */
+
+        fetch(
+            "{% url 'a1_course' %}",
+            {
+                credentials: "same-origin"
+            }
+        )
+
+        .then(
+            function (response) {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Course page error"
+                    );
+                }
+
+                return response.text();
+
+            }
+        )
+
+        .then(
+            function (html) {
+
+                const parser =
+                    new DOMParser();
+
+
+                const doc =
+                    parser.parseFromString(
+                        html,
+                        "text/html"
+                    );
+
+
+                const modules =
+                    Array.from(
+                        doc.querySelectorAll(
+                            ".a1-module"
+                        )
+                    );
+
+
+                const currentModule =
+                    modules.find(
+                        function (item) {
+
+                            const number =
+                                item.querySelector(
+                                    ".a1-module-no"
+                                );
+
+
+                            return (
+                                number
+                                &&
+                                number.textContent.trim()
+                                ===
+                                String(moduleId)
+                            );
+
+                        }
+                    );
+
+
+                if (!currentModule) {
+                    throw new Error(
+                        "Module not found"
+                    );
+                }
+
+
+                const progress =
+                    currentModule.querySelector(
+                        ".a1-mod-progress"
+                    );
+
+
+                const caption =
+                    currentModule.querySelector(
+                        ".a1-mod-caption"
+                    );
+
+
+                let percent = 0;
+
+
+                if (progress) {
+
+                    percent =
+                        Number(
+                            progress.getAttribute(
+                                "aria-valuenow"
+                            )
+                            ||
+                            0
+                        );
+
+                }
+
+
+                if (
+                    Number.isNaN(
+                        percent
+                    )
+                ) {
+                    percent = 0;
+                }
+
+
+                percent =
+                    Math.max(
+                        0,
+                        Math.min(
+                            100,
+                            percent
+                        )
+                    );
+
+
+                const bar =
+                    document.getElementById(
+                        "gd-progress-bar"
+                    );
+
+
+                const number =
+                    document.getElementById(
+                        "gd-progress-percent"
+                    );
+
+
+                const note =
+                    document.getElementById(
+                        "gd-progress-note"
+                    );
+
+
+                if (bar) {
+
+                    bar.style.width =
+                        percent
+                        +
+                        "%";
+
+                }
+
+
+                if (number) {
+
+                    number.textContent =
+                        percent
+                        +
+                        "%";
+
+                }
+
+
+                if (
+                    note
+                    &&
+                    caption
+                ) {
+
+                    note.textContent =
+                        caption
+                        .textContent
+                        .replace(
+                            /\s+/g,
+                            " "
+                        )
+                        .trim();
+
+                }
+
+            }
+        )
+
+        .catch(
+            function () {
+
+                const note =
+                    document.getElementById(
+                        "gd-progress-note"
+                    );
+
+
+                if (note) {
+                    note.textContent =
+                        "Прогресс текущего модуля";
+                }
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+
+
+
+<!-- A1_MOBILE_HOME_DASHBOARD_V3 -->
+
+<style>
+
+/* ============================================================
+   MOBILE HOME
+   ============================================================ */
+
+.a1-mobile-home-v3 {
+    display: none;
+}
+
+
+@media (max-width: 900px) {
+
+    /* --------------------------------------------------------
+       Hide old mobile home
+       -------------------------------------------------------- */
+
+    .a1-home-current-ui {
+        display: none !important;
+    }
+
+
+    /*
+     * Используем собственный header,
+     * поэтому старую navbar скрываем.
+     */
+
+    
+    /* A1 mobile home now uses the global navbar */
+    
+
+
+    body:has(.a1-mobile-home-v3)
+    main {
+
+        padding-top: 0 !important;
+
+        background: #f6f7fb;
+    }
+
+
+    body:has(.a1-mobile-home-v3)
+    main > .container {
+
+        width: 100% !important;
+        max-width: none !important;
+
+        margin: 0 !important;
+
+        padding:
+            0
+            14px
+            110px !important;
+
+        box-sizing: border-box;
+
+        zoom: 1 !important;
+    }
+
+
+    .a1-mobile-home-v3,
+    .a1-mobile-home-v3 * {
+        box-sizing: border-box;
+    }
+
+
+    .a1-mobile-home-v3 {
+
+        display: block;
+
+        width: 100%;
+        max-width: 520px;
+
+        margin: 0 auto;
+
+        padding:
+            17px
+            0
+            34px;
+    }
+
+
+    /* ========================================================
+       LOGO
+       ======================================================== */
+
+    .gm-logo-row {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        min-height: 64px;
+
+        margin-bottom: 20px;
+    }
+
+
+    .gm-logo {
+
+        display: block;
+
+        width: 215px;
+        height: auto;
+
+        object-fit: contain;
+    }
+
+
+    /* ========================================================
+       WELCOME
+       ======================================================== */
+
+    .gm-welcome {
+
+        margin-bottom: 18px;
+    }
+
+
+    .gm-welcome-title {
+
+        margin: 0;
+
+        color: #171c2e;
+
+        font-size: 25px;
+        line-height: 1.12;
+
+        font-weight: 900;
+
+        letter-spacing: -.035em;
+    }
+
+
+    .gm-welcome-date {
+
+        margin-top: 6px;
+
+        color: #9299aa;
+
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+
+    /* ========================================================
+       CURRENT LESSON CARD
+       ======================================================== */
+
+    .gm-current {
+
+        position: relative;
+
+        min-height: 185px;
+
+        overflow: hidden;
+
+        padding:
+            21px
+            145px
+            20px
+            20px;
+
+        background:
+            linear-gradient(
+                130deg,
+                #5730d0 0%,
+                #7140e4 58%,
+                #914fec 100%
+            );
+
+        border-radius: 20px;
+
+        box-shadow:
+            0 12px 28px
+            rgba(87, 52, 177, .15);
+
+        color: #ffffff;
+    }
+
+
+    .gm-current::after {
+
+        content: "";
+
+        position: absolute;
+
+        right: -80px;
+        top: -90px;
+
+        width: 230px;
+        height: 230px;
+
+        border-radius: 50%;
+
+        background:
+            rgba(
+                255,
+                255,
+                255,
+                .055
+            );
+
+        box-shadow:
+            0 0 0 42px
+            rgba(
+                255,
+                255,
+                255,
+                .025
+            );
+    }
+
+
+    .gm-current-badge {
+
+        position: relative;
+        z-index: 2;
+
+        display: inline-flex;
+
+        padding:
+            5px
+            9px;
+
+        margin-bottom: 10px;
+
+        background:
+            rgba(
+                255,
+                255,
+                255,
+                .14
+            );
+
+        border:
+            1px solid
+            rgba(
+                255,
+                255,
+                255,
+                .17
+            );
+
+        border-radius: 999px;
+
+        color:
+            rgba(
+                255,
+                255,
+                255,
+                .90
+            );
+
+        font-size: 9px;
+        font-weight: 850;
+    }
+
+
+    .gm-current-title {
+
+        position: relative;
+        z-index: 2;
+
+        margin: 0;
+
+        color: #ffffff;
+
+        font-size: 20px;
+        line-height: 1.23;
+
+        font-weight: 900;
+    }
+
+
+    .gm-current-module {
+
+        position: relative;
+        z-index: 2;
+
+        margin-top: 6px;
+
+        color:
+            rgba(
+                255,
+                255,
+                255,
+                .73
+            );
+
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+
+    .gm-current-button {
+
+        position: relative;
+        z-index: 3;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 39px;
+
+        margin-top: 17px;
+
+        padding:
+            0
+            14px;
+
+        background: #ffffff;
+
+        border-radius: 11px;
+
+        color: #6339ce !important;
+
+        font-size: 11px;
+        font-weight: 900;
+
+        text-decoration: none;
+    }
+
+
+    /* ========================================================
+       TOPIC VISUAL
+       ======================================================== */
+
+    .gm-topic-picture {
+
+        position: absolute;
+
+        z-index: 2;
+
+        top: 50%;
+        right: 18px;
+
+        width: 115px;
+        height: 104px;
+
+        transform:
+            translateY(-50%);
+    }
+
+
+    .gm-topic-back {
+
+        position: absolute;
+
+        right: 0;
+        bottom: 0;
+
+        width: 88px;
+        height: 70px;
+
+        border-radius: 15px;
+
+        background:
+            rgba(
+                230,
+                220,
+                255,
+                .72
+            );
+
+        box-shadow:
+            0 11px 23px
+            rgba(
+                42,
+                25,
+                98,
+                .16
+            );
+
+        transform:
+            rotate(9deg);
+    }
+
+
+    .gm-topic-front {
+
+        position: absolute;
+
+        top: 5px;
+        left: 0;
+
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 92px;
+        height: 73px;
+
+        padding: 5px;
+
+        border-radius: 15px;
+
+        background:
+            linear-gradient(
+                145deg,
+                #f5f0ff,
+                #cbbaff
+            );
+
+        box-shadow:
+            0 11px 24px
+            rgba(
+                42,
+                25,
+                98,
+                .18
+            );
+
+        color: #6335d2;
+
+        transform:
+            rotate(-7deg);
+
+        text-align: center;
+    }
+
+
+    .gm-topic-main {
+
+        max-width: 82px;
+
+        overflow: hidden;
+
+        font-size: 25px;
+        line-height: 1;
+
+        font-weight: 950;
+
+        letter-spacing: -.05em;
+
+        white-space: nowrap;
+    }
+
+
+    .gm-topic-small {
+
+        max-width: 77px;
+
+        margin-top: 4px;
+
+        overflow: hidden;
+
+        color:
+            rgba(
+                83,
+                52,
+                176,
+                .67
+            );
+
+        font-size: 6px;
+        line-height: 1;
+
+        font-weight: 950;
+
+        letter-spacing: .055em;
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* ========================================================
+       PROGRESS
+       ======================================================== */
+
+    .gm-progress {
+
+        margin-top: 13px;
+
+        padding:
+            16px
+            17px;
+
+        background: #ffffff;
+
+        border:
+            1px solid
+            #e7e8ef;
+
+        border-radius: 17px;
+
+        box-shadow:
+            0 5px 18px
+            rgba(
+                31,
+                35,
+                70,
+                .035
+            );
+    }
+
+
+    .gm-progress-top {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 15px;
+
+        margin-bottom: 10px;
+    }
+
+
+    .gm-progress-title {
+
+        min-width: 0;
+
+        color: #252b3d;
+
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+
+    .gm-progress-number {
+
+        flex-shrink: 0;
+
+        color: #292e41;
+
+        font-size: 18px;
+        font-weight: 950;
+    }
+
+
+    .gm-progress-track {
+
+        height: 8px;
+
+        overflow: hidden;
+
+        background: #ece9f5;
+
+        border-radius: 999px;
+    }
+
+
+    .gm-progress-fill {
+
+        width: 0%;
+        height: 100%;
+
+        background:
+            linear-gradient(
+                90deg,
+                #6943dd,
+                #8348ee
+            );
+
+        border-radius: inherit;
+
+        transition:
+            width
+            .35s ease;
+    }
+
+
+    .gm-progress-note {
+
+        margin-top: 7px;
+
+        color: #9aa0b0;
+
+        font-size: 8px;
+        line-height: 1.4;
+    }
+
+
+    /* ========================================================
+       NEXT LESSONS
+       ======================================================== */
+
+    .gm-next {
+
+        margin-top: 24px;
+    }
+
+
+    .gm-next-title {
+
+        margin:
+            0
+            0
+            12px;
+
+        color: #22283a;
+
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+
+    .gm-next-list {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 9px;
+    }
+
+
+    .gm-next-card {
+
+        display: grid;
+
+        grid-template-columns:
+            42px
+            minmax(0, 1fr)
+            auto;
+
+        align-items: center;
+
+        gap: 11px;
+
+        min-height: 68px;
+
+        padding:
+            11px
+            12px;
+
+        border-radius: 15px;
+
+        border:
+            1px solid
+            #e7e8ee;
+
+        cursor: default;
+    }
+
+
+    .gm-next-icon {
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 42px;
+        height: 42px;
+
+        border-radius: 12px;
+
+        font-size: 17px;
+    }
+
+
+    .gm-next-copy {
+
+        min-width: 0;
+    }
+
+
+    .gm-next-name {
+
+        color: #303649;
+
+        font-size: 11px;
+        line-height: 1.35;
+
+        font-weight: 850;
+    }
+
+
+    .gm-next-module {
+
+        margin-top: 3px;
+
+        color: #9ba1b0;
+
+        font-size: 8px;
+        line-height: 1.3;
+    }
+
+
+    .gm-next-status {
+
+        padding:
+            5px
+            8px;
+
+        border-radius: 999px;
+
+        font-size: 8px;
+        line-height: 1;
+
+        font-weight: 850;
+
+        white-space: nowrap;
+    }
+
+
+    /* DONE */
+
+    .gm-next-card--done {
+
+        background:
+            rgba(
+                53,
+                178,
+                111,
+                .08
+            );
+
+        border-color:
+            rgba(
+                53,
+                178,
+                111,
+                .19
+            );
+    }
+
+
+    .gm-next-card--done
+    .gm-next-icon {
+
+        background:
+            rgba(
+                53,
+                178,
+                111,
+                .11
+            );
+
+        color: #258c59;
+    }
+
+
+    .gm-next-card--done
+    .gm-next-status {
+
+        background:
+            rgba(
+                53,
+                178,
+                111,
+                .11
+            );
+
+        color: #258c59;
+    }
+
+
+    /* CURRENT */
+
+    .gm-next-card--current {
+
+        background:
+            rgba(
+                255,
+                193,
+                7,
+                .115
+            );
+
+        border-color:
+            rgba(
+                220,
+                166,
+                0,
+                .30
+            );
+    }
+
+
+    .gm-next-card--current
+    .gm-next-icon {
+
+        background:
+            rgba(
+                255,
+                193,
+                7,
+                .15
+            );
+
+        color: #a77700;
+    }
+
+
+    .gm-next-card--current
+    .gm-next-status {
+
+        background:
+            rgba(
+                255,
+                193,
+                7,
+                .16
+            );
+
+        color: #946a00;
+    }
+
+
+    /* SOON */
+
+    .gm-next-card--soon {
+
+        background:
+            rgba(
+                148,
+                163,
+                184,
+                .065
+            );
+
+        border-color:
+            rgba(
+                148,
+                163,
+                184,
+                .17
+            );
+    }
+
+
+    .gm-next-card--soon
+    .gm-next-icon {
+
+        background:
+            rgba(
+                148,
+                163,
+                184,
+                .10
+            );
+
+        color: #7e8796;
+    }
+
+
+    .gm-next-card--soon
+    .gm-next-status {
+
+        background:
+            rgba(
+                148,
+                163,
+                184,
+                .10
+            );
+
+        color: #808897;
+    }
+
+}
+
+</style>
+
+
+{% a1_topic_visual first_step as mobile_topic_visual %}
+
+
+<section
+    class="a1-mobile-home-v3"
+    data-module-id="{{ first_step.module_id|default:'' }}"
+>
+
+
+    <!-- LOGO -->
+
+    <header class="gm-logo-row">
+
+        <img
+            class="gm-logo"
+            src="{% static 'grammar/brand/logo.png' %}"
+            alt="Gradivo"
+        >
+
+    </header>
+
+
+    <!-- WELCOME -->
+
+    <section class="gm-welcome">
+
+        <h1 class="gm-welcome-title">
+            Добро пожаловать, {{ request.user.username }}
+        </h1>
+
+        <div class="gm-welcome-date">
+            Сегодня {{ today|date:"d.m.Y" }}
+        </div>
+
+    </section>
+
+
+    {% if first_step %}
+
+
+    <!-- CURRENT -->
+
+    <section class="gm-current">
+
+
+        <div class="gm-current-badge">
+
+            Текущий урок ·
+            Module {{ first_step.module_id }}
+
+        </div>
+
+
+        <h2 class="gm-current-title">
+
+            {% if first_step.kind == "grammar" %}
+                Grammar
+            {% else %}
+                Vocabulary
+            {% endif %}
+
+            {{ first_step.number }}
+            ·
+            {{ first_step.title }}
+
+        </h2>
+
+
+        <div class="gm-current-module">
+
+            {{ first_step.module_title }}
+
+        </div>
+
+
+        {% if first_step.url %}
+
+        <a
+            class="gm-current-button"
+            href="{{ first_step.url }}"
+        >
+            Продолжить урок →
+        </a>
+
+        {% else %}
+
+        <a
+            class="gm-current-button"
+            href="{% url 'a1_course' %}"
+        >
+            Открыть учебный план →
+        </a>
+
+        {% endif %}
+
+
+        <!-- VISUAL -->
+
+        <div class="gm-topic-picture">
+
+            <div class="gm-topic-back">
+            </div>
+
+
+            <div class="gm-topic-front">
+
+                <div class="gm-topic-main">
+                    {{ mobile_topic_visual.main }}
+                </div>
+
+                <div class="gm-topic-small">
+                    {{ mobile_topic_visual.small }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- PROGRESS -->
+
+    <section class="gm-progress">
+
+
+        <div class="gm-progress-top">
+
+            <div class="gm-progress-title">
+
+                Твой прогресс ·
+                {{ first_step.module_title }}
+
+            </div>
+
+
+            <div
+                class="gm-progress-number"
+                id="gm-progress-number"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <div class="gm-progress-track">
+
+            <div
+                class="gm-progress-fill"
+                id="gm-progress-fill"
+            ></div>
+
+        </div>
+
+
+        <div
+            class="gm-progress-note"
+            id="gm-progress-note"
+        >
+            Загружаем прогресс модуля…
+        </div>
+
+
+    </section>
+
+
+    {% endif %}
+
+
+    <!-- NEXT -->
+
+    <section class="gm-next">
+
+
+        <h2 class="gm-next-title">
+            Ближайшие уроки
+        </h2>
+
+
+        <div class="gm-next-list">
+
+
+            {% for step in daily_steps %}
+
+
+            <div
+                class="
+                    gm-next-card
+
+                    {% if step.completed %}
+
+                        gm-next-card--done
+
+                    {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+
+                        gm-next-card--current
+
+                    {% else %}
+
+                        gm-next-card--soon
+
+                    {% endif %}
+                "
+            >
+
+
+                <div class="gm-next-icon">
+
+                    {% if step.kind == "grammar" %}
+                        ▶
+                    {% else %}
+                        📖
+                    {% endif %}
+
+                </div>
+
+
+                <div class="gm-next-copy">
+
+
+                    <div class="gm-next-name">
+
+                        {% if step.kind == "grammar" %}
+                            Grammar
+                        {% else %}
+                            Vocabulary
+                        {% endif %}
+
+                        {{ step.number }}
+                        ·
+                        {{ step.title }}
+
+                    </div>
+
+
+                    <div class="gm-next-module">
+
+                        Module {{ step.module_id }}
+                        ·
+                        {{ step.module_title }}
+
+                    </div>
+
+
+                </div>
+
+
+                {% if step.completed %}
+
+                    <div class="gm-next-status">
+                        ✓ Пройдено
+                    </div>
+
+                {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+
+                    <div class="gm-next-status">
+                        Текущий
+                    </div>
+
+                {% else %}
+
+                    <div class="gm-next-status">
+                        Скоро
+                    </div>
+
+                {% endif %}
+
+
+            </div>
+
+
+            {% empty %}
+
+            <div class="gm-next-card gm-next-card--done">
+
+                <div class="gm-next-copy">
+                    Все уроки выполнены.
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+
+        </div>
+
+    </section>
+
+
+</section>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        const mobileDashboard =
+            document.querySelector(
+                ".a1-mobile-home-v3"
+            );
+
+
+        if (!mobileDashboard) {
+            return;
+        }
+
+
+        const moduleId =
+            mobileDashboard.dataset.moduleId;
+
+
+        if (!moduleId) {
+            return;
+        }
+
+
+        /*
+         * Используем тот же реальный прогресс,
+         * который отображается в учебном плане.
+         */
+
+        fetch(
+            "{% url 'a1_course' %}",
+            {
+                credentials:
+                    "same-origin"
+            }
+        )
+
+        .then(
+            function (response) {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Course page unavailable"
+                    );
+
+                }
+
+                return response.text();
+
+            }
+        )
+
+        .then(
+            function (html) {
+
+
+                const parser =
+                    new DOMParser();
+
+
+                const doc =
+                    parser.parseFromString(
+                        html,
+                        "text/html"
+                    );
+
+
+                const modules =
+                    Array.from(
+                        doc.querySelectorAll(
+                            ".a1-module"
+                        )
+                    );
+
+
+                const current =
+                    modules.find(
+                        function (item) {
+
+
+                            const number =
+                                item.querySelector(
+                                    ".a1-module-no"
+                                );
+
+
+                            return (
+                                number
+                                &&
+                                number
+                                    .textContent
+                                    .trim()
+                                ===
+                                String(
+                                    moduleId
+                                )
+                            );
+
+                        }
+                    );
+
+
+                if (!current) {
+
+                    throw new Error(
+                        "Module not found"
+                    );
+
+                }
+
+
+                const progress =
+                    current.querySelector(
+                        ".a1-mod-progress"
+                    );
+
+
+                const caption =
+                    current.querySelector(
+                        ".a1-mod-caption"
+                    );
+
+
+                let percent = 0;
+
+
+                if (progress) {
+
+                    percent =
+                        Number(
+                            progress.getAttribute(
+                                "aria-valuenow"
+                            )
+                            ||
+                            0
+                        );
+
+                }
+
+
+                if (
+                    Number.isNaN(
+                        percent
+                    )
+                ) {
+
+                    percent = 0;
+
+                }
+
+
+                percent =
+                    Math.max(
+                        0,
+                        Math.min(
+                            100,
+                            percent
+                        )
+                    );
+
+
+                const fill =
+                    document.getElementById(
+                        "gm-progress-fill"
+                    );
+
+
+                const number =
+                    document.getElementById(
+                        "gm-progress-number"
+                    );
+
+
+                const note =
+                    document.getElementById(
+                        "gm-progress-note"
+                    );
+
+
+                if (fill) {
+
+                    fill.style.width =
+                        percent
+                        +
+                        "%";
+
+                }
+
+
+                if (number) {
+
+                    number.textContent =
+                        percent
+                        +
+                        "%";
+
+                }
+
+
+                if (
+                    note
+                    &&
+                    caption
+                ) {
+
+                    note.textContent =
+                        caption
+                        .textContent
+                        .replace(
+                            /\s+/g,
+                            " "
+                        )
+                        .trim();
+
+                }
+
+
+            }
+        )
+
+        .catch(
+            function () {
+
+
+                const note =
+                    document.getElementById(
+                        "gm-progress-note"
+                    );
+
+
+                if (note) {
+
+                    note.textContent =
+                        "Прогресс текущего модуля";
+
+                }
+
+            }
+        );
+
+
+    }
+);
+
+</script>
+
+
+
+{# ========================================================= #}
+{# A1_NEXT_DAY_ACTION_V1                                    #}
+{# ========================================================= #}
+
+{% if day_is_complete %}
+
+    {% a1_next_day_action request.user daily_steps next_day_available as next_day_action %}
+
+    {% if next_day_action.show %}
+
+        <section
+            class="
+                a1-next-day-card
+                {% if next_day_action.kind == 'practice' %}
+                    a1-next-day-card--practice
+                {% endif %}
+            "
+        >
+
+            <div class="a1-next-day-icon">
+
+                {% if next_day_action.kind == "practice" %}
+                    📚
+                {% else %}
+                    ✓
+                {% endif %}
+
+            </div>
+
+
+            <div class="a1-next-day-copy">
+
+                <div class="a1-next-day-title">
+                    {{ next_day_action.title }}
+                </div>
+
+                <div class="a1-next-day-subtitle">
+                    {{ next_day_action.subtitle }}
+                </div>
+
+            </div>
+
+
+            <a
+                href="{{ next_day_action.url }}"
+                class="a1-next-day-button"
+            >
+                {{ next_day_action.label }}
+            </a>
+
+        </section>
+
+    {% endif %}
+
+{% endif %}
+
+
+<style>
+
+    /* Старый блок больше не показываем:
+       новый dashboard использует единый CTA. */
+
+    .portal-daily-complete,
+    .portal-next-day {
+        display: none !important;
+    }
+
+
+    .a1-next-day-card {
+        width: 100%;
+        box-sizing: border-box;
+
+        margin:
+            22px
+            0
+            34px;
+
+        padding:
+            20px
+            22px;
+
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        background:
+            #eefbf4;
+
+        border:
+            1px solid
+            #bde9ce;
+
+        border-radius:
+            20px;
+    }
+
+
+    .a1-next-day-card--practice {
+        background:
+            #f6f1ff;
+
+        border-color:
+            #ded0ff;
+    }
+
+
+    .a1-next-day-icon {
+        width: 48px;
+        height: 48px;
+
+        flex: 0 0 48px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 15px;
+
+        background:
+            rgba(
+                255,
+                255,
+                255,
+                .78
+            );
+
+        font-size: 23px;
+    }
+
+
+    .a1-next-day-copy {
+        flex: 1;
+        min-width: 0;
+    }
+
+
+    .a1-next-day-title {
+        color: #192236;
+
+        font-size: 17px;
+        line-height: 1.25;
+
+        font-weight: 900;
+    }
+
+
+    .a1-next-day-subtitle {
+        margin-top: 4px;
+
+        color: #718096;
+
+        font-size: 12px;
+        line-height: 1.45;
+
+        font-weight: 600;
+    }
+
+
+    .a1-next-day-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 45px;
+
+        padding:
+            0
+            19px;
+
+        border-radius:
+            13px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #7548e8,
+                #925cf5
+            );
+
+        color:
+            #fff !important;
+
+        text-decoration:
+            none !important;
+
+        white-space:
+            nowrap;
+
+        font-size:
+            13px;
+
+        font-weight:
+            850;
+
+        box-shadow:
+            0
+            8px
+            20px
+            rgba(
+                117,
+                72,
+                232,
+                .18
+            );
+    }
+
+
+    .a1-next-day-button:hover {
+        transform:
+            translateY(-1px);
+
+        box-shadow:
+            0
+            10px
+            24px
+            rgba(
+                117,
+                72,
+                232,
+                .24
+            );
+    }
+
+
+    @media (
+        max-width: 900px
+    ) {
+
+        .a1-next-day-card {
+            margin:
+                18px
+                14px
+                92px;
+
+            width:
+                calc(
+                    100% - 28px
+                );
+
+            padding:
+                17px;
+
+            align-items:
+                flex-start;
+
+            flex-wrap:
+                wrap;
+        }
+
+
+        .a1-next-day-icon {
+            width:
+                42px;
+
+            height:
+                42px;
+
+            flex-basis:
+                42px;
+        }
+
+
+        .a1-next-day-copy {
+            width:
+                calc(
+                    100% - 62px
+                );
+        }
+
+
+        .a1-next-day-button {
+            width:
+                100%;
+
+            min-height:
+                48px;
+
+            margin-top:
+                2px;
+        }
+
+    }
+
+</style>
+
+
+{% include "grammar/a1_bottom_menu.html" %}
+
+
+<!-- A1_DESKTOP_HOME_FULL_WIDTH_V1 -->
+
+<style>
+
+@media (min-width: 901px) {
+
+    /*
+     * Вся правая рабочая область используется целиком.
+     */
+
+    body:has(.a1-desktop-sidebar) main > .container {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin: 0 !important;
+
+        padding:
+            0
+            34px
+            50px !important;
+
+        box-sizing: border-box;
+    }
+
+
+    .a1-desktop-home-v2 {
+        width: 100% !important;
+        max-width: none !important;
+
+        margin:
+            10px
+            0
+            70px !important;
+    }
+
+
+    /*
+     * Hero текущего урока теперь растягивается
+     * на ширину рабочей области.
+     */
+
+    .gd-current {
+        width: 100%;
+    }
+
+
+    .gd-progress {
+        width: 100%;
+    }
+
+
+    .gd-next {
+        width: 100%;
+    }
+
+
+    /*
+     * На очень широких мониторах
+     * немного увеличиваем горизонтальные отступы,
+     * но НЕ ограничиваем ширину контента.
+     */
+
+    @media (min-width: 1500px) {
+
+        body:has(.a1-desktop-sidebar) main > .container {
+            padding-left: 42px !important;
+            padding-right: 42px !important;
+        }
+
+    }
+
+}
+
+</style>
+
+
+
+<!-- A1_MOBILE_LOGO_HEADER_ALIGN_V1 -->
+
+<style>
+
+@media (max-width: 900px) {
+
+    /*
+     * Убираем верхний отступ старого mobile-dashboard.
+     */
+    .a1-mobile-home-v3 {
+        padding-top: 0 !important;
+    }
+
+
+    /*
+     * Header логотипа теперь такой же,
+     * как на остальных мобильных страницах.
+     */
+    .gm-logo-row {
+        min-height: 114px !important;
+
+        margin:
+            0
+            -14px
+            30px !important;
+
+        padding:
+            18px
+            28px !important;
+
+        background: #ffffff;
+
+        border-bottom:
+            1px solid
+            #e7e8ef;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+
+    .gm-logo {
+        width: 215px !important;
+        height: auto;
+
+        margin: 0 !important;
+
+        display: block;
+    }
+
+}
+
+</style>
+
+
+
+<!-- A1_MOBILE_HEADER_COMPACT_V2 -->
+
+<style>
+
+@media (max-width: 900px) {
+
+    .gm-logo-row {
+        min-height: 62px !important;
+
+        margin:
+            0
+            -14px
+            27px !important;
+
+        padding:
+            5px
+            28px !important;
+
+        background: #ffffff;
+
+        border-bottom:
+            1px solid
+            #e7e8ef;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+
+    .gm-logo {
+        width: 215px !important;
+        height: auto !important;
+
+        margin: 0 !important;
+    }
+
+}
+
+</style>
+
+
+
+<!-- A1_MOBILE_USE_GLOBAL_NAVBAR_V1 -->
+
+<style>
+
+@media (max-width: 900px) {
+
+    /*
+     * Главная использует ту же navbar,
+     * что Учебный план / Баланс / Награды / Профиль.
+     */
+
+    .gm-logo-row {
+        display: none !important;
+    }
+
+
+    /*
+     * Не создаём дополнительный отступ
+     * на месте старой собственной шапки.
+     */
+
+    .a1-mobile-home-v3 {
+        padding-top: 0 !important;
+    }
+
+}
+
+</style>
+
+{% endblock %}

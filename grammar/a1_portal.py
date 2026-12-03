@@ -1,0 +1,311 @@
+"""Local A1 portal UI: today, blank balance/rewards, and unified learner profile.
+
+Read-only aggregation of existing progress, with no change to course scheduling,
+legacy lesson mechanics, subscriptions, rewards or commitment ledger.
+"""
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
+from django.shortcuts import render
+from django.utils import timezone
+
+from grammar.a1_course_view import curriculum, _progress, _module_steps
+from grammar import a1_week_history  # A1_WEEK_INTERACTIVE_V1
+from grammar.models import A1VocabularyPracticeProgress, GrammarLessonProgress
+from vocabulary.models import UserWordProgress
+
+
+WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+
+
+def _local_only(request):
+    """Guard the prototype until the owner explicitly decides to deploy it."""
+    if not (
+        settings.DEBUG
+        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
+        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1", "testserver")
+    ):
+        raise Http404("Новый интерфейс A1 пока доступен только на локальном сервере")
+
+
+def _all_steps(user):
+    data = curriculum()
+    studied, mastered, originals, done_grammar, vocab_done = _progress(user, data)
+    steps = []
+    module_finished = 0
+    for mod in data["modules"]:
+        vocab = [v for v in data["vocabulary"] if v["module"] == mod["id"]]
+        gram = [g for g in data["grammar"] if g["module"] == mod["id"]]
+        own_steps = _module_steps(
+            vocab, gram, studied, mastered, originals, done_grammar, vocab_done,
+        )
+        for item in own_steps:
+            steps.append({**item, "module_title": mod["title"], "module_id": mod["id"]})
+        if own_steps and all(s["completed"] for s in own_steps):
+            module_finished += 1
+    return {
+        "steps": steps,
+        "words_studied": len(studied),
+        "words_mastered": len(mastered),
+        "grammar_done": len(done_grammar),
+        "vocab_done": len(vocab_done),
+        "modules_done": module_finished,
+        "total_grammar": len(data["grammar"]),
+        "total_modules": len(data["modules"]),
+        "total_vocab": len(data["vocabulary"]),
+        "total_words": len({sid for v in data["vocabulary"] for sid in v["source_ids"]}),
+    }
+
+
+def _week_activity(user):
+    """A real activity indicator; not a payout-qualifying daily completion."""
+    recent_start = timezone.now() - timedelta(days=90)
+    dates = set()
+
+    for moment in A1VocabularyPracticeProgress.objects.filter(
+        user=user, updated_at__gte=recent_start,
+    ).values_list("updated_at", flat=True):
+        if moment:
+            dates.add(timezone.localtime(moment).date())
+
+    for moment in GrammarLessonProgress.objects.filter(
+        user=user, lesson__level="A1", updated_at__gte=recent_start,
+    ).values_list("updated_at", flat=True):
+        if moment:
+            dates.add(timezone.localtime(moment).date())
+
+    for moment in UserWordProgress.objects.filter(
+        user=user, last_reviewed_at__gte=recent_start,
+    ).values_list("last_reviewed_at", flat=True):
+        if moment:
+            dates.add(timezone.localtime(moment).date())
+
+    today = timezone.localdate()
+    dates.update(a1_week_history.credited_dates(user, today))
+    monday = today - timedelta(days=today.weekday())
+    week = [
+        {
+            "short": WEEKDAYS[i],
+            "date": monday + timedelta(days=i),
+            "is_today": (monday + timedelta(days=i)) == today,
+            "active": (monday + timedelta(days=i)) in dates,
+        }
+        for i in range(7)
+    ]
+    cursor = today if today in dates else today - timedelta(days=1)
+    streak = 0
+    while cursor in dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return week, streak
+
+
+def _grammar_study_days(steps):
+    """Each study day starts with 1 existing Grammar lesson and its following words."""
+    days = []
+    active = None
+    for step in steps:
+        if step["kind"] == "grammar":
+            active = {
+                "number": len(days) + 1,
+                "steps": [step],
+                "module_id": step["module_id"],
+                "module_title": step["module_title"],
+            }
+            days.append(active)
+        elif step["kind"] == "vocabulary":
+            if active is None:
+                raise ValueError("В новом A1 есть Vocabulary без предшествующего Grammar")
+            active["steps"].append(step)
+        else:
+            raise ValueError("Неизвестный тип шага A1: " + str(step["kind"]))
+
+    for day in days:
+        if len(day["steps"]) < 2:
+            raise ValueError("Учебный день %s не содержит Vocabulary" % day["number"])
+        day["completed"] = all(step["completed"] for step in day["steps"])
+    return days
+
+
+# A1_WEEK_SCHEDULE_V2: calendar day is independent of advance completion.
+@login_required
+def home(request):
+    _local_only(request)
+    progress = _all_steps(request.user)
+    days = _grammar_study_days(progress["steps"])
+    today = timezone.localdate()
+
+    # A calendar day gets one fixed minimum. Completing tomorrow's lessons
+    # early must NOT move tomorrow's assigned minimum to the next day.
+    scheduled = a1_week_history.calendar_assignment(request.user, days, today)
+    a1_week_history.ensure_day_snapshot(request.user, scheduled, today)
+
+    session_key = "a1_pinned_learning_day_v2_calendar_fix"
+    previous = request.session.get(session_key, {})
+    current_day = scheduled
+    if (current_day and isinstance(previous, dict)
+            and previous.get("date") == today.isoformat()
+            and previous.get("user_id") == request.user.pk):
+        try:
+            pinned_number = int(previous.get("number"))
+        except (ValueError, TypeError):
+            pinned_number = -1
+        if current_day["number"] <= pinned_number <= len(days):
+            # Only a previously selected extra day may remain visible today.
+            current_day = days[pinned_number - 1]
+
+    # Optional early study is explicit; it never changes this date's snapshot.
+    # A1_MODULE1_PRACTICE_BEFORE_NEXT_DAY_V1
+    #
+    # Нельзя перейти к следующему учебному дню,
+    # если обычные уроки Module 1 закончены,
+    # а Vocabulary Practice 1 ещё не пройден.
+    from grammar.a1_module_gate import (
+        get_module1_practice_gate,
+    )
+
+    module1_gate = (
+        get_module1_practice_gate(
+            request.user
+        )
+    )
+
+    # A1_MODULE2_BEFORE_NEXT_DAY_V4
+    #
+    # Module 2:
+    # после Vocabulary 13–24 нельзя переходить
+    # на следующий учебный день до Practice 2.
+    from grammar.a1_module2_gate import (
+        get_module2_practice_gate,
+    )
+
+    module2_gate = (
+        get_module2_practice_gate(
+            request.user
+        )
+    )
+
+    if (
+        request.GET.get(
+            "next_day"
+        )
+        ==
+        "1"
+        and
+        module2_gate[
+            "practice_pending"
+        ]
+    ):
+        from django.shortcuts import redirect
+
+        return redirect(
+            module2_gate[
+                "practice_url"
+            ]
+        )
+
+
+    if (
+        request.GET.get("next_day")
+        ==
+        "1"
+        and
+        module1_gate[
+            "practice_pending"
+        ]
+    ):
+        from django.shortcuts import redirect
+
+        return redirect(
+            module1_gate[
+                "practice_url"
+            ]
+        )
+
+
+    if current_day and request.GET.get("next_day") == "1" and current_day["completed"]:
+        later = next((d for d in days if d["number"] > current_day["number"]
+                      and not d["completed"]), None)
+        if later is not None:
+            current_day = later
+
+    if current_day:
+        pin = {"date": today.isoformat(), "user_id": request.user.pk,
+               "number": current_day["number"]}
+        if previous != pin:
+            request.session[session_key] = pin
+
+    daily_steps = current_day["steps"] if current_day else []
+    first_step = next((s for s in daily_steps if not s["completed"]), None)
+    daily_done = sum(bool(s["completed"]) for s in daily_steps)
+    total_done = sum(bool(s["completed"]) for s in progress["steps"])
+    day_is_complete = bool(current_day and current_day["completed"])
+    next_day_available = bool(day_is_complete and any(
+        d["number"] > current_day["number"] and not d["completed"]
+        for d in days))
+    advance_mode = bool(scheduled and current_day
+                        and current_day["number"] > scheduled["number"])
+
+    return render(request, "grammar/a1_portal_home.html", {
+        "nav_active": "home", "today": today,
+        "daily_steps": daily_steps,
+        "learning_day": current_day["number"] if current_day else len(days),
+        "learning_days_total": len(days),
+        "done_in_day": daily_done,
+        "day_total": len(daily_steps),
+        "day_percent": round(100 * daily_done / len(daily_steps)) if daily_steps else 100,
+        "day_is_complete": day_is_complete,
+        "next_day_available": next_day_available,
+        "advance_mode": advance_mode,
+        "total_steps": len(progress["steps"]),
+        "completed_steps": total_done,
+        "percent": round(100 * total_done / len(progress["steps"])) if progress["steps"] else 100,
+        "first_step": first_step,
+        "module_total": progress["total_modules"],
+        "grammar_total": progress["total_grammar"],
+        "vocabulary_total": progress["total_vocab"],
+    })
+
+
+@login_required
+def balance(request):
+    _local_only(request)
+    return render(
+        request,
+        "grammar/a1_portal_balance.html",
+        {
+            "nav_active": "balance",
+            "page_title": "Баланс",
+        },
+    )
+
+
+@login_required
+def rewards(request):
+    _local_only(request)
+    return render(request, "grammar/a1_portal_empty.html", {
+        "nav_active": "rewards", "page_title": "Награды",
+    })
+
+
+@login_required
+def profile(request):
+    _local_only(request)
+    progress = _all_steps(request.user)
+    study_days = _grammar_study_days(progress["steps"])
+    today = timezone.localdate()
+    # Save the original task minimum even when a user opens Profile first.
+    a1_week_history.ensure_profile_snapshot(request, study_days, today)
+    days, streak = _week_activity(request.user)
+    shown_week, dialogs = a1_week_history.week_details(request.user, days, today, study_days)
+    return render(request, "grammar/a1_portal_profile.html", {
+        **progress,
+        "nav_active": "profile",
+        "today": today,
+        "week_days": shown_week,
+        "week_dialogs": dialogs,
+        "week_done": sum(day["status"] in ("complete", "energy") for day in shown_week),
+        "streak": streak,
+    })

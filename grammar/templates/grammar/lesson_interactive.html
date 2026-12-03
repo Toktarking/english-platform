@@ -1,4 +1,5 @@
 {% extends "vocabulary/base.html" %}
+{% load static %}
 
 {% block title %}
 {{ lesson.title }} · Grammar
@@ -123,6 +124,181 @@
         line-height: 1.65;
         white-space: pre-line;
     }
+
+    .gi-rule-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .gi-rule-header .gi-badge {
+        margin-bottom: 0;
+    }
+
+    .gi-book-button {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 0;
+
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 13px;
+
+        font-size: 21px;
+
+        cursor: pointer;
+    }
+
+    .gi-book-button:hover {
+        background: #ede9fe;
+    }
+
+    .gi-video-wrap {
+        width: 100%;
+
+        overflow: hidden;
+
+        margin-top: 16px;
+
+        background: #000;
+
+        border-radius: 18px;
+
+        box-shadow:
+            0 8px 28px
+            rgba(17,24,39,.10);
+    }
+
+    .gi-rule-video {
+        display: block;
+
+        width: 100%;
+        max-height: 560px;
+
+        background: #000;
+    }
+
+    .gi-book-source {
+        display: none;
+    }
+
+
+    /* ============================
+       BOOK MODAL
+       ============================ */
+
+    .gi-book-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+
+        display: none;
+
+        align-items: center;
+        justify-content: center;
+
+        padding: 20px;
+    }
+
+    .gi-book-modal.open {
+        display: flex;
+    }
+
+    .gi-book-backdrop {
+        position: absolute;
+        inset: 0;
+
+        background:
+            rgba(17,24,39,.58);
+
+        backdrop-filter:
+            blur(4px);
+    }
+
+    .gi-book-panel {
+        position: relative;
+        z-index: 2;
+
+        width: min(650px, 100%);
+        max-height: 85vh;
+
+        overflow-y: auto;
+
+        padding: 26px;
+
+        background: #fff;
+
+        border-radius: 22px;
+
+        box-shadow:
+            0 30px 90px
+            rgba(17,24,39,.30);
+    }
+
+    .gi-book-close {
+        position: absolute;
+
+        top: 14px;
+        right: 14px;
+
+        width: 40px;
+        height: 40px;
+
+        padding: 0;
+
+        border: 0;
+        border-radius: 12px;
+
+        background: #f3f4f6;
+
+        color: #374151;
+
+        font-size: 24px;
+
+        cursor: pointer;
+    }
+
+    .gi-book-label {
+        margin-bottom: 7px;
+
+        color: #7c3aed;
+
+        font-size: 10px;
+        font-weight: 950;
+
+        text-transform: uppercase;
+    }
+
+    .gi-book-title {
+        padding-right: 50px;
+
+        color: #111827;
+
+        font-size: 23px;
+        line-height: 1.2;
+
+        font-weight: 950;
+    }
+
+    .gi-book-text {
+        margin-top: 20px;
+
+        color: #374151;
+
+        font-size: 15px;
+        line-height: 1.7;
+
+        white-space: pre-line;
+    }
+
 
     .gi-question {
         margin-bottom: 20px;
@@ -425,6 +601,139 @@
         font-weight: 950;
     }
 
+
+    /* =============================================
+       GRAMMAR VIDEO
+       ============================================= */
+
+    .gi-video-shell {
+        width: 100%;
+    }
+
+    .gi-video-wrap {
+        width: 100%;
+        overflow: hidden;
+        background: #000;
+        border-radius: 16px;
+    }
+
+    .gi-video {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 72vh;
+        background: #000;
+    }
+
+    .gi-video-fallback {
+        display: none;
+    }
+
+    .gi-video-shell.video-missing
+    .gi-video-wrap {
+        display: none;
+    }
+
+    .gi-video-shell.video-missing
+    .gi-video-fallback {
+        display: block;
+    }
+
+    .gi-theory-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        margin-top: 14px;
+        padding: 9px 13px;
+
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 11px;
+
+        color: #6d28d9;
+
+        font: inherit;
+        font-size: 11px;
+        font-weight: 900;
+
+        cursor: pointer;
+    }
+
+    .gi-theory-dialog {
+        width: min(620px, 90vw);
+        max-height: 82vh;
+
+        padding: 0;
+
+        overflow: hidden;
+
+        background: #fff;
+
+        border: 0;
+        border-radius: 20px;
+
+        box-shadow:
+            0 24px 70px
+            rgba(17,24,39,.22);
+    }
+
+    .gi-theory-dialog::backdrop {
+        background: rgba(17,24,39,.55);
+    }
+
+    .gi-theory-dialog-inner {
+        position: relative;
+
+        max-height: 82vh;
+
+        padding: 24px;
+
+        overflow-y: auto;
+    }
+
+    .gi-theory-close {
+        position: absolute;
+
+        top: 13px;
+        right: 13px;
+
+        width: 36px;
+        height: 36px;
+
+        border: 0;
+        border-radius: 10px;
+
+        background: #f3f4f6;
+
+        color: #374151;
+
+        font-size: 20px;
+
+        cursor: pointer;
+    }
+
+    .gi-theory-dialog-title {
+        padding-right: 45px;
+
+        margin: 0 0 17px;
+
+        color: #111827;
+
+        font-size: 21px;
+        font-weight: 950;
+    }
+
+    .gi-theory-dialog-body {
+        color: #374151;
+
+        font-size: 14px;
+        line-height: 1.7;
+
+        white-space: pre-line;
+    }
+
     @media (max-width: 700px) {
         main > .container {
             width: 92%;
@@ -442,16 +751,177 @@
             font-size: 19px;
         }
     }
+
+
+    /* =============================================
+       THEORY BOOK MODAL
+       ============================================= */
+
+    .gi-book-source {
+        display: none;
+    }
+
+    .gi-book-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 20px;
+
+        background: rgba(17, 24, 39, .62);
+        backdrop-filter: blur(4px);
+    }
+
+    .gi-book-modal {
+        position: relative;
+
+        width: min(620px, 100%);
+        max-height: 85vh;
+
+        overflow-y: auto;
+
+        padding: 28px;
+
+        background: #ffffff;
+
+        border-radius: 22px;
+
+        box-shadow:
+            0 24px 80px
+            rgba(0, 0, 0, .25);
+    }
+
+    .gi-book-modal-close {
+        position: absolute;
+
+        top: 14px;
+        right: 14px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 38px;
+        height: 38px;
+
+        padding: 0;
+
+        background: #f3f4f6;
+
+        border: 0;
+        border-radius: 11px;
+
+        color: #374151;
+
+        font-size: 20px;
+        font-weight: 800;
+
+        cursor: pointer;
+    }
+
+    .gi-book-modal-label {
+        margin-bottom: 8px;
+
+        color: #7c3aed;
+
+        font-size: 10px;
+        font-weight: 950;
+
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .gi-book-modal-title {
+        padding-right: 45px;
+
+        margin: 0 0 18px;
+
+        color: #111827;
+
+        font-size: 23px;
+        line-height: 1.25;
+        font-weight: 950;
+    }
+
+    .gi-book-modal-text {
+        color: #374151;
+
+        font-size: 15px;
+        line-height: 1.7;
+
+        white-space: pre-line;
+    }
+
+    @media (max-width: 600px) {
+
+        .gi-book-modal-overlay {
+            align-items: flex-end;
+
+            padding: 0;
+        }
+
+        .gi-book-modal {
+            width: 100%;
+            max-height: 88vh;
+
+            padding: 24px 20px 30px;
+
+            border-radius: 22px 22px 0 0;
+        }
+
+        .gi-book-modal-title {
+            font-size: 21px;
+        }
+
+        .gi-book-modal-text {
+            font-size: 14px;
+        }
+
+    }
+
+
+    .gi-result-actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .gi-result-actions form {
+        margin: 0;
+    }
+
+    .gi-result-actions .gi-result-button {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 0;
+    }
+
+    button.gi-result-button {
+        border: 0;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+    .gi-result-button-secondary {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
 </style>
 
 
 <div class="gi-page">
 
+    {# A1_GRAMMAR_BACK_TO_HOME_V1 #}
     <a
         class="gi-back"
-        href="{% url 'grammar:home' %}#study"
+        href="{% url 'a1_app_home' %}"
     >
-        ← Grammar
+        ← Назад на главную
     </a>
 
 
@@ -459,7 +929,17 @@
 
         <div class="gi-meta">
             {{ lesson.level }}
-            · Lesson {{ lesson.order }}
+
+            · Lesson
+
+            {% if lesson.slug == "personal-object-possessive-pronouns"  or lesson.slug == "possessive-case"  or lesson.slug == "have-has-have-got"  or lesson.slug == "cardinal-numbers"  or lesson.slug == "ordinal-numbers-and-dates"  or lesson.slug == "there-is-there-are"  or lesson.slug == "prepositions-of-place"  or lesson.slug == "present-simple-questions"  or lesson.slug == "present-simple-verbs"  or lesson.slug == "present-simple-negatives" %}
+                1
+            {% elif lesson.slug == "to-be-am-is-are" %}
+                2
+            {% else %}
+                {{ lesson.order }}
+            {% endif %}
+
             · ≈ {{ lesson.estimated_minutes }} мин
         </div>
 
@@ -475,7 +955,7 @@
     </div>
 
 
-    {% if progress.status == "completed" %}
+    {% if progress.status == "completed" and not tester_mode %}
 
         <div class="gi-result">
             <div style="font-size:40px;">🎉</div>
@@ -552,9 +1032,113 @@
 
             <a
                 class="gi-result-button"
-                href="{% url 'grammar:home' %}#study"
+                href="{% if request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
             >
-                Продолжить →
+                Вернуться в сегодняшний план →
+            </a>
+
+        </div>
+
+
+    {% elif attempt_result and attempt_result.passed %}
+
+        <div class="gi-result">
+
+            <div style="font-size:40px;">
+                🎉
+            </div>
+
+            <div
+                style="
+                    margin-top:8px;
+                    color:#111827;
+                    font-size:24px;
+                    font-weight:950;
+                "
+            >
+                Урок завершён
+            </div>
+
+            <div class="gi-score">
+                {{ attempt_result.score }}%
+            </div>
+
+            <div
+                style="
+                    color:#6b7280;
+                    font-size:12px;
+                    line-height:1.5;
+                "
+            >
+                {{ attempt_result.correct }}
+                из
+                {{ attempt_result.total }}
+                правильно.
+
+                <br>
+
+                Отличная работа!
+            </div>
+
+
+            {% if wrong_results %}
+
+                <div class="gi-result-errors">
+
+                    <div
+                        style="
+                            font-size:14px;
+                            font-weight:950;
+                            color:#111827;
+                        "
+                    >
+                        Разбор ошибок
+                    </div>
+
+                    {% for item in wrong_results %}
+
+                        <div class="gi-result-error">
+
+                            <div class="gi-result-error-question">
+                                {{ item.prompt }}
+                            </div>
+
+                            <div class="gi-result-error-answer">
+
+                                Твой ответ:
+                                {{ item.submitted }}
+
+                                <br>
+
+                                Правильно:
+                                <strong>
+                                    {{ item.correct_answer }}
+                                </strong>
+
+                                {% if item.explanation %}
+
+                                    <br>
+
+                                    {{ item.explanation }}
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <a
+                class="gi-result-button"
+                href="{% if request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
+            >
+                Вернуться к плану на сегодня →
             </a>
 
         </div>
@@ -657,14 +1241,33 @@
             {% endif %}
 
 
-            <a
-                class="gi-result-button"
-                href="{% url 'grammar:final_test' lesson.slug %}"
-            >
-                Повторить только тест →
-            </a>
 
-        </div>
+                    <div class="gi-result-actions">
+
+                <a
+                    class="gi-result-button"
+                    href="{% url 'grammar:final_test' lesson.slug %}"
+                >
+                    Пройти финальный тест заново →
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'grammar:restart_lesson' lesson.slug %}"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="gi-result-button gi-result-button-secondary"
+                    >
+                        Начать урок сначала
+                    </button>
+
+                </form>
+
+            </div>
+</div>
 
 
     {% else %}
@@ -703,17 +1306,238 @@
                         data-kind="rule"
                     >
 
-                        <div class="gi-badge">
-                            Короткое правило
-                        </div>
+                        {% if lesson.slug == "personal-object-possessive-pronouns" or lesson.slug == "to-be-am-is-are" or lesson.slug == "articles-a-an" or lesson.slug == "this-that-these-those"  or lesson.slug == "definite-article-the"  or lesson.slug == "zero-article"  or lesson.slug == "possessive-case"  or lesson.slug == "have-has-have-got"  or lesson.slug == "cardinal-numbers"  or lesson.slug == "ordinal-numbers-and-dates"  or lesson.slug == "there-is-there-are"  or lesson.slug == "prepositions-of-place"  or lesson.slug == "present-simple-questions"  or lesson.slug == "present-simple-verbs"  or lesson.slug == "present-simple-negatives"  or lesson.slug == "present-simple-special-questions"  or lesson.slug == "prepositions-of-time"  or lesson.slug == "can-could-be-able-to"  or lesson.slug == "imperatives-requests-suggestions"  or lesson.slug == "countable-uncountable-nouns"  or lesson.slug == "some-any-no"  or lesson.slug == "much-many-few-little"  or lesson.slug == "present-continuous-affirmative"  or lesson.slug == "present-continuous-negatives-questions"  or lesson.slug == "present-simple-vs-continuous" %}
 
-                        <h2 class="gi-rule-title">
-                            {{ section.title }}
-                        </h2>
+                            <div class="gi-rule-header">
 
-                        <div class="gi-rule-body">
-                            {{ section.body }}
-                        </div>
+                                <div class="gi-badge">
+                                    Видео
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="gi-book-button"
+                                    title="Прочитать объяснение"
+                                    aria-label="Прочитать объяснение"
+                                >
+                                    📖
+                                </button>
+
+                            </div>
+
+
+                            <h2 class="gi-rule-title">
+                                {{ section.title }}
+                            </h2>
+
+
+                            <div class="gi-video-wrap">
+
+                                <video
+                                    class="gi-rule-video"
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                >
+
+{% if lesson.slug == "personal-object-possessive-pronouns" %}
+    <source
+        src="{% static 'grammar/videos/lesson1/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "to-be-am-is-are" %}
+    <source
+        src="{% static 'grammar/videos/lesson2/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "articles-a-an" %}
+    <source
+        src="{% static 'grammar/videos/lesson3/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "this-that-these-those" %}
+    <source
+        src="{% static 'grammar/videos/lesson4/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "definite-article-the" %}
+    <source
+        src="{% static 'grammar/videos/lesson5/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "zero-article" %}
+    <source
+        src="{% static 'grammar/videos/lesson6/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "possessive-case" %}
+    <source
+        src="{% static 'grammar/videos/lesson7/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "have-has-have-got" %}
+    <source
+        src="{% static 'grammar/videos/lesson8/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "cardinal-numbers" %}
+    <source
+        src="{% static 'grammar/videos/lesson9/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "ordinal-numbers-and-dates" %}
+    <source
+        src="{% static 'grammar/videos/lesson10/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "there-is-there-are" %}
+    <source
+        src="{% static 'grammar/videos/lesson11/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "prepositions-of-place" %}
+    <source
+        src="{% static 'grammar/videos/lesson12/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% elif lesson.slug == "present-simple-verbs" %}
+    <source
+        src="{% static 'grammar/videos/lesson13/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-simple-negatives" %}
+    <source
+        src="{% static 'grammar/videos/lesson14/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-simple-questions" %}
+    <source
+        src="{% static 'grammar/videos/lesson15/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-simple-special-questions" %}
+    <source
+        src="{% static 'grammar/videos/lesson16/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "prepositions-of-time" %}
+    <source
+        src="{% static 'grammar/videos/lesson17/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "can-could-be-able-to" %}
+    <source
+        src="{% static 'grammar/videos/lesson18/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "imperatives-requests-suggestions" %}
+    <source
+        src="{% static 'grammar/videos/lesson19/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "countable-uncountable-nouns" %}
+    <source
+        src="{% static 'grammar/videos/lesson20/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "some-any-no" %}
+    <source
+        src="{% static 'grammar/videos/lesson21/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "much-many-few-little" %}
+    <source
+        src="{% static 'grammar/videos/lesson22/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-continuous-affirmative" %}
+    <source
+        src="{% static 'grammar/videos/lesson23/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-continuous-negatives-questions" %}
+    <source
+        src="{% static 'grammar/videos/lesson24/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+
+{% elif lesson.slug == "present-simple-vs-continuous" %}
+    <source
+        src="{% static 'grammar/videos/lesson25/' %}{{ section.order }}.mp4"
+        type="video/mp4"
+    >
+
+{% endif %}
+
+Ваш браузер не поддерживает видео.
+</video>
+
+                            </div>
+
+
+                            <div class="gi-book-source">
+
+                                <div class="gi-book-source-title">
+                                    {{ section.title }}
+                                </div>
+
+                                <div class="gi-book-source-text">
+                                    {{ section.body }}
+                                </div>
+
+                            </div>
+
+
+                        {% else %}
+
+                            <div class="gi-badge">
+                                Короткое правило
+                            </div>
+
+                            <h2 class="gi-rule-title">
+                                {{ section.title }}
+                            </h2>
+
+                            <div class="gi-rule-body">
+                                {{ section.body }}
+                            </div>
+
+                        {% endif %}
 
                     </section>
 
@@ -899,7 +1723,60 @@
         </form>
 
 
-        <script>
+        {% if lesson.order == 1 or lesson.order == 2 %}
+
+<div
+    id="giBookModal"
+    class="gi-book-modal"
+    aria-hidden="true"
+>
+
+    <div
+        class="gi-book-backdrop"
+        data-book-close
+    ></div>
+
+
+    <div
+        class="gi-book-panel"
+        role="dialog"
+        aria-modal="true"
+    >
+
+        <button
+            type="button"
+            class="gi-book-close"
+            data-book-close
+            aria-label="Закрыть"
+        >
+            ×
+        </button>
+
+
+        <div class="gi-book-label">
+            Текст объяснения
+        </div>
+
+
+        <div
+            id="giBookTitle"
+            class="gi-book-title"
+        ></div>
+
+
+        <div
+            id="giBookText"
+            class="gi-book-text"
+        ></div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<script>
 
 (function () {
 
@@ -911,6 +1788,145 @@
     if (!form) {
         return;
     }
+
+
+    const bookModal =
+        document.getElementById(
+            "giBookModal"
+        );
+
+    const bookTitle =
+        document.getElementById(
+            "giBookTitle"
+        );
+
+    const bookText =
+        document.getElementById(
+            "giBookText"
+        );
+
+
+    function closeBookModal() {
+
+        if (!bookModal) {
+            return;
+        }
+
+        bookModal.classList.remove(
+            "open"
+        );
+
+        bookModal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        document.body.style.overflow =
+            "";
+    }
+
+
+    function openBookModal(
+        step
+    ) {
+
+        if (!bookModal) {
+            return;
+        }
+
+        const source =
+            step.querySelector(
+                ".gi-book-source"
+            );
+
+        if (!source) {
+            return;
+        }
+
+        bookTitle.textContent =
+            source
+                .querySelector(
+                    ".gi-book-source-title"
+                )
+                .textContent
+                .trim();
+
+        bookText.textContent =
+            source
+                .querySelector(
+                    ".gi-book-source-text"
+                )
+                .textContent
+                .trim();
+
+        bookModal.classList.add(
+            "open"
+        );
+
+        bookModal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.style.overflow =
+            "hidden";
+    }
+
+
+    document
+        .querySelectorAll(
+            ".gi-book-button"
+        )
+        .forEach(
+            function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        openBookModal(
+                            button.closest(
+                                ".gi-step"
+                            )
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+    document
+        .querySelectorAll(
+            "[data-book-close]"
+        )
+        .forEach(
+            function (element) {
+
+                element.addEventListener(
+                    "click",
+                    closeBookModal
+                );
+
+            }
+        );
+
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key
+                ===
+                "Escape"
+            ) {
+                closeBookModal();
+            }
+
+        }
+    );
 
 
     const steps =
@@ -1622,6 +2638,31 @@
         );
 
 
+        // Pause inactive videos.
+        document
+            .querySelectorAll(
+                ".gi-rule-video"
+            )
+            .forEach(
+                function (video) {
+
+                    const videoStep =
+                        video.closest(
+                            ".gi-step"
+                        );
+
+                    if (
+                        !videoStep.classList.contains(
+                            "active"
+                        )
+                    ) {
+                        video.pause();
+                    }
+
+                }
+            );
+
+
         const step =
             steps[
                 current
@@ -1636,7 +2677,13 @@
 
         typeLabel.textContent =
             isRule
-                ? "Правило"
+                ? (
+                    step.querySelector(
+                        ".gi-rule-video"
+                    )
+                        ? "Видео"
+                        : "Правило"
+                )
                 : "Практика";
 
 
@@ -1707,7 +2754,7 @@
 
         next.textContent =
             isRule
-                ? "Попробовать →"
+                ? "К заданию →"
                 : "Далее →";
     }
 
@@ -1834,9 +2881,304 @@
 
 
 
+
+
+
+<script>
+
+/* =============================================
+   GRAMMAR BOOK POPUP — ROBUST VERSION
+   ============================================= */
+
+(function () {
+
+    function removeBookPopup() {
+
+        const old =
+            document.getElementById(
+                "grammarBookPopup"
+            );
+
+        if (old) {
+            old.remove();
+        }
+
+        document.body.style.overflow = "";
+
+    }
+
+
+    document.addEventListener(
+        "click",
+        function (event) {
+
+            const button =
+                event.target.closest(
+                    ".gi-book-button"
+                );
+
+            if (!button) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+
+            removeBookPopup();
+
+
+            const step =
+                button.closest(
+                    ".gi-step"
+                );
+
+            if (!step) {
+                return;
+            }
+
+
+            const source =
+                step.querySelector(
+                    ".gi-book-source"
+                );
+
+            if (!source) {
+                alert("Текстовое объяснение не найдено");
+                return;
+            }
+
+
+            const titleSource =
+                source.querySelector(
+                    ".gi-book-source-title"
+                );
+
+            const textSource =
+                source.querySelector(
+                    ".gi-book-source-text"
+                );
+
+
+            const overlay =
+                document.createElement(
+                    "div"
+                );
+
+            overlay.id =
+                "grammarBookPopup";
+
+            overlay.style.cssText = `
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                padding: 20px;
+
+                background: rgba(17,24,39,.68);
+            `;
+
+
+            const box =
+                document.createElement(
+                    "div"
+                );
+
+            box.style.cssText = `
+                position: relative;
+
+                display: block;
+
+                width: min(620px, 92vw);
+                max-height: 82vh;
+
+                overflow-y: auto;
+
+                padding: 28px;
+
+                background: #ffffff !important;
+
+                border: 1px solid #e5e7eb;
+                border-radius: 22px;
+
+                color: #111827 !important;
+
+                box-shadow:
+                    0 24px 80px
+                    rgba(0,0,0,.35);
+            `;
+
+
+            const close =
+                document.createElement(
+                    "button"
+                );
+
+            close.type = "button";
+
+            close.textContent = "×";
+
+            close.style.cssText = `
+                position: absolute;
+
+                top: 12px;
+                right: 12px;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                width: 38px;
+                height: 38px;
+
+                padding: 0;
+
+                background: #f3f4f6 !important;
+
+                border: 0;
+                border-radius: 10px;
+
+                color: #374151 !important;
+
+                font-size: 22px;
+                font-weight: 800;
+
+                cursor: pointer;
+            `;
+
+
+            const label =
+                document.createElement(
+                    "div"
+                );
+
+            label.textContent =
+                "ТЕКСТОВОЕ ОБЪЯСНЕНИЕ";
+
+            label.style.cssText = `
+                margin-bottom: 8px;
+
+                color: #7c3aed !important;
+
+                font-size: 10px;
+                font-weight: 900;
+
+                letter-spacing: .4px;
+            `;
+
+
+            const title =
+                document.createElement(
+                    "h2"
+                );
+
+            title.textContent =
+                titleSource
+                    ? titleSource.textContent.trim()
+                    : "";
+
+            title.style.cssText = `
+                margin: 0 45px 18px 0;
+
+                color: #111827 !important;
+
+                font-size: 23px;
+                line-height: 1.25;
+                font-weight: 950;
+            `;
+
+
+            const content =
+                document.createElement(
+                    "div"
+                );
+
+            content.textContent =
+                textSource
+                    ? textSource.textContent.trim()
+                    : "";
+
+            content.style.cssText = `
+                display: block;
+
+                color: #374151 !important;
+
+                font-size: 15px;
+                line-height: 1.7;
+
+                white-space: pre-line;
+            `;
+
+
+            close.addEventListener(
+                "click",
+                removeBookPopup
+            );
+
+
+            box.addEventListener(
+                "click",
+                function (event) {
+                    event.stopPropagation();
+                }
+            );
+
+
+            overlay.addEventListener(
+                "click",
+                removeBookPopup
+            );
+
+
+            box.appendChild(close);
+            box.appendChild(label);
+            box.appendChild(title);
+            box.appendChild(content);
+
+            overlay.appendChild(box);
+
+            document.body.appendChild(
+                overlay
+            );
+
+            document.body.style.overflow =
+                "hidden";
+
+        },
+        true
+    );
+
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key
+                ===
+                "Escape"
+            ) {
+
+                removeBookPopup();
+
+            }
+
+        }
+    );
+
+})();
+
+</script>
+
+
+
 {# AFTER BLOCK 1 LESSON CTA #}
 
-{% if lesson.order == 10 and attempt_result and attempt_result.passed %}
+{% if lesson.order == 10 and attempt_result and attempt_result.passed and request.session.a1_local_selected_grammar_slug != lesson.slug %}
 
 <div
     style="
@@ -1910,7 +3252,7 @@
 
 {# AFTER BLOCK 2 LESSON CTA #}
 
-{% if lesson.order == 20 and attempt_result and attempt_result.passed %}
+{% if lesson.order == 20 and attempt_result and attempt_result.passed and request.session.a1_local_selected_grammar_slug != lesson.slug %}
 
 <div
     style="

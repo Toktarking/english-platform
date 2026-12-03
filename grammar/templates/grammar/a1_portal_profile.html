@@ -1,0 +1,176 @@
+{% extends "vocabulary/base.html" %}
+{% load static %}
+{% block title %}Профиль · <img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;"> A1{% endblock %}
+{% block content %}
+{% include "grammar/a1_portal_styles.html" %}
+<section class="portal">
+ <div class="portal-kicker">ПРОФИЛЬ</div>
+ <h1 class="portal-heading">Мой прогресс</h1>
+ <p class="portal-subtitle">Твои результаты по учебному плану A1</p>
+ <article class="portal-panel portal-profile-intro">
+  <div class="portal-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+  <div class="portal-profile-name">{{ request.user.username }}</div>
+  <div class="portal-profile-level">Текущий курс · A1</div>
+ </article>
+ <article class="portal-panel">
+  <div class="portal-streak"><div class="portal-fire" aria-hidden="true">🔥</div><div><div class="portal-streak-count">{{ streak }}</div><div class="portal-soft">дней подряд с учебной активностью</div></div></div>
+ </article>
+ <article class="portal-panel">
+  <h2 class="portal-title">Эта неделя</h2>
+  <p class="portal-soft" style="margin:7px 0 0">{{ week_done }} из 7 дней с выполненным планом · Нажми на любой день</p>
+  <div class="portal-week" aria-label="Дни текущей недели">
+   {% for d in week_days %}
+    <button type="button" class="portal-day portal-week-day-button {% if d.is_today %}today{% endif %} is-{{ d.status }}" data-a1-week-index="{{ forloop.counter0 }}" aria-haspopup="dialog" aria-label="{{ d.short }}, {{ d.date|date:'d.m.Y' }} — открыть задания дня" title="{{ d.date|date:'d.m.Y' }}">
+      <span>{{ d.short }}</span>
+      {% if d.status == "energy" %}
+        <span class="portal-week-status-icon portal-week-status-icon--energy" aria-label="Сверх плана">⚡</span>
+      {% elif d.status == "complete" %}
+        <span class="portal-week-status-icon portal-week-status-icon--complete" aria-label="Выполнено">✓</span>
+      {% elif d.active %}
+        <span class="portal-dot is-filled" aria-hidden="true"></span>
+      {% else %}
+        <span class="portal-dot" aria-hidden="true"></span>
+      {% endif %}
+    </button>
+   {% endfor %}
+  </div>
+  <div class="portal-week-legend"><span><strong>✓</strong> План выполнен</span><span><strong>⚡</strong> Сверх плана</span></div>
+ </article>
+ <article class="portal-panel">
+  <h2 class="portal-title">Прогресс A1</h2>
+  <p class="portal-soft" style="margin:6px 0 0">Реальные данные из твоего словаря и новой программы</p>
+  <div class="portal-stat-grid">
+   <div class="portal-stat"><strong>{{ words_studied }} / {{ total_words }}</strong><span>слов начали изучать</span></div>
+   <div class="portal-stat"><strong>{{ words_mastered }}</strong><span>освоено слов</span></div>
+   <div class="portal-stat"><strong>{{ vocab_done }} / {{ total_vocab }}</strong><span>Vocabulary-уроков завершено</span></div>
+   <div class="portal-stat"><strong>{{ grammar_done }} / {{ total_grammar }}</strong><span>Grammar-уроков завершено</span></div>
+   <div class="portal-stat"><strong>{{ modules_done }} / {{ total_modules }}</strong><span>модулей пройдено</span></div>
+  </div>
+ </article>
+ <article class="portal-panel">
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+   <button class="portal-logout" type="submit">Выйти из аккаунта</button>
+  </form>
+ </article>
+</section>
+<dialog id="a1-week-dialog" class="portal-week-dialog" aria-labelledby="a1-week-dialog-title">
+ <div class="portal-week-dialog-layout">
+  <div class="portal-week-dialog-top">
+   <div><div class="portal-kicker">ИСТОРИЯ ОБУЧЕНИЯ</div><h2 id="a1-week-dialog-title" class="portal-week-dialog-title"></h2></div>
+   <button type="button" id="a1-week-close" class="portal-week-close" aria-label="Закрыть окно">×</button>
+  </div>
+  <p id="a1-week-summary" class="portal-week-summary"></p>
+  <div id="a1-week-sections">
+   <section class="portal-week-section" id="a1-week-section-plan" aria-labelledby="a1-week-plan-heading">
+    <div class="portal-week-section-title"><h3 id="a1-week-plan-heading">По плану</h3><span id="a1-week-plan-counter"></span></div>
+    <div id="a1-week-list-plan" class="portal-week-list"></div>
+   </section>
+   <section class="portal-week-section" id="a1-week-section-extra" aria-labelledby="a1-week-extra-heading">
+    <div class="portal-week-section-title portal-week-extra-title"><h3 id="a1-week-extra-heading">Сверх плана</h3><span id="a1-week-extra-counter"></span></div>
+    <div id="a1-week-list-extra" class="portal-week-list"></div>
+   </section>
+  </div>
+ </div>
+</dialog>
+{{ week_dialogs|json_script:"a1-week-details-data" }}
+<style>
+/* A1_WEEK_SCHEDULE_V2: stacked planned and extra tasks, no tabs */
+.portal-week-dialog-layout {max-height:min(86vh,800px);overflow-y:auto;}
+.portal-week-section {margin:14px 0 3px;}
+.portal-week-section-title {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.portal-week-section-title h3 {margin:0;font-size:15px;line-height:1.3;font-weight:900;color:#192344;}
+.portal-week-section-title span {color:#8993a5;font-size:11px;font-weight:750;}
+.portal-week-extra-title h3 {color:#7543d6;}
+.portal-week-list {max-height:none;overflow:visible;padding:1px 0 3px;}
+.portal-week-task.is-early {background:#eef7ff;border-color:#bdddf5;}
+.portal-week-task.is-early .portal-week-task-icon {color:#2883c0;}
+.portal-week-task-state {max-width:126px;}
+@media(max-width:500px){.portal-week-task-state{max-width:105px}}
+</style>
+<script>
+(function () {
+  "use strict";
+  const dataEl = document.getElementById("a1-week-details-data");
+  const dialog = document.getElementById("a1-week-dialog");
+  if (!dataEl || !dialog || typeof dialog.showModal !== "function") return;
+  const details = JSON.parse(dataEl.textContent);
+  const title = document.getElementById("a1-week-dialog-title");
+  const summary = document.getElementById("a1-week-summary");
+  const sections = document.getElementById("a1-week-sections");
+  const planPanel = document.getElementById("a1-week-list-plan");
+  const extraPanel = document.getElementById("a1-week-list-extra");
+  const planCounter = document.getElementById("a1-week-plan-counter");
+  const extraCounter = document.getElementById("a1-week-extra-counter");
+  const closeButton = document.getElementById("a1-week-close");
+  let opener = null;
+
+  function makeRow(item, done) {
+    const row = document.createElement("div");
+    row.className = "portal-week-task" + (done ? " is-done" : "")
+       + (item.state === "Выполнено заранее" ? " is-early" : "");
+    const icon = document.createElement("span");
+    icon.className = "portal-week-task-icon";
+    icon.textContent = done ? "✓" : "○";
+    icon.setAttribute("aria-hidden", "true");
+    const copy = document.createElement("div");
+    copy.className = "portal-week-task-copy";
+    const label = document.createElement("strong");
+    label.textContent = item.label || "Урок";
+    const topic = document.createElement("div");
+    topic.textContent = item.title || "";
+    topic.className = "portal-week-task-topic";
+    copy.append(label, topic);
+    const state = document.createElement("span");
+    state.className = "portal-week-task-state";
+    state.textContent = item.state === "Выполнено заранее"
+        ? ("✓ Заранее · " + (item.time_label || "" ).replace("Заранее · ", ""))
+        : (done ? (item.time_label || "Выполнено") : "Не выполнено");
+    row.append(icon, copy, state);
+    return row;
+  }
+  function empty(text) {
+    const p = document.createElement("p");
+    p.className = "portal-week-empty";
+    p.textContent = text;
+    return p;
+  }
+  function openDay(index, button) {
+    const item = details[index];
+    if (!item) return;
+    opener = button;
+    title.textContent = item.weekday + " · " + item.date_label;
+    summary.textContent = item.message;
+    planPanel.replaceChildren();
+    extraPanel.replaceChildren();
+    sections.hidden = item.status === "future";
+    if (item.status !== "future") {
+      if (item.has_snapshot) {
+        planCounter.textContent = "День " + item.learning_day
+            + " · " + item.completed + "/" + item.required;
+        item.planned.forEach(t => planPanel.appendChild(makeRow(t, Boolean(t.completed))));
+        if (!item.planned.length) planPanel.appendChild(empty("План для этого дня пуст."));
+        item.extras.forEach(t => extraPanel.appendChild(makeRow(t, true)));
+        if (!item.extras.length) extraPanel.appendChild(empty("Дополнительных заданий нет."));
+        extraCounter.textContent = item.extras.length ? ("+" + item.extras.length) : "";
+      } else {
+        planCounter.textContent = "История без сохранённого плана";
+        item.history.forEach(t => planPanel.appendChild(makeRow(t, true)));
+        if (!item.history.length) planPanel.appendChild(empty("В этот день завершённых уроков не найдено."));
+        extraPanel.appendChild(empty("Нельзя определить задания сверх плана без сохранённого плана."));
+        extraCounter.textContent = "";
+      }
+    }
+    dialog.showModal();
+  }
+  document.querySelectorAll("[data-a1-week-index]").forEach(button => {
+    button.addEventListener("click", function () {
+      openDay(Number(button.getAttribute("data-a1-week-index")), button);
+    });
+  });
+  closeButton.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => { if (opener) opener.focus(); });
+})();
+</script>
+{% include "grammar/a1_bottom_menu.html" %}
+{% endblock %}

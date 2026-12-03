@@ -331,10 +331,10 @@ Lesson {{ lesson.number }} | {{ group.name }}
 
 
 <a
-    href="{% if request.session.trial_guest_user_id %}{% url 'vocabulary:trial_dashboard' %}{% else %}{% url 'vocabulary:dashboard' %}{% endif %}"
+    href="{% url 'a1_app_home' %}"
     class="back"
 >
-    ← {{ group.name }}
+    ← Назад на главную
 </a>
 
 

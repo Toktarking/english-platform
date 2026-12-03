@@ -255,6 +255,116 @@ Grammar · Учёба
     font-size: 10px;
 }
 
+
+
+/* TESTER ALL LESSONS */
+
+.tester-lessons {
+    margin-bottom: 24px;
+    padding: 18px;
+
+    background: #faf7ff;
+
+    border: 1px solid #ddd6fe;
+    border-radius: 18px;
+}
+
+.tester-lessons-title {
+    color: #6d28d9;
+
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.tester-lessons-note {
+    margin: 4px 0 14px;
+
+    color: #8b5cf6;
+
+    font-size: 10px;
+}
+
+.tester-lessons-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.tester-lesson {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 11px;
+
+    background: #fff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    color: #111827;
+
+    text-decoration: none;
+}
+
+.tester-lesson:hover {
+    border-color: #8b5cf6;
+}
+
+.tester-lesson-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 32px;
+
+    width: 32px;
+    height: 32px;
+
+    background: #f5f3ff;
+
+    border-radius: 9px;
+
+    color: #7c3aed;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.tester-lesson-copy {
+    min-width: 0;
+
+    font-size: 10px;
+    line-height: 1.35;
+
+    font-weight: 800;
+}
+
+.tester-lesson.done {
+    background: #f0fdf4;
+
+    border-color: #bbf7d0;
+}
+
+.tester-lesson.done
+.tester-lesson-number {
+    background: #dcfce7;
+
+    color: #15803d;
+}
+
+@media (max-width: 600px) {
+
+    .tester-lessons-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
 </style>
 
 
@@ -318,6 +428,63 @@ Grammar · Учёба
 
 
     </div>
+
+
+    {% if tester_mode %}
+
+        <div class="tester-lessons">
+
+            <div class="tester-lessons-title">
+                Все уроки · режим проверки
+            </div>
+
+            <div class="tester-lessons-note">
+                Можно открыть любой Grammar Lesson
+            </div>
+
+            <div class="tester-lessons-grid">
+
+                {% for lesson in all_lessons %}
+
+                    <a
+                        class="
+                            tester-lesson
+                            {% if lesson.tester_completed %}
+                                done
+                            {% endif %}
+                        "
+                        href="{% url 'grammar:lesson' lesson.slug %}"
+                    >
+
+                        <div class="tester-lesson-number">
+
+                            {% if lesson.tester_completed %}
+                                ✓
+                            {% else %}
+                                {{ lesson.order }}
+                            {% endif %}
+
+                        </div>
+
+                        <div class="tester-lesson-copy">
+
+                            Lesson {{ lesson.order }}
+
+                            <br>
+
+                            {{ lesson.title }}
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
 
 
     <div class="study-subtitle">

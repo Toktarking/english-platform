@@ -1,0 +1,26 @@
+{% load static %}
+{# A1_HOME_HERO_BANNER_V1 — course introduction, shown on main screen only #}
+<style>
+.a1-home-hero-wrap{max-width:1100px;margin:18px auto 10px;padding:0 18px;font-family:inherit}
+.a1-home-hero{background:linear-gradient(115deg,#252252 0%,#5338a4 65%,#8063d2 100%);color:#fff;border-radius:28px;padding:30px 32px;box-shadow:0 18px 48px rgba(42,35,97,.19);position:relative;overflow:hidden}
+.a1-home-hero:before{content:"";position:absolute;right:-65px;top:-100px;width:340px;height:340px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 65px rgba(255,255,255,.04),0 0 0 132px rgba(255,255,255,.035);pointer-events:none}
+.a1-home-hero-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:850;opacity:.79;position:relative}
+.a1-home-hero-title{font-size:clamp(29px,4vw,44px);margin:9px 0 7px;color:#fff;line-height:1.12;font-weight:900;position:relative}
+.a1-home-hero-subtitle{margin:0;max-width:620px;font-size:14px;line-height:1.6;opacity:.87;position:relative}
+.a1-home-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:21px 0 0;position:relative}
+.a1-home-hero-chip{padding:8px 12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);border-radius:999px;color:#fff;font-size:12px;font-weight:750}
+@media (max-width:700px){.a1-home-hero-wrap{padding:0 12px;margin:12px auto}.a1-home-hero{padding:22px;border-radius:20px}.a1-home-hero-subtitle{font-size:13px}.a1-home-hero-chip{font-size:11px;padding:7px 10px}}
+</style>
+<div class="a1-home-hero-wrap">
+ <section class="a1-home-hero" aria-label="О курсе Английский A1">
+  <div class="a1-home-hero-kicker"><img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;"> · Мой курс</div>
+  <h1 class="a1-home-hero-title">Английский A1</h1>
+  <p class="a1-home-hero-subtitle">От первых предложений до простого общения. Один маршрут: короткие видео, практика грамматики, полезные слова и повторение.</p>
+  <div class="a1-home-hero-chips">
+   <span class="a1-home-hero-chip">{{ module_total }} модулей</span>
+   <span class="a1-home-hero-chip">{{ grammar_total }} уроков Grammar</span>
+   <span class="a1-home-hero-chip">{{ vocabulary_total }} уроков Vocabulary</span>
+   <span class="a1-home-hero-chip">Бесплатный уровень</span>
+  </div>
+ </section>
+</div>

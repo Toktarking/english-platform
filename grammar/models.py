@@ -834,3 +834,44 @@ class GrammarDailyProgress(models.Model):
             f"{self.completed_count}/"
             f"{self.required_count}"
         )
+
+
+# Independent unified A1 pilot progress. Does not impact the legacy course.
+class A1VocabularyPracticeProgress(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="a1_vocabulary_practice_progress",
+    )
+    lesson_number = models.PositiveSmallIntegerField()
+    passed = models.JSONField(default=dict, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "lesson_number"],
+                name="unique_a1_pilot_user_lesson",
+            ),
+        ]
+
+# A1_WEEK_INTERACTIVE_V1: local learning-history snapshots (not monetary plans)
+class A1DailyPlanSnapshot(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="a1_daily_plan_snapshots",
+    )
+    date = models.DateField(db_index=True)
+    learning_day = models.PositiveSmallIntegerField()
+    required_steps = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "date"],
+                name="unique_a1_daily_snapshot_date",
+            ),
+        ]
+

@@ -83,6 +83,12 @@ urlpatterns = [
     ),
 
     path(
+        "<slug:slug>/restart/",
+        views.restart_grammar_lesson,
+        name="restart_lesson",
+    ),
+
+    path(
         "block/1/practice/",
         block_practice.block_1_practice,
         name="block_1_practice",

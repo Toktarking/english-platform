@@ -1,0 +1,914 @@
+{% extends "vocabulary/base.html" %}
+{% load static %}
+{% load a1_module_final_counts %}
+{% load a1_course_module9_practice %}
+{% load a1_course_module8_practice %}
+{% load a1_course_module7_practice %}
+{% load a1_course_module6_practice %}
+{% load a1_course_module5_practice %}
+{% load a1_course_module4_practice %}
+{% load a1_course_module3_practice %}
+{% load a1_course_module_practice %}
+{% load a1_module_practice %}
+{% block title %}Мой курс A1 · <img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;">{% endblock %}
+{% block content %}
+<style>
+.a1-wrap{max-width:1100px;margin:18px auto 65px;padding:0 18px;color:#16213b;font-family:inherit}
+.a1-hero{background:linear-gradient(115deg,#252252 0%,#5338a4 65%,#8063d2 100%);color:#fff;border-radius:28px;padding:30px 32px;box-shadow:0 18px 48px rgba(42,35,97,.19);position:relative;overflow:hidden}
+.a1-hero:before{content:"";position:absolute;right:-65px;top:-100px;width:340px;height:340px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 65px rgba(255,255,255,.04),0 0 0 132px rgba(255,255,255,.035);pointer-events:none}
+.a1-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:850;opacity:.79}
+.a1-title{font-size:clamp(29px,4vw,44px);margin:9px 0 7px;color:#fff;line-height:1.12;font-weight:900}
+.a1-subtitle{margin:0;max-width:620px;font-size:14px;line-height:1.6;opacity:.87}
+.a1-chips{display:flex;flex-wrap:wrap;gap:8px;margin:21px 0 0}
+.a1-chip{padding:8px 12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);border-radius:999px;color:white;font-size:12px;font-weight:750}
+.a1-top{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:16px;margin-top:18px}
+.a1-panel{background:#fff;border:1px solid #e8e9f1;border-radius:20px;padding:22px;box-shadow:0 5px 18px rgba(36,37,83,.035)}
+.a1-panel h2,.a1-section-title{margin:0;color:#182240;font-size:21px;font-weight:850}
+.a1-panel p{margin:7px 0 0;color:#677188;font-size:13px;line-height:1.55}
+.a1-action{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:#6a45de;color:#fff!important;padding:13px 17px;border-radius:12px;font-size:14px;font-weight:850;margin-top:18px;min-height:46px;transition:transform .15s,box-shadow .15s}
+.a1-action:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(106,69,222,.18)}
+.a1-action--light{color:#5941b7!important;background:#f1edff;border:1px solid #dcd5ff;margin-top:10px}
+.a1-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.a1-stat{background:#f7f6fc;border-radius:14px;padding:13px}
+.a1-stat strong{font-size:26px;font-weight:900;display:block;color:#3b308e}
+.a1-stat span{display:block;font-size:11px;margin-top:2px;color:#64708a}
+.a1-section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:12px 0 15px}
+.a1-section-head p{margin:4px 0 0;font-size:12px;color:#68738c}
+.a1-badge{white-space:nowrap;font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:850;background:#eaf6f0;color:#16724b;padding:6px 9px;border-radius:999px}
+.a1-modules{display:grid;gap:11px}
+.a1-module{background:#fff;border:1px solid #e3e6ef;border-radius:19px;overflow:hidden;box-shadow:0 4px 17px rgba(28,35,79,.035)}
+.a1-module[open]{border-color:#d5caff}
+.a1-module summary{cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 19px;list-style:none;user-select:none}
+.a1-module summary::-webkit-details-marker{display:none}
+.a1-module-no{width:47px;height:47px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#f2eeff;color:#6543bc;border-radius:14px;font-size:17px;font-weight:900}
+.a1-module[open] .a1-module-no{background:#6645d0;color:white}
+.a1-module-info{flex:1;min-width:0}
+.a1-module-title{font-size:16px;font-weight:850;color:#202944;margin:0 0 4px}
+.a1-module-desc{font-size:12px;line-height:1.4;color:#778098;margin:0}
+.a1-module-side{text-align:right;min-width:115px}
+.a1-module-side b{font-size:12px;color:#4b5472}
+.a1-module-side span{display:block;font-size:11px;color:#8290a4;margin-top:4px}
+.a1-chevron{color:#7b75ad;font-size:18px;margin-left:4px;transition:transform .16s}
+.a1-module[open] .a1-chevron{transform:rotate(180deg)}
+.a1-module-body{border-top:1px solid #eeeef5;padding:15px 19px 19px}
+.a1-mod-progress{height:7px;background:#f0edf7;border-radius:99px;overflow:hidden;margin:0 0 9px}
+.a1-mod-progress>span{height:100%;background:#6b46d7;display:block;border-radius:99px}
+.a1-mod-caption{font-size:11px;color:#7a8296;margin:0 0 14px}
+.a1-steps{display:grid;gap:7px}
+.a1-step{display:flex;align-items:center;gap:12px;border:1px solid #edf0f5;border-radius:13px;padding:10px 12px;background:#fbfbfe}
+.a1-step--grammar{background:#f7f4ff;border-color:#e9e2ff}
+.a1-step--done{background:#f1faf6;border-color:#c9efdb}
+.a1-step-ico{width:35px;height:35px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;font-size:17px;background:#fff;color:#674ad5}
+.a1-step--vocabulary .a1-step-ico{color:#168f87}
+.a1-step-text{flex:1;min-width:0}
+.a1-step-text strong{display:block;color:#26304f;font-size:12px;line-height:1.4;font-weight:800}
+.a1-step-text small{display:block;color:#8790a6;font-size:10px;line-height:1.5;margin-top:3px}
+.a1-step-link{font-size:11px;font-weight:850;color:#6647c7!important;text-decoration:none;white-space:nowrap;background:#fff;border:1px solid #e5def7;border-radius:9px;padding:8px 11px}
+.a1-step-link:hover{text-decoration:underline}
+.a1-step-pending{font-size:10px;color:#9a8792;background:#fff6f5;padding:6px 8px;border-radius:8px}
+.a1-footnote{font-size:12px;line-height:1.6;color:#66718c;margin:24px 0 0;padding:14px 17px;background:#f7f8fc;border-radius:13px}
+.a1-footnote strong{color:#323957}
+@media(max-width:700px){.a1-wrap{padding:0 12px;margin-top:11px}.a1-hero{padding:22px;border-radius:20px}.a1-top{grid-template-columns:1fr}.a1-panel{padding:19px}.a1-section-head{align-items:start}.a1-module summary{padding:14px 12px;gap:10px}.a1-module-body{padding:12px}.a1-module-no{width:39px;height:39px}.a1-module-side{min-width:60px}.a1-module-side span{font-size:10px}.a1-module-title{font-size:14px}.a1-module-desc{font-size:11px}.a1-step{gap:8px;padding:9px}.a1-step-link{padding:8px;font-size:10px}.a1-step-ico{width:30px;height:30px}}
+
+/* A1_PLAN_ROWS_NOT_CLICKABLE_20261123 */
+.a1-step-status {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px; padding: 7px 10px; flex-shrink: 0;
+    background: #f0f1f5; color: #818ba0; border: 1px solid #e8eaf0;
+    font-weight: 750; font-size: 11px; cursor: default; white-space: nowrap;
+}
+.a1-step-status--done {background: #e5f8ec; color: #247947; border-color: #b9e9ca;}
+.a1-step {
+ position: relative;
+ cursor: default;
+}
+
+.a1-step--tester {
+ cursor: pointer;
+ transition:
+  border-color .15s ease,
+  background .15s ease,
+  transform .15s ease;
+}
+
+.a1-step--tester:hover {
+ border-color: #8b5cf6;
+ background: #faf7ff;
+ transform: translateY(-1px);
+}
+
+.a1-step-click-layer {
+ position: absolute;
+ inset: 0;
+ z-index: 5;
+ border-radius: inherit;
+}
+
+.a1-step--tester .a1-step-status {
+ position: relative;
+ z-index: 6;
+ pointer-events: none;
+ background: #ede9fe;
+ color: #6d28d9;
+}
+
+
+/* A1_MODULE1_PRACTICE_CSS_V1 */
+
+.a1-step--practice {
+    position: relative;
+    border-color: #c4b5fd;
+    background: #faf5ff;
+}
+
+.a1-step--practice:hover {
+    border-color: #8b5cf6;
+    background: #f5f3ff;
+    transform: translateY(-1px);
+}
+
+.a1-step--practice.a1-step--done {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+</style>
+<div class="a1-wrap">
+{% a1_module1_practice request.user as module1_practice %}
+
+ <div class="a1-section-head">
+  <div><h2 class="a1-section-title">Твой учебный путь</h2><p>Раскрой модуль, чтобы увидеть уроки в новой последовательности.</p></div>
+  <span class="a1-badge">Карта A1</span>
+ </div>
+ <section class="a1-modules" aria-label="Модули курса A1">
+  {% for module in modules %}
+
+   {# A1_FINAL_COUNTS_3_9_V3 #}
+   {% a1_module_final_counts request.user module.id module.steps_completed module.total_steps as final_counts %}
+
+
+   {# A1_MODULE9_PRACTICE_DATA_V1 #}
+   {% a1_module9_practice request.user module.id module.steps_completed module.total_steps as module9_practice %}
+
+
+   {# A1_MODULE8_PRACTICE_DATA_V1 #}
+   {% a1_module8_practice request.user module.id module.steps_completed module.total_steps as module8_practice %}
+
+
+   {# A1_MODULE7_PRACTICE_DATA_V1 #}
+   {% a1_module7_practice request.user module.id module.steps_completed module.total_steps as module7_practice %}
+
+
+   {# A1_MODULE6_PRACTICE_DATA_V1 #}
+   {% a1_module6_practice request.user module.id module.steps_completed module.total_steps as module6_practice %}
+
+
+   {# A1_MODULE5_PRACTICE_DATA_V1 #}
+   {% a1_module5_practice request.user module.id module.steps_completed module.total_steps as module5_practice %}
+
+
+   {# A1_MODULE4_PRACTICE_DATA_V1 #}
+   {% a1_module4_practice request.user module.id module.steps_completed module.total_steps as module4_practice %}
+
+
+   {# A1_MODULE3_PRACTICE_DATA_V1 #}
+   {% a1_module3_practice request.user module.id module.steps_completed module.total_steps as module3_practice %}
+
+
+   {# A1_MODULE2_PRACTICE_DATA_V3 #}
+{# A1_MODULE2_COUNTS_V4 #}
+   {% a1_module2_practice request.user module.id module.steps_completed module.total_steps as module2_practice %}
+
+   <details class="a1-module" {% if forloop.first %}open{% endif %}>
+    <summary>
+     <span class="a1-module-no">{{ module.id }}</span>
+     <div class="a1-module-info"><div class="a1-module-title">{{ module.title }}</div><p class="a1-module-desc">{{ module.goal }}</p></div>
+     {# A1_FINAL_SIDE_3_9_V3 #}
+
+{% if final_counts.enabled %}
+
+<div class="a1-module-side">
+ <b>
+  {{ final_counts.total_steps }} шагов
+ </b>
+ <span>
+  {{ module.words_total }} слов
+ </span>
+</div>
+
+{% else %}
+
+<div class="a1-module-side">
+       <b>
+        {% if module.id == 1 %}
+         {{ module.total_steps|add:"1" }} шагов
+        {% else %}
+         {% if module2_practice.enabled %}{{ module2_practice.total_steps }}{% else %}{{ module.total_steps }}{% endif %} шагов
+        {% endif %}
+       </b>
+       <span>{{ module.words_total }} слов</span>
+      </div>
+
+{% endif %}
+     <span class="a1-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div class="a1-module-body">
+      {% if module.id == 1 %}
+
+       {% a1_module1_percent module module1_practice.completed as module1_percent %}
+       {% a1_module1_completed module module1_practice.completed as module1_completed %}
+
+       <div
+        class="a1-mod-progress"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ module1_percent }}"
+        aria-label="Завершение шагов модуля"
+       >
+        <span style="width:{{ module1_percent }}%"></span>
+       </div>
+
+       <p class="a1-mod-caption">
+        Завершено
+        {{ module1_completed }}/{{ module.total_steps|add:"1" }}
+        шагов · Vocabulary
+        {{ module.vocabulary_completed }}/{{ module.vocabulary_total }}
+        · Ранее начато {{ module.words_studied }} слов
+       </p>
+
+      {% else %}
+
+       {# A1_FINAL_PROGRESS_3_9_V3 #}
+
+{% if final_counts.enabled %}
+
+<div
+ class="a1-mod-progress"
+ role="progressbar"
+ aria-valuemin="0"
+ aria-valuemax="100"
+ aria-valuenow="{{ final_counts.progress_percent }}"
+ aria-label="Завершение шагов модуля"
+>
+ <span
+  style="width:{{ final_counts.progress_percent }}%"
+ ></span>
+</div>
+
+{% else %}
+
+<div class="a1-mod-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{% if module2_practice.enabled %}{{ module2_practice.progress_percent }}{% else %}{{ module.progress_percent }}{% endif %}" aria-label="Завершение шагов модуля"><span style="width:{% if module2_practice.enabled %}{{ module2_practice.progress_percent }}{% else %}{{ module.progress_percent }}{% endif %}%"></span></div>
+
+{% endif %}
+
+       {# A1_FINAL_CAPTION_3_9_V3 #}
+
+{% if final_counts.enabled %}
+
+<p class="a1-mod-caption">
+ Завершено
+ {{ final_counts.steps_completed }}/{{ final_counts.total_steps }}
+ шагов
+ · Vocabulary
+ {{ module.vocabulary_completed }}/{{ module.vocabulary_total }}
+ · Ранее начато
+ {{ module.words_studied }} слов
+</p>
+
+{% else %}
+
+<p class="a1-mod-caption">Завершено {% if module2_practice.enabled %}{{ module2_practice.steps_completed }}{% else %}{{ module.steps_completed }}{% endif %}/{% if module2_practice.enabled %}{{ module2_practice.total_steps }}{% else %}{{ module.total_steps }}{% endif %} шагов · Vocabulary {{ module.vocabulary_completed }}/{{ module.vocabulary_total }} · Ранее начато {{ module.words_studied }} слов</p>
+
+{% endif %}
+
+      {% endif %}
+      <div class="a1-steps">
+       {% for step in module.steps %}
+        <div class="a1-step a1-step--{{ step.kind }} {% if step.completed %}a1-step--done{% endif %} {% if tester_mode and step.kind == 'grammar' and step.url %}a1-step--tester{% endif %}">
+
+         {% if tester_mode and step.kind == 'grammar' and step.url %}
+          <a
+           class="a1-step-click-layer"
+           href="{{ step.url }}"
+           aria-label="Открыть Grammar {{ step.number }} — {{ step.title }}"
+          ></a>
+         {% endif %}
+
+         <span class="a1-step-ico" aria-hidden="true">{% if step.kind == 'grammar' %}▶{% else %}📖{% endif %}</span>
+         <div class="a1-step-text"><strong>{% if step.kind == 'grammar' %}Grammar {{ step.number }}{% else %}Vocabulary {{ step.number }}{% endif %} · {{ step.title }}</strong>
+          <small>{{ step.note }}{% if step.kind == 'vocabulary' %} · Изучено {{ step.studied }}/{{ step.count }}{% endif %}</small>
+         </div>
+         {% if tester_mode and step.kind == 'grammar' and step.url %}
+          <span class="a1-step-status">Открыть →</span>
+         {% elif step.completed %}
+          <span class="a1-step-status a1-step-status--done">✓ Выполнено</span>
+         {% elif step.url %}
+          <span class="a1-step-status">По порядку</span>
+         {% else %}
+          <span class="a1-step-pending">В подготовке</span>
+         {% endif %}
+        </div>
+       {% endfor %}
+
+       {# A1_MODULE9_PRACTICE_CARD_V1 #}
+
+       {% if module9_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module9_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 9
+          </strong>
+
+          <small>
+           Module 9 · Что происходит сейчас — Present Continuous ·
+           итоговое закрепление 90 слов
+          </small>
+
+         </div>
+
+
+         {% if module9_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module9_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module9_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE8_PRACTICE_CARD_V1 #}
+
+       {% if module8_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module8_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 8
+          </strong>
+
+          <small>
+           Module 8 · Еда, покупки и количество ·
+           итоговое закрепление 85 слов
+          </small>
+
+         </div>
+
+
+         {% if module8_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module8_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module8_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE7_PRACTICE_CARD_V1 #}
+
+       {% if module7_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module7_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 7
+          </strong>
+
+          <small>
+           Module 7 · Что я умею делать ·
+           итоговое закрепление 80 слов
+          </small>
+
+         </div>
+
+
+         {% if module7_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module7_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module7_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE6_PRACTICE_CARD_V1 #}
+
+       {% if module6_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module6_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 6
+          </strong>
+
+          <small>
+           Module 6 · Время и свободное время ·
+           итоговое закрепление 75 слов
+          </small>
+
+         </div>
+
+
+         {% if module6_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module6_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module6_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE5_PRACTICE_CARD_V1 #}
+
+       {% if module5_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module5_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 5
+          </strong>
+
+          <small>
+           Module 5 · Мой обычный день — Present Simple ·
+           итоговое закрепление 165 слов
+          </small>
+
+         </div>
+
+
+         {% if module5_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module5_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module5_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE4_PRACTICE_CARD_V1 #}
+
+       {% if module4_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module4_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 4
+          </strong>
+
+          <small>
+           Module 4 · Мой дом и мой город ·
+           итоговое закрепление 105 слов
+          </small>
+
+         </div>
+
+
+         {% if module4_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module4_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module4_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE3_PRACTICE_CARD_V1 #}
+
+       {% if module3_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module3_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div class="a1-step-text">
+
+          <strong>
+           Vocabulary Practice 3
+          </strong>
+
+          <small>
+           Module 3 · Числа, даты и возраст ·
+           итоговое закрепление 90 слов
+          </small>
+
+         </div>
+
+
+         {% if module3_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module3_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module3_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+        </div>
+
+       {% endif %}
+
+
+       {# A1_MODULE2_PRACTICE_CARD_V3 #}
+
+       {% if module2_practice.enabled %}
+
+        <div
+         class="a1-step a1-step--vocabulary {% if module2_practice.completed %}a1-step--done{% endif %}"
+        >
+
+         <span
+          class="a1-step-ico"
+          aria-hidden="true"
+         >
+          🎯
+         </span>
+
+
+         <div
+          class="a1-step-text"
+         >
+
+          <strong>
+           Vocabulary Practice 2
+          </strong>
+
+          <small>
+           Module 2 · Я и моя семья ·
+           итоговое закрепление 105 слов
+          </small>
+
+         </div>
+
+
+         {% if module2_practice.completed %}
+
+          <span
+           class="a1-step-status a1-step-status--done"
+          >
+           ✓ Выполнено
+          </span>
+
+
+         {% elif module2_practice.url %}
+
+          <a
+           class="a1-step-link"
+           href="{{ module2_practice.url }}"
+          >
+           Пройти →
+          </a>
+
+
+         {% else %}
+
+          <span
+           class="a1-step-status"
+          >
+           🔒 После всех уроков
+          </span>
+
+         {% endif %}
+
+
+        </div>
+
+       {% endif %}
+
+
+        {# A1_MODULE1_VOCAB_PRACTICE_V1 #}
+
+        {% if module.id == 1 %}
+
+         {% a1_module1_practice_unlocked module tester_mode module1_practice.completed as practice_unlocked %}
+
+         <div
+          class="
+           a1-step
+           a1-step--practice
+           {% if module1_practice.completed %}
+            a1-step--done
+           {% endif %}
+          "
+         >
+
+          {% if practice_unlocked and module1_practice.url %}
+
+           <a
+            class="a1-step-click-layer"
+            href="{{ module1_practice.url }}"
+            aria-label="Vocabulary Practice Module 1"
+           ></a>
+
+          {% endif %}
+
+
+          <span
+           class="a1-step-ico"
+           aria-hidden="true"
+          >
+           🎯
+          </span>
+
+
+          <div class="a1-step-text">
+
+           <strong>
+            Vocabulary Practice · Module 1
+           </strong>
+
+           <small>
+            Повтори все слова первого модуля
+           </small>
+
+          </div>
+
+
+          {% if module1_practice.completed %}
+
+           <span
+            class="
+             a1-step-status
+             a1-step-status--done
+            "
+           >
+            ✓ Выполнено
+           </span>
+
+          {% elif practice_unlocked %}
+
+           <span class="a1-step-status">
+            Начать →
+           </span>
+
+          {% else %}
+
+           <span class="a1-step-pending">
+            После завершения Module 1
+           </span>
+
+          {% endif %}
+
+         </div>
+
+        {% endif %}
+
+      </div>
+    </div>
+   </details>
+  {% endfor %}
+ </section>
+</div>
+{# A1_PORTAL_BOTTOM_MENU_V1 #}
+{% include "grammar/a1_bottom_menu.html" %}
+{% endblock %}

@@ -213,6 +213,32 @@ an old house
 an umbrella""",
             },
 
+            {
+                "order": 8,
+                "title": "Простые задания",
+                "body": """Теперь применим основные правила A и AN.
+
+Перед согласным звуком:
+
+a
+
+Перед гласным звуком:
+
+an
+
+Помните:
+
+a university
+
+an hour
+
+Если есть прилагательное, смотрим на первый звук слова после артикля:
+
+a useful book
+
+an interesting book.""",
+            },
+
         ]
 
         section_objects = {}
@@ -244,92 +270,104 @@ an umbrella""",
 
         training = [
 
+            # VIDEO 1
             {
                 "order": 1,
-                "section": 2,
-                "prompt": "This is ___ book.",
-                "options": ["a", "an", "the", "—"],
-                "answer": "a",
-                "explanation":
-                    "Book начинается с согласного звука.",
-            },
-
-            {
-                "order": 2,
-                "section": 3,
-                "prompt": "She has ___ apple.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "an",
-                "explanation":
-                    "Apple начинается с гласного звука.",
-            },
-
-            {
-                "order": 3,
                 "section": 1,
-                "prompt": "He is ___ teacher.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "a",
+                "prompt":
+                    "He is ___ teacher.",
+                "options": [
+                    "a",
+                    "an",
+                    "some",
+                    "—",
+                ],
+                "answer":
+                    "a",
                 "explanation":
                     "Teacher — один исчисляемый предмет.",
             },
 
+
+            # VIDEO 2
             {
-                "order": 4,
-                "section": 5,
+                "order": 2,
+                "section": 2,
                 "prompt":
-                    "It is ___ interesting film.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "an",
+                    "This is ___ book.",
+                "options": [
+                    "a",
+                    "an",
+                    "the",
+                    "—",
+                ],
+                "answer":
+                    "a",
                 "explanation":
-                    "Interesting начинается с гласного звука.",
+                    "Book начинается с согласного звука.",
             },
 
+
+            # VIDEO 3
             {
-                "order": 5,
+                "order": 3,
+                "section": 3,
+                "prompt":
+                    "She has ___ apple.",
+                "options": [
+                    "a",
+                    "an",
+                    "some",
+                    "—",
+                ],
+                "answer":
+                    "an",
+                "explanation":
+                    "Apple начинается с гласного звука.",
+            },
+
+
+            # VIDEO 4
+            {
+                "order": 4,
                 "section": 4,
                 "prompt":
                     "She studies at ___ university.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "a",
+                "options": [
+                    "a",
+                    "an",
+                    "some",
+                    "—",
+                ],
+                "answer":
+                    "a",
                 "explanation":
                     "University начинается со звука /j/.",
             },
 
+
+            # VIDEO 5
+            {
+                "order": 5,
+                "section": 5,
+                "prompt":
+                    "It is ___ interesting film.",
+                "options": [
+                    "a",
+                    "an",
+                    "some",
+                    "—",
+                ],
+                "answer":
+                    "an",
+                "explanation":
+                    "Interesting начинается с гласного звука.",
+            },
+
+
+            # VIDEO 6
             {
                 "order": 6,
-                "section": 4,
-                "prompt": "It takes ___ hour.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "an",
-                "explanation":
-                    "В hour буква h не произносится.",
-            },
-
-            {
-                "order": 7,
-                "section": 5,
-                "prompt":
-                    "This is ___ useful book.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "a",
-                "explanation":
-                    "Useful начинается со звука /j/.",
-            },
-
-            {
-                "order": 8,
-                "section": 5,
-                "prompt":
-                    "She is ___ English teacher.",
-                "options": ["a", "an", "some", "—"],
-                "answer": "an",
-                "explanation":
-                    "English начинается с гласного звука.",
-            },
-
-            {
-                "order": 9,
                 "section": 6,
                 "prompt":
                     "Choose the correct phrase.",
@@ -339,25 +377,326 @@ an umbrella""",
                     "some information",
                     "an informations",
                 ],
-                "answer": "some information",
+                "answer":
+                    "some information",
                 "explanation":
                     "Information — неисчисляемое существительное.",
             },
 
+
+            # VIDEO 7
             {
-                "order": 10,
+                "order": 7,
                 "section": 7,
                 "prompt":
                     "Choose the correct phrase.",
                 "options": [
-                    "an European country",
                     "a European country",
+                    "an European country",
                     "a European countries",
                     "an European countries",
                 ],
-                "answer": "a European country",
+                "answer":
+                    "a European country",
                 "explanation":
                     "European начинается со звука /j/.",
+            },
+
+
+            # VIDEO 8
+            {
+                "order": 8,
+                "section": 8,
+                "prompt":
+                    "Choose the correct pair.",
+                "options": [
+                    "a useful app / an old house",
+                    "an useful app / a old house",
+                    "a useful app / a old house",
+                    "an useful app / an old house",
+                ],
+                "answer":
+                    "a useful app / an old house",
+                "explanation":
+                    "Useful начинается со звука /j/, "
+                    "old — с гласного звука.",
+            },
+
+
+            # A1_ARTICLES_24_TRAINING_20261126
+
+            # =================================================
+            # VIDEO 1 — Что такое артикль
+            # =================================================
+
+            {
+                "order": 21,
+                "section": 1,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt": "Собери предложение: «Это книга».",
+                "options": [
+                    "This",
+                    "is",
+                    "a",
+                    "book",
+                ],
+                "answer": "This is a book",
+                "explanation":
+                    "Book — один исчисляемый предмет. "
+                    "Перед ним используется артикль a.",
+            },
+
+            {
+                "order": 22,
+                "section": 1,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "She is ___ student.",
+                "options": [],
+                "answer": "a",
+                "explanation":
+                    "Student — исчисляемое существительное "
+                    "в единственном числе.",
+            },
+
+
+            # =================================================
+            # VIDEO 2 — Когда используется A
+            # =================================================
+
+            {
+                "order": 23,
+                "section": 2,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt": "Собери предложение: «У меня есть кошка».",
+                "options": [
+                    "I",
+                    "have",
+                    "a",
+                    "cat",
+                ],
+                "answer": "I have a cat",
+                "explanation":
+                    "Cat начинается с согласного звука, "
+                    "поэтому используем a.",
+            },
+
+            {
+                "order": 24,
+                "section": 2,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "He has ___ dog.",
+                "options": [],
+                "answer": "a",
+                "explanation":
+                    "Dog начинается с согласного звука.",
+            },
+
+
+            # =================================================
+            # VIDEO 3 — Когда используется AN
+            # =================================================
+
+            {
+                "order": 25,
+                "section": 3,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt": "Собери предложение: «Это апельсин».",
+                "options": [
+                    "It",
+                    "is",
+                    "an",
+                    "orange",
+                ],
+                "answer": "It is an orange",
+                "explanation":
+                    "Orange начинается с гласного звука, "
+                    "поэтому используем an.",
+            },
+
+            {
+                "order": 26,
+                "section": 3,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "She has ___ umbrella.",
+                "options": [],
+                "answer": "an",
+                "explanation":
+                    "Umbrella начинается с гласного звука.",
+            },
+
+
+            # =================================================
+            # VIDEO 4 — A / AN зависит от звука
+            # =================================================
+
+            {
+                "order": 27,
+                "section": 4,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt":
+                    "Собери правильное предложение со словом hour.",
+                "options": [
+                    "It",
+                    "takes",
+                    "an",
+                    "hour",
+                ],
+                "answer": "It takes an hour",
+                "explanation":
+                    "В hour буква h не произносится. "
+                    "Первый звук гласный, поэтому используем an.",
+            },
+
+            {
+                "order": 28,
+                "section": 4,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "He is ___ honest person.",
+                "options": [],
+                "answer": "an",
+                "explanation":
+                    "В honest буква h не произносится, "
+                    "поэтому нужен an.",
+            },
+
+
+            # =================================================
+            # VIDEO 5 — Артикль перед прилагательным
+            # =================================================
+
+            {
+                "order": 29,
+                "section": 5,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt":
+                    "Собери предложение: «Она хороший учитель».",
+                "options": [
+                    "She",
+                    "is",
+                    "a",
+                    "good",
+                    "teacher",
+                ],
+                "answer": "She is a good teacher",
+                "explanation":
+                    "Артикль ставится перед всей группой: "
+                    "a good teacher.",
+            },
+
+            {
+                "order": 30,
+                "section": 5,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "It is ___ old house.",
+                "options": [],
+                "answer": "an",
+                "explanation":
+                    "Old начинается с гласного звука, "
+                    "поэтому используем an.",
+            },
+
+
+            # =================================================
+            # VIDEO 6 — Когда A / AN не используются
+            # =================================================
+
+            {
+                "order": 31,
+                "section": 6,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt":
+                    "Собери правильное предложение с water.",
+                "options": [
+                    "We",
+                    "need",
+                    "some",
+                    "water",
+                ],
+                "answer": "We need some water",
+                "explanation":
+                    "Water — неисчисляемое существительное. "
+                    "A/an здесь не используются.",
+            },
+
+            {
+                "order": 32,
+                "section": 6,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "I need ___ information.",
+                "options": [],
+                "answer": "some",
+                "explanation":
+                    "Information — неисчисляемое существительное. "
+                    "Используем some.",
+            },
+
+
+            # =================================================
+            # VIDEO 7 — Сравниваем A и AN
+            # =================================================
+
+            {
+                "order": 33,
+                "section": 7,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt": "Собери правильное предложение.",
+                "options": [
+                    "He",
+                    "is",
+                    "an",
+                    "engineer",
+                ],
+                "answer": "He is an engineer",
+                "explanation":
+                    "Engineer начинается с гласного звука, "
+                    "поэтому используем an.",
+            },
+
+            {
+                "order": 34,
+                "section": 7,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "This is ___ useful app.",
+                "options": [],
+                "answer": "a",
+                "explanation":
+                    "Useful начинается со звука /j/, "
+                    "поэтому используем a.",
+            },
+
+
+            # =================================================
+            # VIDEO 8 — Закрепление
+            # =================================================
+
+            {
+                "order": 35,
+                "section": 8,
+                "type": GrammarExercise.Type.BUILD,
+                "prompt": "Собери правильное предложение.",
+                "options": [
+                    "She",
+                    "is",
+                    "an",
+                    "English",
+                    "teacher",
+                ],
+                "answer":
+                    "She is an English teacher",
+                "explanation":
+                    "English начинается с гласного звука, "
+                    "поэтому используется an.",
+            },
+
+            {
+                "order": 36,
+                "section": 8,
+                "type": GrammarExercise.Type.FILL,
+                "prompt": "It was ___ unusual idea.",
+                "options": [],
+                "answer": "an",
+                "explanation":
+                    "Unusual начинается с гласного звука.",
             },
 
         ]
@@ -492,7 +831,7 @@ an umbrella""",
 
         for data in all_exercises:
 
-            if data["order"] <= 10:
+            if data.get("section") is not None:
 
                 section = (
                     section_objects[
@@ -513,7 +852,10 @@ an umbrella""",
                         section,
 
                     "exercise_type":
-                        GrammarExercise.Type.CHOICE,
+                        data.get(
+                            "type",
+                            GrammarExercise.Type.CHOICE,
+                        ),
 
                     "prompt":
                         data["prompt"],
@@ -533,10 +875,28 @@ an umbrella""",
             )
 
 
+        training_orders = [
+            data["order"]
+            for data in training
+        ]
+
+        final_test_orders = [
+            data["order"]
+            for data in final_test
+        ]
+
         GrammarExercise.objects.filter(
             lesson=lesson,
+            section__isnull=False,
         ).exclude(
-            order__range=(1, 20),
+            order__in=training_orders,
+        ).delete()
+
+        GrammarExercise.objects.filter(
+            lesson=lesson,
+            section__isnull=True,
+        ).exclude(
+            order__in=final_test_orders,
         ).delete()
 
         self.stdout.write(

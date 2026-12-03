@@ -5,6 +5,7 @@ from django.utils import timezone
 from .models import (
     UnifiedGroupPracticeSession,
     UnifiedGroupPracticeWordState,
+    VocabularyLesson,
     VocabularyWord,
 )
 
@@ -14,7 +15,109 @@ from .models import (
 # =========================================================
 
 
+A1_MODULE1_VOCAB_LESSON_COUNT = 12
+
+
+def get_a1_module1_lesson_ids(
+    level,
+):
+    """
+    Module 1 нового A1-плана:
+
+    первые 12 активных Vocabulary Lessons
+    в реальном порядке курса.
+    """
+
+    return list(
+        VocabularyLesson.objects
+        .filter(
+            group__level=level,
+            is_active=True,
+        )
+        .order_by(
+            "group__order",
+            "order",
+            "id",
+        )
+        .values_list(
+            "id",
+            flat=True,
+        )[
+            :A1_MODULE1_VOCAB_LESSON_COUNT
+        ]
+    )
+
+
 def get_unified_group_words(group):
+    """
+    Сама механика Unified Practice НЕ меняется.
+
+    Для первого Practice нового A1-плана
+    первая старая VocabularyGroup используется
+    только как carrier/session key.
+
+    Слова берём уже из всего Module 1:
+    первые 12 Vocabulary Lessons A1.
+    """
+
+    first_group_id = (
+        group.level.groups
+        .order_by(
+            "order",
+            "id",
+        )
+        .values_list(
+            "id",
+            flat=True,
+        )
+        .first()
+    )
+
+
+    is_a1_module1 = (
+        str(
+            group.level.code
+        ).upper()
+        ==
+        "A1"
+
+        and
+
+        group.id
+        ==
+        first_group_id
+    )
+
+
+    if is_a1_module1:
+
+        lesson_ids = (
+            get_a1_module1_lesson_ids(
+                group.level
+            )
+        )
+
+        return list(
+            VocabularyWord.objects
+            .filter(
+                lesson_id__in=lesson_ids,
+                is_active=True,
+            )
+            .select_related(
+                "lesson",
+                "lesson__group",
+            )
+            .order_by(
+                "lesson__group__order",
+                "lesson__order",
+                "order",
+                "id",
+            )
+        )
+
+
+    # Старое поведение для всех
+    # остальных Practices остаётся прежним.
 
     return list(
         VocabularyWord.objects

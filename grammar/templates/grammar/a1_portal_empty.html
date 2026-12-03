@@ -1,0 +1,472 @@
+{% extends "vocabulary/base.html" %}
+{% load static %}
+{% load a1_rewards %}
+{% block title %}{{ page_title }} · <img src="{% static 'grammar/brand/logo.png' %}" alt="English Platform" class="ep-brand-logo" style="height:72px;width:auto;max-width:320px;display:inline-block;vertical-align:middle;object-fit:contain;">{% endblock %}
+
+{% block content %}
+
+{% a1_reward_stage_count request.user as reward_stage_count %}
+
+<style>
+.portal-rewards {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 26px 18px 110px;
+}
+
+.reward-head {
+    margin-bottom: 20px;
+}
+
+.reward-head h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    color: #111827;
+}
+
+.reward-head p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.reward-card {
+    margin-top: 16px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(17,24,39,.05);
+}
+
+.reward-card-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #111827;
+}
+
+.reward-card-note {
+    margin-top: 3px;
+    margin-bottom: 18px;
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.reward-list {
+    display: grid;
+    gap: 10px;
+}
+
+.reward-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 66px;
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.reward-row.locked {
+    opacity: .72;
+}
+
+.reward-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #f5f3ff;
+    font-size: 20px;
+}
+
+.reward-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.reward-title {
+    color: #111827;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.reward-note {
+    margin-top: 2px;
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.reward-state {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #f5f3ff;
+    color: #7c3aed;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.reward-state.open {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.reward-progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 4px 0 18px;
+}
+
+.reward-progress span {
+    height: 6px;
+    border-radius: 999px;
+    background: #e5e7eb;
+}
+
+.reward-progress span.open {
+    background: #8b5cf6;
+}
+
+.reward-next {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 15px;
+    background: #faf5ff;
+    color: #6d28d9;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .portal-rewards {
+        padding: 18px 14px 100px;
+    }
+
+    .reward-card {
+        padding: 16px;
+    }
+
+    .reward-state {
+        font-size: 10px;
+        padding: 5px 8px;
+    }
+}
+</style>
+
+
+<section class="portal-rewards">
+
+    <div class="reward-head">
+        <h1>Возможности</h1>
+        <p>
+            Открывай новые режимы,
+            проходя Practice после модулей
+        </p>
+    </div>
+
+
+    <article class="reward-card">
+
+        <div class="reward-card-title">
+            Режимы обучения
+        </div>
+
+        <div class="reward-card-note">
+            Открыто режимов:
+            {{ reward_stage_count }} из 4
+        </div>
+
+
+        <div class="reward-progress">
+
+            <span class="open"></span>
+
+            <span
+                {% if reward_stage_count >= 2 %}
+                class="open"
+                {% endif %}
+            ></span>
+
+            <span
+                {% if reward_stage_count >= 3 %}
+                class="open"
+                {% endif %}
+            ></span>
+
+            <span
+                {% if reward_stage_count >= 4 %}
+                class="open"
+                {% endif %}
+            ></span>
+
+        </div>
+
+
+        <div class="reward-list">
+
+            <div class="reward-row">
+
+                <div class="reward-icon">
+                    👁
+                </div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Выбор перевода
+                    </div>
+
+                    <div class="reward-note">
+                        Один вариант из четырёх
+                    </div>
+                </div>
+
+                <div class="reward-state open">
+                    Доступно
+                </div>
+
+            </div>
+
+
+            <div
+                class="
+                    reward-row
+                    {% if reward_stage_count < 2 %}
+                    locked
+                    {% endif %}
+                "
+            >
+
+                <div class="reward-icon">
+                    ⌨️
+                </div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Spelling
+                    </div>
+
+                    <div class="reward-note">
+                        Собрать или написать слово
+                    </div>
+                </div>
+
+                {% if reward_stage_count >= 2 %}
+
+                    <div class="reward-state open">
+                        Доступно
+                    </div>
+
+                {% else %}
+
+                    <div class="reward-state">
+                        🔒 После 1-го Practice
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div
+                class="
+                    reward-row
+                    {% if reward_stage_count < 3 %}
+                    locked
+                    {% endif %}
+                "
+            >
+
+                <div class="reward-icon">
+                    📖
+                </div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Context
+                    </div>
+
+                    <div class="reward-note">
+                        Найти слово по смыслу
+                    </div>
+                </div>
+
+                {% if reward_stage_count >= 3 %}
+
+                    <div class="reward-state open">
+                        Доступно
+                    </div>
+
+                {% else %}
+
+                    <div class="reward-state">
+                        🔒 После 2-го Practice
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div
+                class="
+                    reward-row
+                    {% if reward_stage_count < 4 %}
+                    locked
+                    {% endif %}
+                "
+            >
+
+                <div class="reward-icon">
+                    🎧
+                </div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Listening
+                    </div>
+
+                    <div class="reward-note">
+                        Распознать слово на слух
+                    </div>
+                </div>
+
+                {% if reward_stage_count >= 4 %}
+
+                    <div class="reward-state open">
+                        Доступно
+                    </div>
+
+                {% else %}
+
+                    <div class="reward-state">
+                        🔒 После 3-го Practice
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        {% if reward_stage_count == 1 %}
+
+            <div class="reward-next">
+                Следующая награда:
+                заверши Vocabulary Practice после Module 1,
+                чтобы открыть Spelling.
+            </div>
+
+        {% elif reward_stage_count == 2 %}
+
+            <div class="reward-next">
+                Следующая награда:
+                заверши Practice после Module 2,
+                чтобы открыть Context.
+            </div>
+
+        {% elif reward_stage_count == 3 %}
+
+            <div class="reward-next">
+                Следующая награда:
+                заверши Practice после Module 3,
+                чтобы открыть Listening.
+            </div>
+
+        {% else %}
+
+            <div class="reward-next">
+                🎉 Все основные режимы Vocabulary открыты.
+            </div>
+
+        {% endif %}
+
+    </article>
+
+
+    <article class="reward-card">
+
+        <div class="reward-card-title">
+            Усиления
+        </div>
+
+        <div class="reward-card-note">
+            Дополнительные награды появятся позже
+        </div>
+
+
+        <div class="reward-list">
+
+            <div class="reward-row locked">
+                <div class="reward-icon">🛡️</div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Право на ошибку
+                    </div>
+                    <div class="reward-note">
+                        Одна ошибка без штрафа
+                    </div>
+                </div>
+
+                <div class="reward-state">
+                    Скоро
+                </div>
+            </div>
+
+
+            <div class="reward-row locked">
+                <div class="reward-icon">✂️</div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        50/50
+                    </div>
+                    <div class="reward-note">
+                        Убрать два неверных варианта
+                    </div>
+                </div>
+
+                <div class="reward-state">
+                    Скоро
+                </div>
+            </div>
+
+
+            <div class="reward-row locked">
+                <div class="reward-icon">💬</div>
+
+                <div class="reward-copy">
+                    <div class="reward-title">
+                        Показать перевод
+                    </div>
+                    <div class="reward-note">
+                        Подсказка во время Practice
+                    </div>
+                </div>
+
+                <div class="reward-state">
+                    Скоро
+                </div>
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% include "grammar/a1_bottom_menu.html" %}
+
+{% endblock %}

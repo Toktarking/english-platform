@@ -1,10 +1,17 @@
 {% extends "vocabulary/base.html" %}
+{% load a1_rewards %}
 
 {% block title %}
 Мой курс {{ course.level.code }}
 {% endblock %}
 
 {% block content %}
+{% a1_available_stage_count request.user as a1_stage_count %}
+{# A1_PORTAL_ENTRY_LINK_20261123: old dashboard stays available as-is #}
+<div style="max-width:850px;margin:10px auto 14px;padding:10px 16px;border-radius:12px;border:1px solid #ddd4ff;background:#f8f6ff;text-align:center;font-size:13px;font-weight:800">
+ <a href="{% url 'a1_app_home' %}" style="color:#6534d9;text-decoration:none">Открыть новый интерфейс курса A1 →</a>
+</div>
+
 
 
 <div
@@ -3789,17 +3796,17 @@ document.addEventListener(
             {% if lesson_unlocked_stage_count >= 2 %}
             + '<div class="ep-reward-row"><div class="ep-reward-icon">⌨️</div><div class="ep-reward-copy"><div class="ep-reward-title">Spelling</div><div class="ep-reward-note">Собрать или написать слово</div></div><div class="ep-reward-state">Доступно</div></div>'
 {% else %}
-            + '<div class="ep-reward-row"><div class="ep-reward-icon">⌨️</div><div class="ep-reward-copy"><div class="ep-reward-title">Spelling</div><div class="ep-reward-note">Собрать или написать слово</div></div><div class="ep-reward-state">🔒 После 1-го Practice</div></div>'
+            + '<div class="ep-reward-row"><div class="ep-reward-icon">⌨️</div><div class="ep-reward-copy"><div class="ep-reward-title">Spelling</div><div class="ep-reward-note">Собрать или написать слово</div></div><div class="ep-reward-state">{% if a1_stage_count >= 2 %}Доступно{% else %}🔒 После 1-го Practice{% endif %}</div></div>'
 {% endif %}
             {% if lesson_unlocked_stage_count >= 3 %}
             + '<div class="ep-reward-row"><div class="ep-reward-icon">📖</div><div class="ep-reward-copy"><div class="ep-reward-title">Context</div><div class="ep-reward-note">Найти слово по смыслу</div></div><div class="ep-reward-state">Доступно</div></div>'
 {% else %}
-            + '<div class="ep-reward-row"><div class="ep-reward-icon">📖</div><div class="ep-reward-copy"><div class="ep-reward-title">Context</div><div class="ep-reward-note">Найти слово по смыслу</div></div><div class="ep-reward-state">🔒 После 2-го Practice</div></div>'
+            + '<div class="ep-reward-row"><div class="ep-reward-icon">📖</div><div class="ep-reward-copy"><div class="ep-reward-title">Context</div><div class="ep-reward-note">Найти слово по смыслу</div></div><div class="ep-reward-state">{% if a1_stage_count >= 3 %}Доступно{% else %}🔒 После 2-го Practice{% endif %}</div></div>'
 {% endif %}
             {% if lesson_unlocked_stage_count >= 4 %}
             + '<div class="ep-reward-row"><div class="ep-reward-icon">🎧</div><div class="ep-reward-copy"><div class="ep-reward-title">Listening</div><div class="ep-reward-note">Распознать слово на слух</div></div><div class="ep-reward-state">Доступно</div></div>'
 {% else %}
-            + '<div class="ep-reward-row"><div class="ep-reward-icon">🎧</div><div class="ep-reward-copy"><div class="ep-reward-title">Listening</div><div class="ep-reward-note">Распознать слово на слух</div></div><div class="ep-reward-state">🔒 После 3-го Practice</div></div>'
+            + '<div class="ep-reward-row"><div class="ep-reward-icon">🎧</div><div class="ep-reward-copy"><div class="ep-reward-title">Listening</div><div class="ep-reward-note">Распознать слово на слух</div></div><div class="ep-reward-state">{% if a1_stage_count >= 4 %}Доступно{% else %}🔒 После 3-го Practice{% endif %}</div></div>'
 {% endif %}
             + '</div>';
 

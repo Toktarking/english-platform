@@ -2,7 +2,11 @@
 {% load static %}
 
 {% block title %}
+{% if request.GET.a1_module %}
+Vocabulary Practice {{ request.GET.a1_module }} | A1
+{% else %}
 Practice | {{ group.name }}
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -765,20 +769,74 @@ Practice | {{ group.name }}
         <div>
 
             <a
-                href="{% url 'vocabulary:group_detail' level.code group.id %}"
+                href="{% url 'a1_app_home' %}"
                 class="practice-back"
             >
-                ← {{ group.name }}
+                ← Назад на главную
             </a>
 
             <h1 class="practice-title">
-                Practice
+                {% if request.GET.a1_module %}
+                    Vocabulary Practice {{ request.GET.a1_module }}
+                {% else %}
+                    Practice
+                {% endif %}
             </h1>
 
             <div class="practice-subtitle">
-                {{ level.code }} · {{ group.name }}
-                · Доступно режимов: {{ available_stage_count }} из 4
+
+                {% if request.GET.a1_module %}
+
+                    {{ level.code }}
+                    · Module {{ request.GET.a1_module }}
+                    ·
+
+                    {% if request.GET.a1_module == "1" %}
+                        Первые предложения
+
+                    {% elif request.GET.a1_module == "2" %}
+                        Я и моя семья
+
+                    {% elif request.GET.a1_module == "3" %}
+                        Числа, даты и возраст
+
+                    {% elif request.GET.a1_module == "4" %}
+                        Мой дом и мой город
+
+                    {% elif request.GET.a1_module == "5" %}
+                        Мой обычный день — Present Simple
+
+                    {% elif request.GET.a1_module == "6" %}
+                        Время и свободное время
+
+                    {% elif request.GET.a1_module == "7" %}
+                        Что я умею делать
+
+                    {% elif request.GET.a1_module == "8" %}
+                        Еда, покупки и количество
+
+                    {% elif request.GET.a1_module == "9" %}
+                        Что происходит сейчас — Present Continuous
+
+                    {% else %}
+                        A1
+                    {% endif %}
+
+                    · Доступно режимов:
+                    {{ available_stage_count }} из 4
+
+                {% else %}
+
+                    {{ level.code }}
+                    · {{ group.name }}
+                    · Доступно режимов:
+                    {{ available_stage_count }} из 4
+
+                {% endif %}
+
             </div>
+
+            {# A1_MODULE_PRACTICE_HEADER_V1 #}
 
         </div>
 
@@ -2500,10 +2558,14 @@ Practice | {{ group.name }}
                 <div class="completed-actions">
 
                     <a
-                        href="{% url 'vocabulary:group_detail' level.code group.id %}"
+                        href="{% if request.GET.a1_module == '1' %}{% url 'a1_app_home' %}{% else %}{% url 'vocabulary:group_detail' level.code group.id %}{% endif %}"
                         class="group-button"
                     >
-                        Back to group
+                        {% if request.GET.a1_module == "1" %}
+                            Вернуться к плану на сегодня
+                        {% else %}
+                            Back to group
+                        {% endif %}
                     </a>
 
                     <button

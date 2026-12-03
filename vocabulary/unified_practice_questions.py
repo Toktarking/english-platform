@@ -196,12 +196,19 @@ def get_candidate_words(
     # WORDS FROM CURRENT GROUP
     # =====================================================
 
+    practice_word_ids = (
+        session.word_states
+        .values_list(
+            "word_id",
+            flat=True,
+        )
+    )
+
+
     group_words = list(
         VocabularyWord.objects
         .filter(
-            lesson__group=(
-                session.group
-            ),
+            id__in=practice_word_ids,
             is_active=True,
         )
         .exclude(

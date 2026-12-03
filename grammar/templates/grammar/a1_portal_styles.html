@@ -1,0 +1,175 @@
+<style>
+/* New local A1 portal UI; namespaced to avoid modifying existing practice pages */
+.portal{max-width:850px;padding:0 17px;margin:24px auto 95px;font-family:inherit;color:#151f38}
+.portal-kicker{font-size:12px;color:#7c3aed;font-weight:850;letter-spacing:.04em;margin:0 0 5px}
+.portal-heading{font-size:clamp(26px,4.2vw,36px);font-weight:900;margin:0 0 5px;letter-spacing:-.5px;line-height:1.18;color:#111827}
+.portal-subtitle{color:#8590a4;font-size:14px;margin:0 0 23px}
+.portal-panel{background:#fff;border:1px solid #e4e7ed;border-radius:23px;padding:25px;margin-bottom:16px;box-shadow:0 8px 28px rgba(27,35,60,.045)}
+.portal-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.portal-title{font-size:21px;font-weight:900;margin:0;color:#141d32}
+.portal-soft{color:#8d98ac;font-size:13px}
+.portal-pill{border-radius:25px;padding:8px 11px;background:#f5f0ff;color:#713be3;font-size:12px;font-weight:850;white-space:nowrap}
+.portal-progress{height:9px;background:#f0f0f2;border-radius:15px;overflow:hidden;margin:13px 0 18px}
+.portal-progress span{display:block;height:100%;background:#783eeb;border-radius:15px}
+.portal-steps{display:grid;gap:9px}
+.portal-step{display:flex;align-items:center;gap:12px;border:1px solid #e3e7ef;border-radius:16px;padding:14px;background:#f8f9fb;text-decoration:none!important;color:inherit!important;transition:transform .16s,border-color .16s}
+.portal-step:hover{border-color:#c7b9f8;transform:translateY(-1px)}
+.portal-ico{width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid #e7e8ef;display:grid;place-items:center;flex-shrink:0;color:#7546e0;font-size:20px}
+.portal-ico svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.portal-step-content{flex:1;min-width:0}
+.portal-step-name{font-size:14px;font-weight:850;color:#151c31}
+.portal-step-note{font-size:11px;color:#8a92a3;margin-top:4px;line-height:1.5}
+.portal-arrow{font-size:22px;color:#8d93a5}
+.portal-primary{display:block;text-decoration:none!important;text-align:center;color:#fff!important;background:linear-gradient(100deg,#6d3bdd,#8435ee);border-radius:14px;padding:15px;font-weight:850;font-size:15px;min-height:53px;box-sizing:border-box;margin-top:17px}
+.portal-primary:hover{filter:brightness(1.07)}
+.portal-avatar{width:74px;height:74px;border-radius:50%;margin:0 auto 13px;display:grid;place-items:center;background:#e1eafe;color:#245cdb;font-size:29px;font-weight:950}
+.portal-profile-intro{text-align:center;padding:12px 0}
+.portal-profile-name{font-size:26px;font-weight:900}
+.portal-profile-level{color:#6c778e;font-size:13px;margin-top:5px}
+.portal-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.portal-stat{background:#f9fafc;border:1px solid #e3e7ed;border-radius:17px;padding:18px}
+.portal-stat strong{font-size:26px;font-weight:900;display:block;color:#131d33}
+.portal-stat span{color:#8b95a6;font-size:11px}
+.portal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:22px}
+.portal-day{display:grid;gap:9px;place-items:center;border:1px solid #e3e8ef;border-radius:13px;padding:12px 3px;background:#f9fafc;font-size:12px;font-weight:750;color:#192036}
+.portal-day.today{background:#f2edff;border-color:#bda7ff}
+.portal-dot{display:block;width:15px;height:15px;border:2px solid #283348;border-radius:50%;box-sizing:border-box}
+.portal-day.active .portal-dot{background:#7740e6;border-color:#7740e6}
+.portal-streak{display:flex;align-items:center;gap:18px}.portal-fire{font-size:37px}.portal-streak-count{font-size:40px;font-weight:900;line-height:1;color:#151f37}
+.portal-logout{width:100%;border:1px solid #ffb9b9;background:#fff;color:#df2525;border-radius:14px;min-height:54px;font-size:15px;font-weight:850;cursor:pointer}
+.portal-empty{background:#fff;border:1px solid #e4e7ed;border-radius:24px;min-height:270px;display:grid;place-items:center;text-align:center;color:#94a0ae;font-size:13px}
+@media(max-width:560px){.portal{margin:15px auto 90px;padding:0 11px}.portal-panel{padding:19px;border-radius:20px}.portal-heading{font-size:29px}.portal-step{padding:12px}.portal-stat{padding:15px}.portal-stat strong{font-size:24px}.portal-day{gap:8px;padding:9px 2px;font-size:11px}}
+
+/* A1_KEEP_FINISHED_DAY_V1 */
+.portal-progress.is-complete span {background: #31ad69;}
+.portal-step.is-complete,
+.portal-step.is-complete:hover {
+    background: #effbf3;
+    border-color: #b6e8c8;
+    box-shadow: 0 1px 8px rgba(34, 134, 76, .045);
+}
+.portal-step.is-complete .portal-ico {
+    color: #227947;
+    background: #dff5e8;
+    border-color: #bee8cd;
+    font-weight: 900;
+}
+.portal-complete-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #d9f4e3;
+    color: #207544;
+    border: 1px solid #b3e2c4;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 850;
+    padding: 7px 11px;
+    white-space: nowrap;
+}
+.portal-daily-complete {
+    background: #effbf3;
+    border: 1px solid #b6e8c8;
+    border-radius: 14px;
+    padding: 14px;
+    color: #207544;
+    font-weight: 850;
+    text-align: center;
+    margin-top: 18px;
+}
+.portal-next-day {
+    display: block;
+    padding: 13px;
+    text-align: center;
+    text-decoration: none!important;
+    background: #f7f3ff;
+    color: #6533c8!important;
+    border: 1px solid #e2d9ff;
+    border-radius: 13px;
+    margin-top: 10px;
+    font-weight: 800;
+}
+@media (max-width: 480px) {
+    .portal-complete-badge {font-size: 10px; padding: 6px 8px;}
+    .portal-step-name {font-size: 13px;}
+}
+
+
+/* A1_PLAN_ROWS_NOT_CLICKABLE_20261123: rows are not links */
+.portal-step,
+.portal-step:hover,
+.portal-step.is-complete,
+.portal-step.is-complete:hover {
+    cursor: default;
+    transform: none;
+    transition: none;
+}
+.portal-next-label {
+    flex: 0 0 auto; font-size: 11px; font-weight: 750;
+    color: #9099aa; border-radius: 999px;
+    background: #f1f3f7; padding: 6px 10px; white-space: nowrap;
+}
+
+/* A1_WEEK_INTERACTIVE_V1: profile days and accessible daily history modal */
+.portal-week-day-button {
+    width: 100%; font: inherit; cursor: pointer; min-width: 0;
+    transition: border-color .16s, background .16s, transform .16s;
+}
+.portal-week-day-button:hover { border-color: #9a83fa; transform: translateY(-1px); }
+.portal-week-day-button:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; }
+.portal-week-day-button.is-future { opacity: .60; }
+.portal-week-day-button.is-complete {
+    background: #effaf3; border-color: #a8e4bd; color: #207647;
+}
+.portal-week-day-button.is-energy {
+    background: #f4efff; border-color: #bda4ff; color: #6331c8;
+}
+.portal-week-day-button.is-partial, .portal-week-day-button.is-history {
+    background: #f7f3ff; border-color: #e0d4fb;
+}
+.portal-week-day-button .portal-dot.is-filled { background: #7941de; border-color: #7941de; }
+.portal-week-status-icon {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    font-size: 17px; line-height: 1; font-weight: 900;
+}
+.portal-week-status-icon--complete { background: #d2f1df; color: #1c7a4a; font-size: 18px; }
+.portal-week-status-icon--energy { background: #e7dcff; color: #6638cd; }
+.portal-week-legend { display:flex; justify-content:space-between; align-items:center; margin-top:12px; color:#8993a5; gap:10px; font-size:11px; }
+.portal-week-legend strong { color:#6232cf; }
+.portal-week-dialog {
+    width: min(530px, calc(100vw - 24px)); max-width: 530px; max-height: min(84vh, 790px);
+    padding: 0; border: 1px solid #ece8f6; border-radius: 23px; background: #fff;
+    color:#18223a; box-shadow:0 22px 85px rgba(36,25,70,.19);
+}
+.portal-week-dialog::backdrop { background:rgba(23,22,44,.54); backdrop-filter:blur(3px); }
+.portal-week-dialog-layout { padding: 23px; }
+.portal-week-dialog-top { display:flex; gap:16px; justify-content:space-between; align-items:flex-start; }
+.portal-week-dialog-title { font-size:23px; margin:1px 0 0; font-weight:900; color:#14203b; }
+.portal-week-close { font: inherit; font-size:28px; color:#667085; cursor:pointer; border:0; background:#f4f5f9; width:34px; height:34px; border-radius:11px; line-height:1; }
+.portal-week-close:focus-visible, .portal-week-tab:focus-visible { outline:3px solid #9471ea; outline-offset:2px; }
+.portal-week-summary { background:#f7f5fd; color:#53466d; font-size:14px; line-height:1.55; padding:13px; border-radius:13px; margin:17px 0; }
+.portal-week-tabs { display:flex; gap:8px; background:#f6f6fa; padding:5px; border-radius:12px; margin-bottom:12px; }
+.portal-week-tab { border:0; flex:1; background:transparent; color:#8690a0; padding:10px 8px; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer; }
+.portal-week-tab.is-current { background:#fff; color:#6d3edb; box-shadow:0 1px 6px rgba(12,12,24,.07); }
+.portal-week-tabs[hidden], .portal-week-list[hidden] { display:none!important; }
+.portal-week-list { display:grid; gap:8px; max-height:360px; overflow-y:auto; padding:2px 1px 4px; }
+.portal-week-plan-caption { font-size:12px; color:#7b8498; margin:4px 0; font-weight:700; }
+.portal-week-task { display:flex; align-items:center; gap:10px; border:1px solid #e6e8ef; background:#fafbfc; border-radius:13px; padding:12px; }
+.portal-week-task.is-done { border-color:#ceebd8; background:#f2fbf5; }
+.portal-week-task-icon { width:25px; flex-shrink:0; font-size:19px; color:#a5aab6; text-align:center; }
+.portal-week-task.is-done .portal-week-task-icon { color:#259356; }
+.portal-week-task-copy { flex:1; min-width:0; }
+.portal-week-task-copy strong { display:block; font-size:13px; color:#202942; }
+.portal-week-task-topic { margin-top:4px; color:#838c9f; font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.portal-week-task-state { font-size:10px; color:#69778e; flex-shrink:0; max-width:100px; text-align:right; }
+.portal-week-empty { font-size:13px; color:#808b9c; padding:10px; }
+@media(max-width:500px) {
+    .portal-week-dialog-layout { padding:17px; }
+    .portal-week-dialog-title { font-size:20px; }
+    .portal-week-task { padding:10px; }
+    .portal-week-task-state { max-width:70px; font-size:9px; }
+    .portal-week-legend { flex-wrap:wrap; }
+}
+
+</style>

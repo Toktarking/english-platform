@@ -365,10 +365,15 @@ The water in this bottle...""",
 
 
         # =================================================
-        # 20 TRAINING EXERCISES
+        # 28 TRAINING EXERCISES
+        # Choice + Build + Fill по содержанию видео.
         # =================================================
 
         training = [
+
+            # =================================================
+            # VIDEO 1 — Когда нужен THE?
+            # =================================================
 
             {
                 "order": 1,
@@ -381,22 +386,52 @@ The water in this bottle...""",
                 "answer":
                     "The",
                 "explanation":
-                    "Собака уже упоминалась, поэтому теперь она конкретная.",
+                    "Собака уже упоминалась. "
+                    "Теперь речь идёт о конкретной собаке.",
             },
 
             {
                 "order": 2,
                 "section": 1,
-                "type": "choice",
+                "type": "fill",
                 "prompt":
                     "She bought ___ dress. The dress was expensive.",
-                "options":
-                    ["a", "an", "the", "—"],
+                "options": [],
                 "answer":
                     "a",
                 "explanation":
-                    "При первом упоминании одного неизвестного предмета используем A.",
+                    "Dress упоминается впервые. "
+                    "Это один неизвестный предмет → a.",
             },
+
+            {
+                "order": 31,
+                "section": 1,
+                "type": "build",
+                "prompt":
+                    "Собери: сначала собака неизвестна, "
+                    "потом становится конкретной.",
+                "options": [
+                    "I",
+                    "saw",
+                    "a",
+                    "dog.",
+                    "The",
+                    "dog",
+                    "was",
+                    "friendly.",
+                ],
+                "answer":
+                    "I saw a dog. The dog was friendly.",
+                "explanation":
+                    "Первое упоминание — a dog. "
+                    "Повторное — the dog.",
+            },
+
+
+            # =================================================
+            # VIDEO 2 — Предмет уже известен / понятен
+            # =================================================
 
             {
                 "order": 3,
@@ -409,7 +444,8 @@ The water in this bottle...""",
                 "answer":
                     "the",
                 "explanation":
-                    "Из ситуации понятно, какую именно дверь нужно закрыть.",
+                    "Из ситуации понятно, "
+                    "какую именно дверь нужно закрыть.",
             },
 
             {
@@ -418,13 +454,36 @@ The water in this bottle...""",
                 "type": "fill",
                 "prompt":
                     "Turn off ___ light.",
-                "options":
-                    [],
+                "options": [],
                 "answer":
                     "the",
                 "explanation":
-                    "Говорящий и слушающий понимают, о каком свете идёт речь.",
+                    "Говорящий и слушающий понимают, "
+                    "о каком свете идёт речь.",
             },
+
+            {
+                "order": 32,
+                "section": 2,
+                "type": "build",
+                "prompt":
+                    "Собери просьбу: «Пожалуйста, закрой дверь».",
+                "options": [
+                    "Please",
+                    "close",
+                    "the",
+                    "door",
+                ],
+                "answer":
+                    "Please close the door",
+                "explanation":
+                    "Конкретная дверь понятна из ситуации → the door.",
+            },
+
+
+            # =================================================
+            # VIDEO 3 — Уникальные объекты
+            # =================================================
 
             {
                 "order": 5,
@@ -437,7 +496,7 @@ The water in this bottle...""",
                 "answer":
                     "The",
                 "explanation":
-                    "Солнце рассматривается как уникальный объект.",
+                    "Sun рассматривается как уникальный объект.",
             },
 
             {
@@ -446,13 +505,37 @@ The water in this bottle...""",
                 "type": "fill",
                 "prompt":
                     "We must protect ___ Earth.",
-                "options":
-                    [],
+                "options": [],
                 "answer":
                     "the",
                 "explanation":
-                    "Earth здесь рассматривается как уникальный объект.",
+                    "Earth здесь рассматривается "
+                    "как уникальный объект.",
             },
+
+            {
+                "order": 33,
+                "section": 3,
+                "type": "build",
+                "prompt":
+                    "Собери правильное предложение о Луне.",
+                "options": [
+                    "The",
+                    "moon",
+                    "is",
+                    "beautiful",
+                    "tonight",
+                ],
+                "answer":
+                    "The moon is beautiful tonight",
+                "explanation":
+                    "Moon рассматривается как уникальный объект → the moon.",
+            },
+
+
+            # =================================================
+            # VIDEO 4 — BEST / BIGGEST / FIRST / SECOND
+            # =================================================
 
             {
                 "order": 7,
@@ -465,7 +548,7 @@ The water in this bottle...""",
                 "answer":
                     "the",
                 "explanation":
-                    "Перед превосходной степенью best используется THE.",
+                    "Перед превосходной степенью best нужен THE.",
             },
 
             {
@@ -474,17 +557,35 @@ The water in this bottle...""",
                 "type": "build",
                 "prompt":
                     "Собери правильную фразу.",
-                "options":
-                    [
-                        "the",
-                        "first",
-                        "lesson",
-                    ],
+                "options": [
+                    "the",
+                    "first",
+                    "lesson",
+                ],
                 "answer":
                     "the first lesson",
                 "explanation":
-                    "Перед порядковым числительным first используется THE.",
+                    "Перед порядковым числительным first нужен THE.",
             },
+
+            {
+                "order": 34,
+                "section": 4,
+                "type": "fill",
+                "prompt":
+                    "He lives on ___ second floor.",
+                "options": [],
+                "answer":
+                    "the",
+                "explanation":
+                    "Перед порядковым числительным second "
+                    "используется THE.",
+            },
+
+
+            # =================================================
+            # VIDEO 5 — Географические названия
+            # =================================================
 
             {
                 "order": 9,
@@ -503,11 +604,10 @@ The water in this bottle...""",
             {
                 "order": 10,
                 "section": 5,
-                "type": "choice",
+                "type": "fill",
                 "prompt":
                     "They crossed ___ Pacific Ocean.",
-                "options":
-                    ["a", "an", "the", "—"],
+                "options": [],
                 "answer":
                     "the",
                 "explanation":
@@ -525,31 +625,43 @@ The water in this bottle...""",
                 "answer":
                     "—",
                 "explanation":
-                    "Обычное название Kazakhstan употребляется без THE.",
+                    "Обычные названия стран, например Kazakhstan, "
+                    "обычно используются без THE.",
             },
 
             {
                 "order": 12,
                 "section": 5,
-                "type": "choice",
+                "type": "build",
                 "prompt":
-                    "They travelled to ___ United Kingdom.",
-                "options":
-                    ["a", "an", "the", "—"],
-                "answer":
+                    "Собери предложение с названием страны, "
+                    "которое требует THE.",
+                "options": [
+                    "They",
+                    "travelled",
+                    "to",
                     "the",
+                    "United",
+                    "Kingdom",
+                ],
+                "answer":
+                    "They travelled to the United Kingdom",
                 "explanation":
-                    "Название the United Kingdom употребляется с THE.",
+                    "Правильное название — the United Kingdom.",
             },
+
+
+            # =================================================
+            # VIDEO 6 — Музеи, театры и другие названия
+            # =================================================
 
             {
                 "order": 13,
                 "section": 6,
-                "type": "choice",
+                "type": "fill",
                 "prompt":
                     "We visited ___ British Museum.",
-                "options":
-                    ["a", "an", "the", "—"],
+                "options": [],
                 "answer":
                     "the",
                 "explanation":
@@ -567,8 +679,33 @@ The water in this bottle...""",
                 "answer":
                     "—",
                 "explanation":
-                    "Buckingham Palace обычно используется без артикля.",
+                    "Buckingham Palace обычно употребляется "
+                    "без артикля.",
             },
+
+            {
+                "order": 35,
+                "section": 6,
+                "type": "build",
+                "prompt":
+                    "Собери правильное предложение.",
+                "options": [
+                    "We",
+                    "visited",
+                    "the",
+                    "National",
+                    "Gallery",
+                ],
+                "answer":
+                    "We visited the National Gallery",
+                "explanation":
+                    "Правильное название — the National Gallery.",
+            },
+
+
+            # =================================================
+            # VIDEO 7 — Инструменты, спорт, группы людей
+            # =================================================
 
             {
                 "order": 15,
@@ -576,12 +713,12 @@ The water in this bottle...""",
                 "type": "fill",
                 "prompt":
                     "He can play ___ guitar.",
-                "options":
-                    [],
+                "options": [],
                 "answer":
                     "the",
                 "explanation":
-                    "При игре на музыкальном инструменте обычно используется THE.",
+                    "С музыкальными инструментами "
+                    "обычно используется THE.",
             },
 
             {
@@ -595,35 +732,48 @@ The water in this bottle...""",
                 "answer":
                     "—",
                 "explanation":
-                    "С названиями спортивных игр артикль обычно не используется.",
+                    "Со спортивными играми артикль "
+                    "обычно не используется.",
             },
 
             {
                 "order": 17,
                 "section": 7,
-                "type": "choice",
+                "type": "build",
                 "prompt":
-                    "The government should help ___ poor.",
-                "options":
-                    ["a", "an", "the", "—"],
-                "answer":
+                    "Собери предложение с группой людей.",
+                "options": [
+                    "The",
+                    "government",
+                    "should",
+                    "help",
                     "the",
+                    "poor",
+                ],
+                "answer":
+                    "The government should help the poor",
                 "explanation":
-                    "THE + adjective может обозначать группу людей: the poor.",
+                    "THE + adjective может обозначать "
+                    "целую группу людей: the poor.",
             },
+
+
+            # =================================================
+            # VIDEO 8 — THE с любым типом существительного
+            # =================================================
 
             {
                 "order": 18,
                 "section": 8,
-                "type": "choice",
+                "type": "fill",
                 "prompt":
                     "___ water in this bottle is cold.",
-                "options":
-                    ["A", "An", "The", "—"],
+                "options": [],
                 "answer":
-                    "The",
+                    "the",
                 "explanation":
-                    "Речь идёт о конкретной воде в конкретной бутылке.",
+                    "Речь идёт о конкретной воде "
+                    "в конкретной бутылке.",
             },
 
             {
@@ -631,32 +781,102 @@ The water in this bottle...""",
                 "section": 8,
                 "type": "choice",
                 "prompt":
-                    "Books are useful. Какой артикль нужен перед Books?",
+                    "Books are useful. "
+                    "Какой артикль нужен перед Books?",
                 "options":
                     ["a", "an", "the", "—"],
                 "answer":
                     "—",
                 "explanation":
-                    "Речь идёт о книгах вообще, поэтому артикль не нужен.",
+                    "Речь идёт о книгах вообще, "
+                    "поэтому артикль не нужен.",
             },
+
+            {
+                "order": 36,
+                "section": 8,
+                "type": "build",
+                "prompt":
+                    "Собери предложение о конкретных книгах.",
+                "options": [
+                    "The",
+                    "books",
+                    "on",
+                    "the",
+                    "table",
+                    "are",
+                    "mine",
+                ],
+                "answer":
+                    "The books on the table are mine",
+                "explanation":
+                    "Речь идёт о конкретных книгах "
+                    "на конкретном столе.",
+            },
+
+
+            # =================================================
+            # VIDEO 9 — A/AN, THE или без артикля?
+            # =================================================
 
             {
                 "order": 20,
                 "section": 9,
                 "type": "choice",
                 "prompt":
-                    "I bought ___ phone yesterday. ___ phone is expensive.",
-                "options":
-                    [
-                        "a / the",
-                        "the / a",
-                        "the / the",
-                        "a / a",
-                    ],
+                    "I bought ___ phone yesterday. "
+                    "___ phone is expensive.",
+                "options": [
+                    "a / the",
+                    "the / a",
+                    "the / the",
+                    "a / a",
+                ],
                 "answer":
                     "a / the",
                 "explanation":
-                    "Первое упоминание — A. Повторное упоминание конкретного телефона — THE.",
+                    "Первое упоминание → A. "
+                    "Повторное упоминание → THE.",
+            },
+
+            {
+                "order": 37,
+                "section": 9,
+                "type": "build",
+                "prompt":
+                    "Собери пример: первое упоминание, "
+                    "затем повторное.",
+                "options": [
+                    "I",
+                    "saw",
+                    "a",
+                    "cat.",
+                    "The",
+                    "cat",
+                    "was",
+                    "under",
+                    "the",
+                    "table.",
+                ],
+                "answer":
+                    "I saw a cat. The cat was under the table.",
+                "explanation":
+                    "A cat — первое упоминание. "
+                    "The cat — уже известный предмет.",
+            },
+
+            {
+                "order": 38,
+                "section": 9,
+                "type": "fill",
+                "prompt":
+                    "___ children in this room are quiet.",
+                "options": [],
+                "answer":
+                    "the",
+                "explanation":
+                    "Речь идёт не о детях вообще, "
+                    "а о конкретных детях в этой комнате.",
             },
 
         ]
@@ -865,7 +1085,7 @@ The water in this bottle...""",
             )
 
 
-            if data["order"] <= 20:
+            if data.get("section") is not None:
 
                 section = (
                     section_objects[
