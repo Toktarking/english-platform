@@ -9,6 +9,7 @@ from vocabulary import views as vocabulary_views
 from grammar import a1_vocab_classic
 from grammar import a1_module_practice
 from grammar import a1_portal
+from grammar import gradivo_admin
 from grammar import a1_course_view, a1_learning
 
 
@@ -40,6 +41,12 @@ urlpatterns = [
     ),
     path("learn/a1/", a1_course_view.a1_course, name="a1_course"),
     path("learn/a1/vocabulary/<int:number>/", a1_course_view.a1_vocabulary_preview, name="a1_vocabulary_preview"),
+
+    path(
+        "admin/gradivo/",
+        gradivo_admin.dashboard,
+        name="gradivo_admin_dashboard",
+    ),
 
     path(
         "admin/",

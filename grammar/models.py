@@ -875,3 +875,47 @@ class A1DailyPlanSnapshot(models.Model):
             ),
         ]
 
+
+
+# GRADIVO_USER_ACTIVITY_DAY_V1
+class UserActivityDay(models.Model):
+    """
+    One row = one authenticated learner who visited Gradivo on this date.
+
+    This is intentionally lightweight:
+    no page history, IP address or device fingerprint is stored here.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="gradivo_activity_days",
+    )
+
+    date = models.DateField(
+        db_index=True,
+    )
+
+    first_seen_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = ["-date", "user_id"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "date"],
+                name="unique_gradivo_user_activity_day",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["date", "user"],
+                name="gradivo_activity_date_user_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} · {self.date}"

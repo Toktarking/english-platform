@@ -1,0 +1,381 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradivo Admin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f5f6fa;
+ color:#171c2e;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+.admin-shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.sidebar{
+ background:#fff;border-right:1px solid #e8e9ef;
+ padding:28px 22px;position:sticky;top:0;height:100vh
+}
+.logo{width:175px;height:auto;margin-bottom:38px}
+.nav{display:grid;gap:7px}
+.nav a{
+ text-decoration:none;color:#596174;font-weight:750;
+ padding:12px 13px;border-radius:12px
+}
+.nav a.active{background:#f0eaff;color:#6e38db}
+.main{padding:34px;min-width:0}
+.top{
+ display:flex;justify-content:space-between;align-items:flex-start;
+ gap:20px;margin-bottom:25px
+}
+h1{font-size:34px;margin:0;font-weight:900;letter-spacing:-.04em}
+.subtitle{color:#9199aa;margin-top:6px}
+.date-form{
+ display:flex;align-items:center;gap:8px;background:#fff;
+ border:1px solid #e4e7ed;border-radius:14px;padding:8px
+}
+.date-form input{
+ border:0;font:inherit;padding:7px;background:transparent
+}
+.date-form button{
+ border:0;background:#713ce0;color:#fff;font-weight:800;
+ border-radius:10px;padding:9px 13px;cursor:pointer
+}
+.cards{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;margin-bottom:22px
+}
+.card{
+ background:#fff;border:1px solid #e4e7ed;border-radius:18px;
+ padding:19px;box-shadow:0 6px 24px rgba(25,32,55,.035)
+}
+.card-label{font-size:12px;color:#8e96a7;font-weight:750}
+.card-value{font-size:34px;font-weight:900;margin-top:7px}
+.card-note{font-size:11px;color:#a0a6b3;margin-top:5px}
+.section{
+ background:#fff;border:1px solid #e4e7ed;border-radius:20px;
+ padding:22px;margin-bottom:20px
+}
+.section-title{
+ display:flex;justify-content:space-between;gap:15px;
+ align-items:center;margin-bottom:18px
+}
+.section-title h2{font-size:20px;margin:0}
+.soft{font-size:12px;color:#929aaa}
+.chart{
+ height:190px;display:grid;grid-template-columns:repeat(30,1fr);
+ gap:5px;align-items:end;border-bottom:1px solid #e8eaf0;
+ padding-top:18px
+}
+.bar-wrap{
+ height:150px;display:flex;align-items:flex-end;
+ position:relative
+}
+.bar{
+ width:100%;min-height:3px;background:linear-gradient(#8650ed,#6333d6);
+ border-radius:5px 5px 2px 2px
+}
+.bar-wrap:hover:after{
+ content:attr(data-label);position:absolute;bottom:calc(100% + 5px);
+ left:50%;transform:translateX(-50%);
+ background:#1f2435;color:white;padding:5px 7px;border-radius:6px;
+ font-size:10px;white-space:nowrap;z-index:5
+}
+.streak-grid{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+}
+.streak{
+ background:#faf8ff;border:1px solid #e9e0ff;
+ border-radius:15px;padding:16px
+}
+.streak strong{font-size:27px;display:block}
+.streak span{font-size:12px;color:#8f96a6}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{
+ text-align:left;color:#8b93a4;font-size:11px;
+ padding:10px 9px;border-bottom:1px solid #e6e8ee
+}
+td{
+ padding:13px 9px;border-bottom:1px solid #f0f1f4;
+ font-size:12px;white-space:nowrap
+}
+.user{font-weight:850;color:#20263a}
+.yes{
+ display:inline-block;background:#e9f8ef;color:#24844d;
+ padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800
+}
+.no{color:#adb2bd}
+.notice{
+ background:#fff8e8;border:1px solid #f2deb0;color:#765a17;
+ border-radius:13px;padding:12px 14px;font-size:12px;margin-bottom:20px
+}
+@media(max-width:1050px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .admin-shell{grid-template-columns:1fr}
+ .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid #eee}
+ .nav{display:flex;flex-wrap:wrap}
+}
+@media(max-width:600px){
+ .main{padding:18px 12px}
+ .sidebar{padding:18px}
+ .logo{margin-bottom:15px}
+ .top{display:block}
+ .date-form{margin-top:15px}
+ .cards{grid-template-columns:1fr 1fr}
+ .streak-grid{grid-template-columns:1fr 1fr}
+ .card-value{font-size:28px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-shell">
+
+<aside class="sidebar">
+ <img class="logo"
+      src="{% static 'grammar/brand/logo.png' %}"
+      alt="Gradivo">
+
+ <nav class="nav">
+  <a class="active" href="{% url 'gradivo_admin_dashboard' %}">
+   Аналитика
+  </a>
+  <a href="{% url 'admin:index' %}">
+   Django Admin
+  </a>
+  <a href="{% url 'a1_app_home' %}">
+   Открыть Gradivo
+  </a>
+ </nav>
+</aside>
+
+<main class="main">
+
+<div class="top">
+ <div>
+  <h1>Gradivo Admin</h1>
+  <div class="subtitle">
+   Пользователи и обучение · {{ selected|date:"d.m.Y" }}
+  </div>
+ </div>
+
+ <form class="date-form" method="get">
+  <input
+   type="date"
+   name="date"
+   value="{{ selected_iso }}"
+   max="{{ today|date:'Y-m-d' }}">
+  <button type="submit">Показать</button>
+ </form>
+</div>
+
+{% if tracking_start %}
+<div class="notice">
+ Точное количество посещений Gradivo собирается
+ с {{ tracking_start|date:"d.m.Y" }}.
+ До этой даты исторические логины не восстанавливаются из last_login.
+</div>
+{% else %}
+<div class="notice">
+ Учёт точных ежедневных посещений начнётся после первой активности
+ зарегистрированного ученика после установки этой версии.
+</div>
+{% endif %}
+
+
+<div class="cards">
+
+ <div class="card">
+  <div class="card-label">Всего пользователей</div>
+  <div class="card-value">{{ total_users }}</div>
+  <div class="card-note">без staff / superuser</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Новых за выбранный день</div>
+  <div class="card-value">{{ registered_selected }}</div>
+  <div class="card-note">{{ selected|date:"d.m.Y" }}</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Зашли в Gradivo</div>
+  <div class="card-value">{{ active_selected }}</div>
+  <div class="card-note">уникальные пользователи</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Прошли ≥1 задания</div>
+  <div class="card-value">{{ users_with_tasks }}</div>
+  <div class="card-note">Grammar или Vocabulary</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Grammar завершено</div>
+  <div class="card-value">{{ grammar_completed }}</div>
+  <div class="card-note">за выбранный день</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Vocabulary завершено</div>
+  <div class="card-value">{{ vocab_completed }}</div>
+  <div class="card-note">за выбранный день</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">Дневной план выполнен</div>
+  <div class="card-value">{{ daily_plan_done }}</div>
+  <div class="card-note">пользователей</div>
+ </div>
+
+ <div class="card">
+  <div class="card-label">С активным стриком</div>
+  <div class="card-value">{{ streak_1 }}</div>
+  <div class="card-note">1+ дней</div>
+ </div>
+
+</div>
+
+
+<section class="section">
+ <div class="section-title">
+  <div>
+   <h2>Активность за 30 дней</h2>
+   <div class="soft">DAU · уникальные авторизованные ученики</div>
+  </div>
+ </div>
+
+ <div class="chart">
+ {% for row in activity_chart %}
+  <div class="bar-wrap"
+       data-label="{{ row.date|date:'d.m' }} · {{ row.count }}">
+   <div class="bar"
+        style="height:{{ row.height }}%"></div>
+  </div>
+ {% endfor %}
+ </div>
+</section>
+
+
+<section class="section">
+ <div class="section-title">
+  <div>
+   <h2>Стрики сейчас</h2>
+   <div class="soft">
+    Рассчитаны по текущей логике учебной активности A1
+   </div>
+  </div>
+ </div>
+
+ <div class="streak-grid">
+  <div class="streak">
+   <strong>{{ streak_1 }}</strong>
+   <span>🔥 1+ дней</span>
+  </div>
+
+  <div class="streak">
+   <strong>{{ streak_3 }}</strong>
+   <span>🔥 3+ дней</span>
+  </div>
+
+  <div class="streak">
+   <strong>{{ streak_7 }}</strong>
+   <span>🔥 7+ дней</span>
+  </div>
+
+  <div class="streak">
+   <strong>{{ streak_14 }}</strong>
+   <span>🔥 14+ дней</span>
+  </div>
+ </div>
+</section>
+
+
+<section class="section">
+
+ <div class="section-title">
+  <div>
+   <h2>Пользователи</h2>
+   <div class="soft">
+    Последние 200 регистраций · показатели A1
+   </div>
+  </div>
+ </div>
+
+ <div class="table-wrap">
+ <table>
+
+  <thead>
+   <tr>
+    <th>Пользователь</th>
+    <th>Регистрация</th>
+    <th>Последний login</th>
+    <th>Зашёл {{ selected|date:"d.m" }}</th>
+    <th>Заданий {{ selected|date:"d.m" }}</th>
+    <th>Grammar</th>
+    <th>Vocabulary</th>
+    <th>🔥 Streak</th>
+    <th>Учебная активность</th>
+   </tr>
+  </thead>
+
+  <tbody>
+  {% for row in user_rows %}
+   <tr>
+    <td class="user">{{ row.username }}</td>
+
+    <td>
+     {{ row.date_joined|date:"d.m.Y H:i" }}
+    </td>
+
+    <td>
+     {% if row.last_login %}
+      {{ row.last_login|date:"d.m.Y H:i" }}
+     {% else %}
+      —
+     {% endif %}
+    </td>
+
+    <td>
+     {% if row.active_selected %}
+      <span class="yes">Да</span>
+     {% else %}
+      <span class="no">—</span>
+     {% endif %}
+    </td>
+
+    <td>{{ row.selected_tasks }}</td>
+    <td>{{ row.grammar_done }}</td>
+    <td>{{ row.vocab_done }}</td>
+    <td>{{ row.streak }}</td>
+
+    <td>
+     {% if row.last_activity %}
+      {{ row.last_activity|date:"d.m.Y" }}
+     {% else %}
+      —
+     {% endif %}
+    </td>
+
+   </tr>
+  {% empty %}
+   <tr>
+    <td colspan="9">Пользователей пока нет</td>
+   </tr>
+  {% endfor %}
+  </tbody>
+
+ </table>
+ </div>
+
+</section>
+
+</main>
+</div>
+
+</body>
+</html>
