@@ -5,9 +5,7 @@ legacy lesson mechanics, subscriptions, rewards or commitment ledger.
 """
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -18,16 +16,6 @@ from vocabulary.models import UserWordProgress
 
 
 WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-
-
-def _local_only(request):
-    """Guard the prototype until the owner explicitly decides to deploy it."""
-    if not (
-        settings.DEBUG
-        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
-        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1", "testserver")
-    ):
-        raise Http404("Новый интерфейс A1 пока доступен только на локальном сервере")
 
 
 def _all_steps(user):
@@ -132,7 +120,6 @@ def _grammar_study_days(steps):
 # A1_WEEK_SCHEDULE_V2: calendar day is independent of advance completion.
 @login_required
 def home(request):
-    _local_only(request)
     progress = _all_steps(request.user)
     days = _grammar_study_days(progress["steps"])
     today = timezone.localdate()
@@ -271,7 +258,6 @@ def home(request):
 
 @login_required
 def balance(request):
-    _local_only(request)
     return render(
         request,
         "grammar/a1_portal_balance.html",
@@ -284,7 +270,6 @@ def balance(request):
 
 @login_required
 def rewards(request):
-    _local_only(request)
     return render(request, "grammar/a1_portal_empty.html", {
         "nav_active": "rewards", "page_title": "Награды",
     })
@@ -292,7 +277,6 @@ def rewards(request):
 
 @login_required
 def profile(request):
-    _local_only(request)
     progress = _all_steps(request.user)
     study_days = _grammar_study_days(progress["steps"])
     today = timezone.localdate()

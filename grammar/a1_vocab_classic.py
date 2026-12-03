@@ -9,7 +9,6 @@ import json
 import random
 from types import SimpleNamespace
 
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, JsonResponse
@@ -29,17 +28,6 @@ CARDS_KEY = "__classic_cards__"
 
 
 from vocabulary.unified_practice import get_unified_available_stage_count
-
-
-def _local(request):
-    """Hard guard so preview cannot modify prod learning/payout plans."""
-    valid = (
-        settings.DEBUG
-        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
-        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1", "testserver")
-    )
-    if not valid:
-        raise Http404("Новый A1 Vocabulary тестируется только локально")
 
 
 def _item(number):
@@ -165,7 +153,6 @@ def _sanitize_practice_state(raw, allowed_ids):
 
 @login_required
 def vocabulary_cards(request, number):
-    _local(request)
     item, source = _item(number)
     words = _words(item)
     lesson, group, level = _info(item, source)
@@ -182,7 +169,6 @@ def vocabulary_cards(request, number):
 @login_required
 @require_POST
 def vocabulary_cards_progress(request, number):
-    _local(request)
     item, _ = _item(number)
     words = _words(item)
     try:
@@ -311,7 +297,6 @@ def _get_a1_reward_stage_count(user):
 @login_required
 
 def vocabulary_practice(request, number):
-    _local(request)
     item, source = _item(number)
     words = _words(item)
     lesson, group, level = _info(item, source)
@@ -339,7 +324,6 @@ def vocabulary_practice(request, number):
 @require_POST
 @transaction.atomic
 def vocabulary_practice_progress(request, number):
-    _local(request)
     item, _ = _item(number)
     words = _words(item)
     valid_ids = {w.id for w in words}

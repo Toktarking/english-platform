@@ -10,7 +10,6 @@ from functools import lru_cache
 from pathlib import Path
 
 from django.contrib.auth.decorators import login_required
-from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -210,13 +209,6 @@ def a1_local_grammar_open(request, original_order):
     Only the old next-lesson redirect is bypassed for the selected slug and
     only while running the development SQLite server on localhost.
     """
-    is_local_pilot = (
-        settings.DEBUG
-        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
-        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1")
-    )
-    if not is_local_pilot:
-        raise Http404("Предпросмотр выбора Grammar доступен только локально")
     original_orders = {row["original_order"] for row in curriculum()["grammar"]}
     if original_order not in original_orders:
         raise Http404("Урок не включён в новый курс A1")
