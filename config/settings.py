@@ -87,6 +87,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "grammar.activity_middleware.UserActivityDayMiddleware",
+    "grammar.course_access_middleware.CourseAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -314,3 +315,49 @@ LOGGING = {
         },
     },
 }
+
+
+
+# GRADIVO_COMMERCE_SETTINGS_V1
+
+# Keep disabled until Freedom Pay credentials
+# and production callback are tested.
+GRADIVO_PAYWALL_ENABLED = (
+    os.environ.get(
+        "GRADIVO_PAYWALL_ENABLED",
+        "False",
+    ).lower()
+    ==
+    "true"
+)
+
+FREEDOMPAY_MERCHANT_ID = (
+    os.environ.get(
+        "FREEDOMPAY_MERCHANT_ID",
+        "",
+    )
+)
+
+FREEDOMPAY_SECRET_KEY = (
+    os.environ.get(
+        "FREEDOMPAY_SECRET_KEY",
+        "",
+    )
+)
+
+FREEDOMPAY_API_URL = (
+    os.environ.get(
+        "FREEDOMPAY_API_URL",
+        "https://api.freedompay.kz",
+    )
+)
+
+# Keep TRUE until real payments are approved.
+FREEDOMPAY_TESTING_MODE = (
+    os.environ.get(
+        "FREEDOMPAY_TESTING_MODE",
+        "True",
+    ).lower()
+    ==
+    "true"
+)

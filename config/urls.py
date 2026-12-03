@@ -10,10 +10,45 @@ from grammar import a1_vocab_classic
 from grammar import a1_module_practice
 from grammar import a1_portal
 from grammar import gradivo_admin
+from grammar import payments as gradivo_payments
 from grammar import a1_course_view, a1_learning
 
 
 urlpatterns = [
+    # GRADIVO_COMMERCE_ROUTES_V1
+
+    path(
+        "learn/a1/upgrade/",
+        gradivo_payments.a1_paywall,
+        name="a1_paywall",
+    ),
+
+    path(
+        "payments/freedompay/a1/start/",
+        gradivo_payments.freedompay_start_a1,
+        name="freedompay_start_a1",
+    ),
+
+    # No trailing slash intentionally:
+    # Freedom Pay callback signature uses script name "result".
+    path(
+        "payments/freedompay/result",
+        gradivo_payments.freedompay_result,
+        name="freedompay_result",
+    ),
+
+    path(
+        "payments/freedompay/success/",
+        gradivo_payments.freedompay_success,
+        name="freedompay_success",
+    ),
+
+    path(
+        "payments/freedompay/failure/",
+        gradivo_payments.freedompay_failure,
+        name="freedompay_failure",
+    ),
+
     # A1_PORTAL_ROUTES_20261123 (LOCAL ONLY; old routes unchanged)
     path("learn/", a1_portal.home, name="a1_app_home"),
     path("learn/balance/", a1_portal.balance, name="a1_app_balance"),

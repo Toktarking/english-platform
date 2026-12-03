@@ -1,0 +1,252 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Открыть полный A1 · Gradivo</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:#f6f7fb;
+ color:#181d2f;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.wrap{
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:30px 16px;
+}
+.card{
+ width:100%;
+ max-width:560px;
+ background:#fff;
+ border:1px solid #e7e8ef;
+ border-radius:28px;
+ padding:34px;
+ box-shadow:0 20px 60px rgba(34,30,70,.08);
+}
+.logo{
+ width:165px;
+ display:block;
+ margin:0 auto 28px;
+}
+.badge{
+ width:max-content;
+ margin:0 auto 15px;
+ padding:7px 12px;
+ border-radius:999px;
+ background:#f0e9ff;
+ color:#7040d6;
+ font-size:12px;
+ font-weight:850;
+}
+h1{
+ text-align:center;
+ margin:0;
+ font-size:30px;
+ line-height:1.12;
+ letter-spacing:-.04em;
+}
+.lead{
+ text-align:center;
+ color:#7f8799;
+ font-size:14px;
+ line-height:1.55;
+ margin:12px auto 25px;
+ max-width:420px;
+}
+.price{
+ text-align:center;
+ margin:25px 0;
+}
+.price strong{
+ font-size:42px;
+ letter-spacing:-.05em;
+}
+.price span{
+ color:#8f96a6;
+ font-size:14px;
+}
+.features{
+ display:grid;
+ gap:12px;
+ margin:24px 0;
+}
+.feature{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ background:#faf9ff;
+ border:1px solid #ece8f8;
+ border-radius:14px;
+ padding:13px;
+ font-size:13px;
+ font-weight:700;
+}
+.tick{
+ display:grid;
+ place-items:center;
+ width:27px;
+ height:27px;
+ border-radius:9px;
+ background:#e9ddff;
+ color:#6935d1;
+ flex:0 0 27px;
+}
+.pay{
+ width:100%;
+ min-height:58px;
+ border:0;
+ border-radius:16px;
+ background:#7140df;
+ color:#fff;
+ font-size:16px;
+ font-weight:900;
+ cursor:pointer;
+}
+.pay:hover{background:#6233ce}
+.pay:disabled{
+ background:#bbb5c7;
+ cursor:not-allowed;
+}
+.note{
+ text-align:center;
+ margin-top:12px;
+ color:#9aa0ad;
+ font-size:11px;
+ line-height:1.45;
+}
+.error{
+ padding:12px 14px;
+ margin-bottom:16px;
+ border-radius:13px;
+ background:#fff0f0;
+ color:#ba3030;
+ font-size:12px;
+}
+.back{
+ display:block;
+ text-align:center;
+ margin-top:18px;
+ text-decoration:none;
+ color:#777f91;
+ font-size:12px;
+ font-weight:750;
+}
+.test{
+ background:#fff7df;
+ color:#8a6816;
+ text-align:center;
+ padding:9px;
+ border-radius:10px;
+ font-size:11px;
+ margin-bottom:14px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<div class="card">
+
+<img
+ class="logo"
+ src="{% static 'grammar/brand/logo.png' %}"
+ alt="Gradivo">
+
+<div class="badge">
+ Module 1 завершён 🎉
+</div>
+
+<h1>
+ Открой полный English A1
+</h1>
+
+<div class="lead">
+ Ты прошёл бесплатную часть курса.
+ Продолжи обучение и получи доступ
+ ко всем оставшимся модулям A1.
+</div>
+
+<div class="features">
+
+ <div class="feature">
+  <div class="tick">✓</div>
+  Modules 2–9
+ </div>
+
+ <div class="feature">
+  <div class="tick">✓</div>
+  Все Grammar и Vocabulary уроки A1
+ </div>
+
+ <div class="feature">
+  <div class="tick">✓</div>
+  Practice после каждого модуля
+ </div>
+
+ <div class="feature">
+  <div class="tick">✓</div>
+  Прогресс, стрики и повторение
+ </div>
+
+</div>
+
+<div class="price">
+ <strong>
+  {{ product.price|floatformat:0 }} ₸
+ </strong>
+ <br>
+ <span>полный доступ к A1</span>
+</div>
+
+{% if payment_error %}
+<div class="error">
+ {{ payment_error }}
+</div>
+{% endif %}
+
+{% if testing_mode and freedompay_ready %}
+<div class="test">
+ Тестовый режим Freedom Pay
+</div>
+{% endif %}
+
+<form
+ method="post"
+ action="{% url 'freedompay_start_a1' %}">
+ {% csrf_token %}
+
+ <button
+  class="pay"
+  type="submit"
+  {% if not freedompay_ready %}disabled{% endif %}>
+  {% if freedompay_ready %}
+   Оплатить {{ product.price|floatformat:0 }} ₸
+  {% else %}
+   Подключаем оплату
+  {% endif %}
+ </button>
+</form>
+
+<div class="note">
+ Доступ открывается автоматически
+ после подтверждения платежа Freedom Pay.
+</div>
+
+<a
+ class="back"
+ href="{% url 'a1_app_home' %}">
+ ← Вернуться
+</a>
+
+</div>
+</div>
+</body>
+</html>

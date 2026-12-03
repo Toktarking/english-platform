@@ -1,0 +1,817 @@
+import hashlib
+import hmac
+import secrets
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+from decimal import Decimal, InvalidOperation
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from grammar.course_access import (
+    A1_FULL,
+    get_product,
+    has_course_access,
+)
+from grammar.models import (
+    CourseAccess,
+    Purchase,
+)
+
+
+def _configured():
+    return bool(
+        getattr(
+            settings,
+            "FREEDOMPAY_MERCHANT_ID",
+            "",
+        )
+        and
+        getattr(
+            settings,
+            "FREEDOMPAY_SECRET_KEY",
+            "",
+        )
+    )
+
+
+def _make_sig(
+    script,
+    params,
+    secret_key,
+):
+    values = [
+        str(params[key])
+        for key in sorted(params)
+        if key != "pg_sig"
+    ]
+
+    raw = ";".join(
+        [script]
+        + values
+        + [secret_key]
+    )
+
+    return hashlib.md5(
+        raw.encode("utf-8")
+    ).hexdigest()
+
+
+def _valid_sig(
+    script,
+    params,
+    secret_key,
+):
+    received = params.get(
+        "pg_sig",
+        "",
+    )
+
+    if not received:
+        return False
+
+    expected = _make_sig(
+        script,
+        params,
+        secret_key,
+    )
+
+    return hmac.compare_digest(
+        received,
+        expected,
+    )
+
+
+def _xml_dict(body):
+    root = ET.fromstring(body)
+
+    return {
+        child.tag:
+            child.text or ""
+        for child in root
+    }
+
+
+def _callback_response(
+    status,
+    description,
+):
+    secret_key = (
+        settings.FREEDOMPAY_SECRET_KEY
+    )
+
+    params = {
+        "pg_status": status,
+        "pg_description": description,
+        "pg_salt": secrets.token_hex(8),
+    }
+
+    params["pg_sig"] = _make_sig(
+        "result",
+        params,
+        secret_key,
+    )
+
+    root = ET.Element("response")
+
+    for key in (
+        "pg_status",
+        "pg_description",
+        "pg_salt",
+        "pg_sig",
+    ):
+        node = ET.SubElement(
+            root,
+            key,
+        )
+        node.text = str(
+            params[key]
+        )
+
+    xml = ET.tostring(
+        root,
+        encoding="utf-8",
+        xml_declaration=True,
+    )
+
+    return HttpResponse(
+        xml,
+        content_type="application/xml",
+        status=200,
+    )
+
+
+@login_required
+def a1_paywall(request):
+
+    if has_course_access(
+        request.user,
+        A1_FULL,
+    ):
+        return redirect(
+            "a1_app_home"
+        )
+
+    product = get_product(
+        A1_FULL
+    )
+
+    return render(
+        request,
+        "grammar/a1_paywall.html",
+        {
+            "product": product,
+            "freedompay_ready":
+                _configured(),
+
+            "paywall_enabled":
+                getattr(
+                    settings,
+                    "GRADIVO_PAYWALL_ENABLED",
+                    False,
+                ),
+
+            "testing_mode":
+                getattr(
+                    settings,
+                    "FREEDOMPAY_TESTING_MODE",
+                    True,
+                ),
+        },
+    )
+
+
+@login_required
+@require_POST
+def freedompay_start_a1(request):
+
+    if has_course_access(
+        request.user,
+        A1_FULL,
+    ):
+        return redirect(
+            "a1_app_home"
+        )
+
+    if not _configured():
+        product = get_product(
+            A1_FULL
+        )
+
+        return render(
+            request,
+            "grammar/a1_paywall.html",
+            {
+                "product": product,
+                "freedompay_ready": False,
+                "payment_error":
+                    "Freedom Pay ещё не настроен.",
+            },
+            status=503,
+        )
+
+    product = get_product(
+        A1_FULL
+    )
+
+    purchase = Purchase.objects.create(
+        user=request.user,
+        product=product,
+        amount=product.price,
+        currency=product.currency,
+        provider="freedompay",
+        status=Purchase.Status.PENDING,
+    )
+
+    order_id = (
+        f"gradivo_{purchase.pk}"
+    )
+
+    result_url = (
+        request.build_absolute_uri(
+            reverse(
+                "freedompay_result"
+            )
+        )
+    )
+
+    success_url = (
+        request.build_absolute_uri(
+            reverse(
+                "freedompay_success"
+            )
+        )
+    )
+
+    failure_url = (
+        request.build_absolute_uri(
+            reverse(
+                "freedompay_failure"
+            )
+        )
+    )
+
+    params = {
+        "pg_merchant_id":
+            str(
+                settings
+                .FREEDOMPAY_MERCHANT_ID
+            ),
+
+        "pg_order_id":
+            order_id,
+
+        "pg_amount":
+            f"{product.price:.2f}",
+
+        "pg_currency":
+            product.currency,
+
+        "pg_description":
+            product.title,
+
+        "pg_salt":
+            secrets.token_hex(8),
+
+        "pg_user_id":
+            f"user_{request.user.pk}",
+
+        "pg_result_url":
+            result_url,
+
+        "pg_request_method":
+            "POST",
+
+        "pg_success_url":
+            success_url,
+
+        "pg_success_url_method":
+            "GET",
+
+        "pg_failure_url":
+            failure_url,
+
+        "pg_failure_url_method":
+            "GET",
+
+        "pg_language":
+            "ru",
+
+        # One-step payment:
+        # successful authorization captures the payment.
+        "pg_auto_clearing":
+            "1",
+    }
+
+    if getattr(
+        settings,
+        "FREEDOMPAY_TESTING_MODE",
+        True,
+    ):
+        params[
+            "pg_testing_mode"
+        ] = "1"
+
+    params["pg_sig"] = _make_sig(
+        "init_payment",
+        params,
+        settings.FREEDOMPAY_SECRET_KEY,
+    )
+
+    endpoint = (
+        getattr(
+            settings,
+            "FREEDOMPAY_API_URL",
+            "https://api.freedompay.kz",
+        ).rstrip("/")
+        +
+        "/init_payment"
+    )
+
+    body = urllib.parse.urlencode(
+        params
+    ).encode("utf-8")
+
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers={
+            "Content-Type":
+                "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            req,
+            timeout=20,
+        ) as response:
+            response_body = (
+                response.read()
+            )
+
+        data = _xml_dict(
+            response_body
+        )
+
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ET.ParseError,
+    ) as exc:
+
+        purchase.status = (
+            Purchase.Status.FAILED
+        )
+
+        purchase.error_message = (
+            f"Freedom Pay connection error: {exc}"
+        )
+
+        purchase.save(
+            update_fields=[
+                "status",
+                "error_message",
+                "updated_at",
+            ]
+        )
+
+        return render(
+            request,
+            "grammar/payment_result.html",
+            {
+                "success": False,
+                "title":
+                    "Не удалось открыть оплату",
+                "message":
+                    "Попробуй ещё раз через несколько минут.",
+            },
+            status=502,
+        )
+
+    # Successful Freedom Pay API responses are signed.
+    if not _valid_sig(
+        "init_payment",
+        data,
+        settings.FREEDOMPAY_SECRET_KEY,
+    ):
+        purchase.status = (
+            Purchase.Status.FAILED
+        )
+
+        purchase.error_message = (
+            "Freedom Pay response signature is invalid"
+        )
+
+        purchase.provider_payload = (
+            data
+        )
+
+        purchase.save()
+
+        return render(
+            request,
+            "grammar/payment_result.html",
+            {
+                "success": False,
+                "title":
+                    "Ошибка проверки оплаты",
+                "message":
+                    "Ответ платёжной системы не прошёл проверку.",
+            },
+            status=502,
+        )
+
+    purchase.provider_payload = data
+
+    if data.get(
+        "pg_payment_id"
+    ):
+        purchase.provider_payment_id = (
+            str(
+                data[
+                    "pg_payment_id"
+                ]
+            )
+        )
+
+    purchase.save(
+        update_fields=[
+            "provider_payload",
+            "provider_payment_id",
+            "updated_at",
+        ]
+    )
+
+    if (
+        data.get("pg_status")
+        ==
+        "ok"
+        and
+        data.get(
+            "pg_redirect_url"
+        )
+    ):
+        return redirect(
+            data["pg_redirect_url"]
+        )
+
+    purchase.status = (
+        Purchase.Status.FAILED
+    )
+
+    purchase.error_message = (
+        data.get(
+            "pg_error_description",
+            "Freedom Pay rejected payment creation",
+        )
+    )
+
+    purchase.save(
+        update_fields=[
+            "status",
+            "error_message",
+            "updated_at",
+        ]
+    )
+
+    return render(
+        request,
+        "grammar/payment_result.html",
+        {
+            "success": False,
+            "title":
+                "Не удалось создать оплату",
+            "message":
+                purchase.error_message,
+        },
+        status=400,
+    )
+
+
+@csrf_exempt
+@require_POST
+def freedompay_result(request):
+    """
+    Public Freedom Pay Result URL.
+
+    Access is granted ONLY here after:
+    - callback signature verification;
+    - order verification;
+    - amount verification;
+    - currency verification.
+
+    Browser success redirect never grants access.
+    """
+
+    if not _configured():
+        return HttpResponse(
+            "Freedom Pay is not configured",
+            status=503,
+        )
+
+    params = {
+        key:
+            request.POST.get(
+                key,
+                "",
+            )
+        for key in request.POST.keys()
+    }
+
+    if not _valid_sig(
+        "result",
+        params,
+        settings.FREEDOMPAY_SECRET_KEY,
+    ):
+        return _callback_response(
+            "error",
+            "Invalid signature",
+        )
+
+    if (
+        str(
+            params.get(
+                "pg_merchant_id",
+                "",
+            )
+        )
+        !=
+        str(
+            settings
+            .FREEDOMPAY_MERCHANT_ID
+        )
+    ):
+        return _callback_response(
+            "error",
+            "Invalid merchant",
+        )
+
+    order_id = params.get(
+        "pg_order_id",
+        "",
+    )
+
+    if not order_id.startswith(
+        "gradivo_"
+    ):
+        return _callback_response(
+            "error",
+            "Unknown order",
+        )
+
+    try:
+        purchase_id = int(
+            order_id.split(
+                "_",
+                1,
+            )[1]
+        )
+
+    except (
+        TypeError,
+        ValueError,
+        IndexError,
+    ):
+        return _callback_response(
+            "error",
+            "Invalid order",
+        )
+
+    with transaction.atomic():
+
+        purchase = (
+            Purchase.objects
+            .select_for_update()
+            .filter(
+                pk=purchase_id,
+                provider="freedompay",
+            )
+            .select_related(
+                "product",
+            )
+            .first()
+        )
+
+        if purchase is None:
+            return _callback_response(
+                "error",
+                "Order not found",
+            )
+
+        # Idempotency: Freedom Pay may call result URL repeatedly.
+        if (
+            purchase.status
+            ==
+            Purchase.Status.PAID
+        ):
+            return _callback_response(
+                "ok",
+                "Order already paid",
+            )
+
+        raw_amount = (
+            params.get("pg_amount")
+            or
+            params.get(
+                "pg_payment_amount"
+            )
+        )
+
+        raw_currency = (
+            params.get(
+                "pg_currency"
+            )
+            or
+            purchase.currency
+        )
+
+        try:
+            callback_amount = (
+                Decimal(
+                    str(raw_amount)
+                )
+                if raw_amount
+                else None
+            )
+
+        except InvalidOperation:
+            callback_amount = None
+
+        if (
+            callback_amount is None
+            or
+            callback_amount
+            != purchase.amount
+        ):
+            return _callback_response(
+                "error",
+                "Amount mismatch",
+            )
+
+        if (
+            str(raw_currency).upper()
+            !=
+            purchase.currency.upper()
+        ):
+            return _callback_response(
+                "error",
+                "Currency mismatch",
+            )
+
+        payment_id = params.get(
+            "pg_payment_id",
+            "",
+        )
+
+        if payment_id:
+            purchase.provider_payment_id = (
+                str(payment_id)
+            )
+
+        purchase.provider_payload = (
+            params
+        )
+
+        payment_success = (
+            params.get("pg_result")
+            ==
+            "1"
+            or
+            params.get(
+                "pg_payment_status"
+            )
+            ==
+            "success"
+        )
+
+        if payment_success:
+
+            purchase.status = (
+                Purchase.Status.PAID
+            )
+
+            purchase.paid_at = (
+                purchase.paid_at
+                or
+                timezone.now()
+            )
+
+            purchase.error_message = ""
+
+            purchase.save()
+
+            access, _ = (
+                CourseAccess.objects
+                .get_or_create(
+                    user=purchase.user,
+                    product=purchase.product,
+                    defaults={
+                        "source_purchase":
+                            purchase,
+                        "is_active":
+                            True,
+                    },
+                )
+            )
+
+            changed = False
+
+            if not access.is_active:
+                access.is_active = True
+                changed = True
+
+            if (
+                access.source_purchase_id
+                !=
+                purchase.id
+            ):
+                access.source_purchase = (
+                    purchase
+                )
+                changed = True
+
+            if changed:
+                access.save()
+
+            return _callback_response(
+                "ok",
+                "Order paid",
+            )
+
+        purchase.status = (
+            Purchase.Status.FAILED
+        )
+
+        purchase.error_message = (
+            params.get(
+                "pg_failure_description",
+                "Payment failed",
+            )
+        )
+
+        purchase.save()
+
+        return _callback_response(
+            "ok",
+            "Payment result received",
+        )
+
+
+@login_required
+def freedompay_success(request):
+
+    success = has_course_access(
+        request.user,
+        A1_FULL,
+    )
+
+    return render(
+        request,
+        "grammar/payment_result.html",
+        {
+            "success": success,
+            "title":
+                (
+                    "Полный A1 открыт!"
+                    if success
+                    else
+                    "Платёж подтверждается"
+                ),
+            "message":
+                (
+                    "Теперь тебе доступны Modules 2–9."
+                    if success
+                    else
+                    "Мы ещё ждём подтверждение от Freedom Pay. "
+                    "Обнови страницу через несколько секунд."
+                ),
+        },
+    )
+
+
+@login_required
+def freedompay_failure(request):
+
+    return render(
+        request,
+        "grammar/payment_result.html",
+        {
+            "success": False,
+            "title":
+                "Оплата не завершена",
+            "message":
+                "Доступ не был списан. Можно попробовать оплатить ещё раз.",
+        },
+    )

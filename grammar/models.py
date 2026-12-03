@@ -919,3 +919,177 @@ class UserActivityDay(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.date}"
+
+
+
+# GRADIVO_COURSE_COMMERCE_V1
+class CourseProduct(models.Model):
+    code = models.CharField(
+        max_length=50,
+        unique=True,
+    )
+
+    title = models.CharField(
+        max_length=200,
+    )
+
+    level = models.CharField(
+        max_length=20,
+        db_index=True,
+    )
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+    )
+
+    currency = models.CharField(
+        max_length=3,
+        default="KZT",
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["level", "code"]
+
+    def __str__(self):
+        return f"{self.title} · {self.price} {self.currency}"
+
+
+class Purchase(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Failed"
+        REFUNDED = "refunded", "Refunded"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="gradivo_purchases",
+    )
+
+    product = models.ForeignKey(
+        CourseProduct,
+        on_delete=models.PROTECT,
+        related_name="purchases",
+    )
+
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+    )
+
+    currency = models.CharField(
+        max_length=3,
+        default="KZT",
+    )
+
+    provider = models.CharField(
+        max_length=30,
+        default="freedompay",
+    )
+
+    provider_payment_id = models.CharField(
+        max_length=100,
+        blank=True,
+        db_index=True,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+
+    provider_payload = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    error_message = models.TextField(
+        blank=True,
+    )
+
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"#{self.pk} · {self.user} · "
+            f"{self.product.code} · {self.status}"
+        )
+
+
+class CourseAccess(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="gradivo_course_accesses",
+    )
+
+    product = models.ForeignKey(
+        CourseProduct,
+        on_delete=models.CASCADE,
+        related_name="course_accesses",
+    )
+
+    source_purchase = models.ForeignKey(
+        Purchase,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="granted_accesses",
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+    )
+
+    granted_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                name="unique_gradivo_user_product_access",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} · {self.product.code}"

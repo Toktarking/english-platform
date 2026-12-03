@@ -106,3 +106,92 @@ class GrammarLessonProgressAdmin(
         "user__username",
         "lesson__title",
     )
+
+
+
+# GRADIVO_COMMERCE_ADMIN_V1
+from .models import (
+    CourseAccess,
+    CourseProduct,
+    Purchase,
+)
+
+
+@admin.register(CourseProduct)
+class CourseProductAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "title",
+        "level",
+        "price",
+        "currency",
+        "is_active",
+    )
+
+    list_filter = (
+        "level",
+        "is_active",
+    )
+
+    search_fields = (
+        "code",
+        "title",
+    )
+
+
+@admin.register(Purchase)
+class PurchaseAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "user",
+        "product",
+        "amount",
+        "currency",
+        "provider",
+        "status",
+        "created_at",
+        "paid_at",
+    )
+
+    list_filter = (
+        "status",
+        "provider",
+        "product",
+    )
+
+    search_fields = (
+        "user__username",
+        "provider_payment_id",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+        "paid_at",
+        "provider_payload",
+    )
+
+
+@admin.register(CourseAccess)
+class CourseAccessAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "product",
+        "is_active",
+        "granted_at",
+        "expires_at",
+    )
+
+    list_filter = (
+        "is_active",
+        "product",
+    )
+
+    search_fields = (
+        "user__username",
+        "product__code",
+    )
+
+    readonly_fields = (
+        "granted_at",
+    )
