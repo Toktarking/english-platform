@@ -3,14 +3,18 @@ from datetime import date, timedelta
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
-from django.shortcuts import render
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from grammar.a1_course_view import curriculum
+from grammar.course_access import grant_course_access
 from grammar.models import (
     A1DailyPlanSnapshot,
     A1VocabularyPracticeProgress,
     GrammarLessonProgress,
+    Purchase,
     UserActivityDay,
 )
 from vocabulary.models import UserWordProgress
@@ -488,6 +492,44 @@ def dashboard(request):
                 last_activity.get(user.id),
         })
 
+    # GRADIVO_ADMIN_KASPI_PENDING_V1
+    kaspi_pending = []
+
+    for purchase in (
+        Purchase.objects
+        .filter(
+            provider="kaspi_manual",
+            status=Purchase.Status.PENDING,
+        )
+        .select_related(
+            "user",
+            "product",
+        )
+        .order_by("-updated_at")[:100]
+    ):
+        payload = (
+            purchase.provider_payload
+            if isinstance(
+                purchase.provider_payload,
+                dict,
+            )
+            else {}
+        )
+
+        if (
+            payload.get(
+                "manual_submitted"
+            )
+            is not True
+        ):
+            continue
+
+        kaspi_pending.append({
+            "purchase": purchase,
+            "order_code":
+                f"GR-{purchase.pk:06d}",
+        })
+
     return render(
         request,
         "grammar/gradivo_admin_dashboard.html",
@@ -555,6 +597,12 @@ def dashboard(request):
 
             "user_rows":
                 user_rows,
+
+            "kaspi_pending":
+                kaspi_pending,
+
+            "kaspi_pending_count":
+                len(kaspi_pending),
         },
     )
 
@@ -567,4 +615,141 @@ def models_count(field):
     return Count(
         field,
         distinct=True,
+    )
+
+
+
+# ============================================================
+# GRADIVO_ADMIN_KASPI_ACTIONS_V1
+# ============================================================
+
+@staff_member_required(
+    login_url="/admin/login/"
+)
+@require_POST
+@transaction.atomic
+def kaspi_approve(
+    request,
+    purchase_id,
+):
+    purchase = get_object_or_404(
+        Purchase.objects.select_for_update(),
+        pk=purchase_id,
+        provider="kaspi_manual",
+    )
+
+    if (
+        purchase.status
+        ==
+        Purchase.Status.PAID
+    ):
+        return redirect(
+            "gradivo_admin_dashboard"
+        )
+
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    if (
+        payload.get(
+            "manual_submitted"
+        )
+        is not True
+    ):
+        return redirect(
+            "gradivo_admin_dashboard"
+        )
+
+    purchase.status = (
+        Purchase.Status.PAID
+    )
+
+    purchase.paid_at = (
+        timezone.now()
+    )
+
+    purchase.error_message = ""
+
+    payload.update({
+        "approved_by":
+            request.user.username,
+        "approved_at":
+            timezone.now().isoformat(),
+    })
+
+    purchase.provider_payload = payload
+
+    purchase.save()
+
+    grant_course_access(
+        purchase.user,
+        purchase.product,
+        source_purchase=purchase,
+    )
+
+    return redirect(
+        "gradivo_admin_dashboard"
+    )
+
+
+@staff_member_required(
+    login_url="/admin/login/"
+)
+@require_POST
+@transaction.atomic
+def kaspi_reject(
+    request,
+    purchase_id,
+):
+    purchase = get_object_or_404(
+        Purchase.objects.select_for_update(),
+        pk=purchase_id,
+        provider="kaspi_manual",
+    )
+
+    if (
+        purchase.status
+        !=
+        Purchase.Status.PENDING
+    ):
+        return redirect(
+            "gradivo_admin_dashboard"
+        )
+
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    payload.update({
+        "rejected_by":
+            request.user.username,
+        "rejected_at":
+            timezone.now().isoformat(),
+    })
+
+    purchase.provider_payload = payload
+
+    purchase.status = (
+        Purchase.Status.FAILED
+    )
+
+    purchase.error_message = (
+        "Отклонено администратором после ручной проверки Kaspi."
+    )
+
+    purchase.save()
+
+    return redirect(
+        "gradivo_admin_dashboard"
     )

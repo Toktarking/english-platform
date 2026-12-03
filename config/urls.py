@@ -42,6 +42,38 @@ urlpatterns = [
         name="gradivo_payment_info",
     ),
 
+    # GRADIVO_KASPI_MANUAL_ROUTES_V1
+
+    path(
+        "payments/kaspi/a1/start/",
+        gradivo_payments.kaspi_start_a1,
+        name="kaspi_start_a1",
+    ),
+
+    path(
+        "payments/kaspi/<int:purchase_id>/paid/",
+        gradivo_payments.kaspi_mark_paid,
+        name="kaspi_mark_paid",
+    ),
+
+    path(
+        "payments/kaspi/pending/",
+        gradivo_payments.kaspi_payment_pending,
+        name="kaspi_payment_pending",
+    ),
+
+    path(
+        "admin/gradivo/payments/kaspi/<int:purchase_id>/approve/",
+        gradivo_admin.kaspi_approve,
+        name="gradivo_kaspi_approve",
+    ),
+
+    path(
+        "admin/gradivo/payments/kaspi/<int:purchase_id>/reject/",
+        gradivo_admin.kaspi_reject,
+        name="gradivo_kaspi_reject",
+    ),
+
     # GRADIVO_COMMERCE_ROUTES_V1
 
     path(

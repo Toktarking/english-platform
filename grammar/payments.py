@@ -12,7 +12,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -21,6 +21,7 @@ from django.views.decorators.http import require_POST
 from grammar.course_access import (
     A1_FULL,
     get_product,
+    grant_course_access,
     has_course_access,
 )
 from grammar.models import (
@@ -151,6 +152,67 @@ def _callback_response(
     )
 
 
+# GRADIVO_KASPI_MANUAL_HELPERS_V1
+
+KASPI_MANUAL_PROVIDER = "kaspi_manual"
+
+
+def _kaspi_payment_url():
+    return (
+        getattr(
+            settings,
+            "KASPI_PAYMENT_URL",
+            "",
+        )
+        or ""
+    ).strip()
+
+
+def _kaspi_ready():
+    return bool(
+        _kaspi_payment_url()
+    )
+
+
+def _order_code(purchase):
+    return f"GR-{purchase.pk:06d}"
+
+
+def _manual_submitted(purchase):
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    return (
+        payload.get(
+            "manual_submitted"
+        )
+        is True
+    )
+
+
+def _latest_kaspi_purchase(
+    user,
+    product,
+):
+    return (
+        Purchase.objects
+        .filter(
+            user=user,
+            product=product,
+            provider=KASPI_MANUAL_PROVIDER,
+            status=Purchase.Status.PENDING,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+
+
 @login_required
 def a1_paywall(request):
 
@@ -166,11 +228,34 @@ def a1_paywall(request):
         A1_FULL
     )
 
+    kaspi_pending = (
+        _latest_kaspi_purchase(
+            request.user,
+            product,
+        )
+    )
+
     return render(
         request,
         "grammar/a1_paywall.html",
         {
             "product": product,
+
+            "kaspi_ready":
+                _kaspi_ready(),
+
+            "kaspi_pending_purchase":
+                kaspi_pending,
+
+            "kaspi_pending_submitted":
+                bool(
+                    kaspi_pending
+                    and
+                    _manual_submitted(
+                        kaspi_pending
+                    )
+                ),
+
             "freedompay_ready":
                 _configured(),
 
@@ -813,5 +898,200 @@ def freedompay_failure(request):
                 "Оплата не завершена",
             "message":
                 "Доступ не был списан. Можно попробовать оплатить ещё раз.",
+        },
+    )
+
+
+
+# ============================================================
+# GRADIVO_KASPI_MANUAL_VIEWS_V1
+# ============================================================
+
+@login_required
+@require_POST
+def kaspi_start_a1(request):
+
+    if has_course_access(
+        request.user,
+        A1_FULL,
+    ):
+        return redirect(
+            "a1_app_home"
+        )
+
+    product = get_product(
+        A1_FULL
+    )
+
+    if not _kaspi_ready():
+        return render(
+            request,
+            "grammar/a1_paywall.html",
+            {
+                "product": product,
+                "kaspi_ready": False,
+                "freedompay_ready":
+                    _configured(),
+                "payment_error":
+                    "Ссылка Kaspi Pay ещё не настроена.",
+            },
+            status=503,
+        )
+
+    purchase = (
+        _latest_kaspi_purchase(
+            request.user,
+            product,
+        )
+    )
+
+    if (
+        purchase
+        and
+        _manual_submitted(
+            purchase
+        )
+    ):
+        return redirect(
+            "kaspi_payment_pending"
+        )
+
+    if purchase is None:
+        purchase = Purchase.objects.create(
+            user=request.user,
+            product=product,
+            amount=product.price,
+            currency=product.currency,
+            provider=KASPI_MANUAL_PROVIDER,
+            status=Purchase.Status.PENDING,
+        )
+
+    return render(
+        request,
+        "grammar/kaspi_checkout.html",
+        {
+            "purchase": purchase,
+            "product": product,
+            "order_code":
+                _order_code(
+                    purchase
+                ),
+            "kaspi_payment_url":
+                _kaspi_payment_url(),
+        },
+    )
+
+
+@login_required
+@require_POST
+def kaspi_mark_paid(
+    request,
+    purchase_id,
+):
+    purchase = get_object_or_404(
+        Purchase,
+        pk=purchase_id,
+        user=request.user,
+        provider=KASPI_MANUAL_PROVIDER,
+    )
+
+    if (
+        purchase.status
+        ==
+        Purchase.Status.PAID
+    ):
+        return redirect(
+            "a1_app_home"
+        )
+
+    if (
+        purchase.status
+        !=
+        Purchase.Status.PENDING
+    ):
+        return render(
+            request,
+            "grammar/payment_result.html",
+            {
+                "success": False,
+                "title":
+                    "Заявка уже закрыта",
+                "message":
+                    "Создай новую заявку на оплату.",
+            },
+            status=409,
+        )
+
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    payload.update({
+        "manual_submitted": True,
+        "manual_submitted_at":
+            timezone.now().isoformat(),
+        "order_code":
+            _order_code(
+                purchase
+            ),
+    })
+
+    purchase.provider_payload = payload
+
+    purchase.save(
+        update_fields=[
+            "provider_payload",
+            "updated_at",
+        ]
+    )
+
+    return redirect(
+        "kaspi_payment_pending"
+    )
+
+
+@login_required
+def kaspi_payment_pending(request):
+
+    product = get_product(
+        A1_FULL
+    )
+
+    purchase = (
+        _latest_kaspi_purchase(
+            request.user,
+            product,
+        )
+    )
+
+    if purchase is None:
+        return redirect(
+            "a1_paywall"
+        )
+
+    if (
+        purchase.status
+        ==
+        Purchase.Status.PAID
+    ):
+        return redirect(
+            "a1_app_home"
+        )
+
+    return render(
+        request,
+        "grammar/kaspi_pending.html",
+        {
+            "purchase": purchase,
+            "product": product,
+            "order_code":
+                _order_code(
+                    purchase
+                ),
         },
     )

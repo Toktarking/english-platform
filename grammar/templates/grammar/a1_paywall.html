@@ -212,7 +212,36 @@ h1{
 </div>
 {% endif %}
 
-{% if testing_mode and freedompay_ready %}
+{% if kaspi_pending_submitted %}
+
+<div class="test">
+ Оплата ожидает ручного подтверждения.
+</div>
+
+<a
+ class="pay"
+ style="display:grid;place-items:center;text-decoration:none"
+ href="{% url 'kaspi_payment_pending' %}">
+ Проверить статус оплаты
+</a>
+
+{% elif kaspi_ready %}
+
+<form
+ method="post"
+ action="{% url 'kaspi_start_a1' %}">
+ {% csrf_token %}
+
+ <button
+  class="pay"
+  type="submit">
+  Оплатить через Kaspi · {{ product.price|floatformat:0 }} ₸
+ </button>
+</form>
+
+{% elif freedompay_ready %}
+
+{% if testing_mode %}
 <div class="test">
  Тестовый режим Freedom Pay
 </div>
@@ -225,21 +254,31 @@ h1{
 
  <button
   class="pay"
-  type="submit"
-  {% if not freedompay_ready %}disabled{% endif %}>
-  {% if freedompay_ready %}
-   Оплатить {{ product.price|floatformat:0 }} ₸
-  {% else %}
-   Подключаем оплату
-  {% endif %}
+  type="submit">
+  Оплатить {{ product.price|floatformat:0 }} ₸
  </button>
 </form>
 
+{% else %}
+
+<button
+ class="pay"
+ type="button"
+ disabled>
+ Оплата подключается
+</button>
+
+{% endif %}
+
 <div class="note">
- Доступ открывается автоматически
- после подтверждения платежа Freedom Pay.
+ {% if kaspi_ready %}
+ После оплаты через Kaspi нажми «Я оплатил».
+ Доступ откроется после проверки платежа администратором.
+ {% else %}
+ Доступ предоставляется после подтверждения оплаты.
+ {% endif %}
  <br><br>
- Нажимая «Оплатить», вы принимаете
+ Нажимая кнопку оплаты, вы принимаете
  <a href="{% url 'gradivo_offer' %}">Публичную оферту</a>
  и подтверждаете ознакомление с
  <a href="{% url 'gradivo_privacy' %}">Политикой конфиденциальности</a>.

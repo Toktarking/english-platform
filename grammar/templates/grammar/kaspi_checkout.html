@@ -1,0 +1,194 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оплата через Kaspi · Gradivo</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f6f7fb;color:#191e30;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+.wrap{
+ min-height:100vh;display:grid;place-items:center;
+ padding:24px 16px
+}
+.card{
+ width:100%;max-width:540px;background:#fff;
+ border:1px solid #e5e7ed;border-radius:26px;
+ padding:32px;box-shadow:0 18px 55px rgba(30,32,60,.07)
+}
+.logo{
+ width:155px;display:block;margin:0 auto 26px
+}
+h1{
+ margin:0;text-align:center;font-size:27px;
+ letter-spacing:-.035em
+}
+.lead{
+ text-align:center;color:#858d9d;
+ font-size:13px;line-height:1.55;margin:10px 0 24px
+}
+.order{
+ background:#f7f5fd;border:1px solid #e6e0f4;
+ border-radius:17px;padding:18px;margin:20px 0
+}
+.row{
+ display:flex;justify-content:space-between;
+ gap:20px;padding:8px 0;font-size:13px
+}
+.label{color:#8b93a3}
+.value{font-weight:900;text-align:right}
+.code{
+ font-size:25px;letter-spacing:.05em;color:#6334cf
+}
+.step{
+ display:flex;gap:11px;align-items:flex-start;
+ padding:10px 0;color:#555e70;font-size:13px;line-height:1.45
+}
+.num{
+ width:26px;height:26px;flex:0 0 26px;
+ display:grid;place-items:center;border-radius:9px;
+ background:#eee7ff;color:#6535ce;font-weight:900
+}
+.kaspi{
+ display:block;text-align:center;text-decoration:none;
+ margin-top:20px;padding:17px;border-radius:15px;
+ background:#ef363e;color:#fff;font-size:16px;font-weight:900
+}
+.done{
+ width:100%;border:0;margin-top:12px;padding:16px;
+ border-radius:15px;background:#7140df;color:#fff;
+ font-size:15px;font-weight:900;cursor:pointer
+}
+.note{
+ margin-top:14px;text-align:center;color:#969dab;
+ font-size:11px;line-height:1.5
+}
+.back{
+ display:block;margin-top:17px;text-align:center;
+ color:#777f91;text-decoration:none;font-size:12px;font-weight:750
+}
+.copy{
+ border:0;background:none;color:#6937d2;font-weight:850;
+ cursor:pointer;font-size:11px
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<div class="card">
+
+<img
+ class="logo"
+ src="{% static 'grammar/brand/logo.png' %}"
+ alt="Gradivo">
+
+<h1>Оплата через Kaspi</h1>
+
+<div class="lead">
+ Оплати полный доступ к English A1,
+ затем вернись на эту страницу.
+</div>
+
+<div class="order">
+
+ <div class="row">
+  <span class="label">Сумма</span>
+  <span class="value">
+   {{ purchase.amount|floatformat:0 }} ₸
+  </span>
+ </div>
+
+ <div class="row">
+  <span class="label">Код заказа</span>
+  <span class="value code" id="order-code">
+   {{ order_code }}
+  </span>
+ </div>
+
+ <div style="text-align:right">
+  <button
+   class="copy"
+   type="button"
+   onclick="navigator.clipboard.writeText('{{ order_code }}')">
+   Скопировать код
+  </button>
+ </div>
+
+</div>
+
+<div class="step">
+ <div class="num">1</div>
+ <div>
+  Нажми «Открыть Kaspi».
+ </div>
+</div>
+
+<div class="step">
+ <div class="num">2</div>
+ <div>
+  Введи точную сумму:
+  <strong>{{ purchase.amount|floatformat:0 }} ₸</strong>.
+ </div>
+</div>
+
+<div class="step">
+ <div class="num">3</div>
+ <div>
+  В сообщении к оплате укажи:
+  <strong>{{ order_code }}</strong>.
+ </div>
+</div>
+
+<div class="step">
+ <div class="num">4</div>
+ <div>
+  После оплаты вернись сюда
+  и нажми «Я оплатил».
+ </div>
+</div>
+
+<a
+ class="kaspi"
+ href="{{ kaspi_payment_url }}"
+ target="_blank"
+ rel="noopener">
+ Открыть Kaspi
+</a>
+
+<form
+ method="post"
+ action="{% url 'kaspi_mark_paid' purchase.id %}">
+ {% csrf_token %}
+
+ <button
+  class="done"
+  type="submit">
+  Я оплатил
+ </button>
+</form>
+
+<div class="note">
+ Доступ откроется после ручной проверки платежа.
+ Обычно для проверки достаточно суммы
+ и кода заказа в сообщении Kaspi.
+</div>
+
+<a
+ class="back"
+ href="{% url 'a1_paywall' %}">
+ ← Вернуться
+</a>
+
+</div>
+</div>
+
+{% include "grammar/_legal_footer.html" %}
+
+</body>
+</html>

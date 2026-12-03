@@ -423,3 +423,13 @@ GRADIVO_LEGAL_EFFECTIVE_DATE = os.environ.get(
     "GRADIVO_LEGAL_EFFECTIVE_DATE",
     "03.12.2026",
 )
+
+
+
+# GRADIVO_KASPI_MANUAL_V1
+
+# Kaspi Pay -> Удаленная оплата -> Ссылка для оплаты
+KASPI_PAYMENT_URL = os.environ.get(
+    "KASPI_PAYMENT_URL",
+    "",
+)

@@ -130,3 +130,41 @@ def a1_module_requires_purchase(module_number):
         return int(module_number) >= 2
     except (TypeError, ValueError):
         return False
+
+
+
+# GRADIVO_GRANT_ACCESS_V1
+def grant_course_access(
+    user,
+    product,
+    source_purchase=None,
+):
+    access, _ = CourseAccess.objects.get_or_create(
+        user=user,
+        product=product,
+        defaults={
+            "source_purchase": source_purchase,
+            "is_active": True,
+        },
+    )
+
+    changed = False
+
+    if not access.is_active:
+        access.is_active = True
+        changed = True
+
+    if (
+        source_purchase is not None
+        and
+        access.source_purchase_id
+        !=
+        source_purchase.id
+    ):
+        access.source_purchase = source_purchase
+        changed = True
+
+    if changed:
+        access.save()
+
+    return access
