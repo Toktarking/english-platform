@@ -68,7 +68,7 @@ INSTALLED_APPS = [
 
     "vocabulary",
     "commitments.apps.CommitmentsConfig",
-    "grammar",
+    "grammar.apps.GrammarConfig",
 ]
 
 
@@ -122,9 +122,9 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.debug",
-                "commitments.context_processors.commitment_dashboard",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
+                "grammar.bonus_context.bonus_popup",
                 "django.contrib.messages.context_processors.messages",
             ],
         },
@@ -259,7 +259,7 @@ MEDIA_ROOT = (
 LOGIN_URL = "/accounts/login/"
 
 
-LOGIN_REDIRECT_URL = "/vocabulary/"
+LOGIN_REDIRECT_URL = "/learn/"
 
 
 LOGOUT_REDIRECT_URL = "/accounts/login/"
@@ -433,3 +433,20 @@ KASPI_PAYMENT_URL = os.environ.get(
     "KASPI_PAYMENT_URL",
     "",
 )
+
+
+
+# ============================================================
+# GRADIVO_TELEGRAM_NOTIFICATIONS_V1
+# ============================================================
+
+TELEGRAM_BOT_TOKEN = os.environ.get(
+    "TELEGRAM_BOT_TOKEN",
+    "",
+)
+
+TELEGRAM_ADMIN_CHAT_ID = os.environ.get(
+    "TELEGRAM_ADMIN_CHAT_ID",
+    "",
+)
+

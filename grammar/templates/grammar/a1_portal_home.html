@@ -812,11 +812,11 @@
             <div class="gd-home-fire-copy">
 
                 <strong>
-                    Сегодня
+                    {{ streak }} дн.
                 </strong>
 
                 <span>
-                    Продолжаем обучение
+                    Текущий стрик
                 </span>
 
             </div>
@@ -1978,6 +1978,70 @@ document.addEventListener(
 
 
     /* ========================================================
+       MOBILE STREAK
+       ======================================================== */
+
+    .gm-mobile-streak {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        margin: 0 0 14px;
+
+        padding: 13px 15px;
+
+        background: #ffffff;
+        border: 1px solid #e8e9f0;
+        border-radius: 16px;
+
+        box-shadow:
+            0 5px 18px
+            rgba(24, 31, 55, .045);
+    }
+
+    .gm-mobile-streak-icon {
+        display: grid;
+        place-items: center;
+
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+
+        border-radius: 13px;
+
+        background: #fff3df;
+
+        font-size: 23px;
+        line-height: 1;
+    }
+
+    .gm-mobile-streak-copy {
+        min-width: 0;
+    }
+
+    .gm-mobile-streak-copy strong {
+        display: block;
+
+        color: #1b2032;
+
+        font-size: 17px;
+        line-height: 1.15;
+        font-weight: 900;
+    }
+
+    .gm-mobile-streak-copy span {
+        display: block;
+
+        margin-top: 3px;
+
+        color: #949aaa;
+
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+
+    /* ========================================================
        CURRENT LESSON CARD
        ======================================================== */
 
@@ -2724,6 +2788,29 @@ document.addEventListener(
 
         <div class="gm-welcome-date">
             Сегодня {{ today|date:"d.m.Y" }}
+        </div>
+
+    </section>
+
+
+    <!-- MOBILE STREAK -->
+
+    <section class="gm-mobile-streak">
+
+        <div class="gm-mobile-streak-icon">
+            🔥
+        </div>
+
+        <div class="gm-mobile-streak-copy">
+
+            <strong>
+                {{ streak }} дн.
+            </strong>
+
+            <span>
+                Текущий стрик
+            </span>
+
         </div>
 
     </section>
@@ -3524,7 +3611,33 @@ document.addEventListener(
 </style>
 
 
+
+{# GRADIVO_EMBEDDED_PAYWALL_HOME_V1 #}
+
+{% if a1_upgrade.locked %}
+
+<style>
+
+/*
+ * Keep the normal Gradivo shell/navigation.
+ * Replace only the learning content on the Home screen.
+ */
+
+.a1-home-current-ui,
+.a1-desktop-home-v2,
+.a1-mobile-home-v3 {
+    display: none !important;
+}
+
+</style>
+
+{% include "grammar/_a1_embedded_upgrade.html" %}
+
+{% endif %}
+
+
 {% include "grammar/a1_bottom_menu.html" %}
+
 
 
 <!-- A1_DESKTOP_HOME_FULL_WIDTH_V1 -->
@@ -3702,6 +3815,55 @@ document.addEventListener(
 
 </style>
 
+
+
+<!-- A1_MOBILE_WELCOME_BELOW_NAVBAR_V2 -->
+
+<style>
+@media (max-width: 900px) {
+
+    /*
+     * Глобальная navbar фиксирована сверху.
+     * Оставляем под ней место, чтобы Welcome не уходил под логотип.
+     */
+    body:has(.a1-mobile-home-v3) main {
+        padding-top: 82px !important;
+    }
+
+    .a1-mobile-home-v3 {
+        padding-top: 16px !important;
+    }
+
+    .a1-mobile-home-v3 .gm-welcome {
+        display: block !important;
+        margin: 0 0 14px !important;
+    }
+
+    .a1-mobile-home-v3 .gm-welcome-title {
+        display: block !important;
+        margin: 0 !important;
+
+        color: #171c2e !important;
+
+        font-size: 25px !important;
+        line-height: 1.12 !important;
+        font-weight: 900 !important;
+        letter-spacing: -.035em !important;
+    }
+
+    .a1-mobile-home-v3 .gm-welcome-date {
+        display: block !important;
+
+        margin-top: 6px !important;
+
+        color: #9299aa !important;
+
+        font-size: 12px !important;
+        font-weight: 650 !important;
+    }
+
+}
+</style>
 
 
 <!-- A1_MOBILE_USE_GLOBAL_NAVBAR_V1 -->

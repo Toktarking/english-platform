@@ -437,6 +437,23 @@ def vocabulary_practice_progress(request, number):
                              "current_stage": p["current_stage"],
                              "practice_state": p["practice_state"]})
     response = _payload(p)
+
     if action == "stage_complete":
         response["stage"] = stage
+
+        if p.get("completed"):
+            from grammar.bonus_context import (
+                get_bonus_popup_payload,
+            )
+
+            bonus = get_bonus_popup_payload(
+                request.user,
+                source_key=(
+                    f"a1:vocabulary:{number}"
+                ),
+            )
+
+            if bonus:
+                response["bonus"] = bonus
+
     return JsonResponse(response)

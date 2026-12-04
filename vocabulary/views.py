@@ -838,22 +838,8 @@ def register_view(
         not trial_guest
     ):
 
-        has_course = (
-            UserCourse.objects
-            .filter(
-                user=request.user,
-            )
-            .exists()
-        )
-
-        if has_course:
-
-            return redirect(
-                "vocabulary:home"
-            )
-
         return redirect(
-            "vocabulary:course_setup"
+            "a1_app_home"
         )
 
 
@@ -910,7 +896,7 @@ def register_view(
                 request.session.modified = True
 
             return redirect(
-                "vocabulary:course_setup"
+                "a1_app_home"
             )
 
 
@@ -980,6 +966,10 @@ def get_active_financial_commitment(user):
 def course_setup(
     request,
 ):
+    # GRADIVO_DIRECT_A1_ONBOARDING_V1
+    # Old duration/plan selection is disabled.
+    return redirect("a1_app_home")
+
     """
     Первый экран после регистрации.
 
@@ -1173,6 +1163,10 @@ def course_setup(
 def course_preview(
     request,
 ):
+    # GRADIVO_DIRECT_A1_ONBOARDING_V1
+    # Old duration/plan selection is disabled.
+    return redirect("a1_app_home")
+
     """
     Показывает рассчитанный план ДО подтверждения.
 
@@ -1307,6 +1301,10 @@ def course_preview(
 def course_confirm(
     request,
 ):
+    # GRADIVO_DIRECT_A1_ONBOARDING_V1
+    # Old duration/plan selection is disabled.
+    return redirect("a1_app_home")
+
     """
     Только здесь создаётся UserCourse.
     """

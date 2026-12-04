@@ -1093,3 +1093,148 @@ class CourseAccess(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.product.code}"
+
+
+
+# ============================================================
+# GRADIVO_BONUS_WALLET_V1
+# ============================================================
+
+class BonusWallet(models.Model):
+    """
+    Internal Gradivo bonus balance.
+
+    Bonuses:
+    - cannot be withdrawn as cash;
+    - cannot be transferred between users;
+    - are intended for discounts on future Gradivo products.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="gradivo_bonus_wallet",
+    )
+
+    balance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    balance__gte=0
+                ),
+                name="gradivo_bonus_balance_non_negative",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.user} · "
+            f"{self.balance} KZT bonuses"
+        )
+
+
+class BonusLedger(models.Model):
+
+    class Type(models.TextChoices):
+        EARN = "earn", "Earn"
+        SPEND = "spend", "Spend"
+        ADJUSTMENT = "adjustment", "Adjustment"
+
+    wallet = models.ForeignKey(
+        BonusWallet,
+        on_delete=models.CASCADE,
+        related_name="entries",
+    )
+
+    entry_type = models.CharField(
+        max_length=20,
+        choices=Type.choices,
+    )
+
+    # Positive for earning,
+    # negative for spending.
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+    )
+
+    source_type = models.CharField(
+        max_length=40,
+    )
+
+    # Idempotency key.
+    # Example:
+    # a1:grammar:3
+    # a1:vocabulary:21
+    # a1:practice:2
+    # purchase:A2_FULL:123
+    source_key = models.CharField(
+        max_length=160,
+    )
+
+    description = models.CharField(
+        max_length=255,
+        blank=True,
+    )
+
+    is_seen = models.BooleanField(
+        default=False,
+        db_index=True,
+    )
+
+    seen_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "-created_at",
+            "-id",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "wallet",
+                    "source_key",
+                ],
+                name="unique_gradivo_bonus_source",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=[
+                    "wallet",
+                    "created_at",
+                ],
+                name="gradivo_bonus_wallet_date_idx",
+            ),
+        ]
+
+    def __str__(self):
+        sign = "+" if self.amount > 0 else ""
+        return (
+            f"{self.wallet.user} · "
+            f"{sign}{self.amount} · "
+            f"{self.source_key}"
+        )

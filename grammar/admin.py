@@ -195,3 +195,75 @@ class CourseAccessAdmin(admin.ModelAdmin):
     readonly_fields = (
         "granted_at",
     )
+
+
+
+# ============================================================
+# GRADIVO_BONUS_ADMIN_V1
+# ============================================================
+
+from .models import (
+    BonusLedger,
+    BonusWallet,
+)
+
+
+@admin.register(BonusWallet)
+class BonusWalletAdmin(
+    admin.ModelAdmin
+):
+    list_display = (
+        "user",
+        "balance",
+        "updated_at",
+    )
+
+    search_fields = (
+        "user__username",
+        "user__email",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+
+@admin.register(BonusLedger)
+class BonusLedgerAdmin(
+    admin.ModelAdmin
+):
+    list_display = (
+        "user_name",
+        "entry_type",
+        "amount",
+        "source_type",
+        "source_key",
+        "created_at",
+    )
+
+    list_filter = (
+        "entry_type",
+        "source_type",
+    )
+
+    search_fields = (
+        "wallet__user__username",
+        "wallet__user__email",
+        "source_key",
+        "description",
+    )
+
+    readonly_fields = (
+        "created_at",
+    )
+
+    def user_name(
+        self,
+        obj,
+    ):
+        return obj.wallet.user.username
+
+    user_name.short_description = (
+        "User"
+    )

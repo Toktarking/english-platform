@@ -1,0 +1,539 @@
+{% load static %}
+
+
+<style>
+.gradivo-bonus-overlay{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:rgba(18,15,28,.72);
+ backdrop-filter:blur(8px);
+ animation:gradivoBonusFade .2s ease
+}
+.gradivo-bonus-card{
+ width:100%;
+ max-width:420px;
+ padding:36px 30px 28px;
+ background:#fff;
+ color:#202334;
+ text-align:center;
+ border-radius:27px;
+ box-shadow:0 30px 85px rgba(0,0,0,.32);
+ animation:gradivoBonusCard .4s cubic-bezier(.2,.9,.3,1.2)
+}
+.gradivo-bonus-icon{
+ font-size:52px;
+ margin-bottom:12px
+}
+.gradivo-bonus-eyebrow{
+ color:#9690a5;
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:.11em;
+ margin-bottom:7px
+}
+.gradivo-bonus-title{
+ margin:0 0 24px;
+ font-size:27px;
+ font-weight:950;
+ letter-spacing:-.025em
+}
+.gradivo-bonus-amount{
+ color:#6f42dc;
+ font-size:54px;
+ line-height:1;
+ font-weight:950;
+ letter-spacing:-.045em;
+ margin-bottom:8px;
+ animation:gradivoBonusAmount .5s ease
+}
+.gradivo-bonus-caption{
+ color:#7f8593;
+ font-size:13px;
+ margin-bottom:22px
+}
+.gradivo-bonus-description{
+ margin:0 auto 18px;
+ padding:11px 14px;
+ max-width:320px;
+ background:#f8f6ff;
+ border:1px solid #ece7fb;
+ border-radius:13px;
+ color:#686d7b;
+ font-size:11px;
+ font-weight:750
+}
+.gradivo-bonus-balance{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ margin-bottom:17px;
+ padding:15px;
+ background:#f6f6f8;
+ border-radius:15px;
+ font-size:17px;
+ color:#7d8290
+}
+.gradivo-bonus-balance strong{
+ color:#222635;
+ font-size:22px
+}
+.gradivo-bonus-arrow{
+ opacity:.45
+}
+.gradivo-bonus-note{
+ margin:0 8px 21px;
+ color:#8b909d;
+ font-size:11px;
+ line-height:1.55
+}
+
+.gradivo-unlock-card{
+ margin:0 0 20px;
+ padding:17px 16px;
+ border:1px solid #e2dcfb;
+ border-radius:17px;
+ background:
+   linear-gradient(
+     135deg,
+     #f7f4ff,
+     #f2f7ff
+   );
+}
+.gradivo-unlock-small{
+ margin-bottom:8px;
+ color:#7a5bd1;
+ font-size:9px;
+ font-weight:950;
+ letter-spacing:.11em;
+}
+.gradivo-unlock-gif{
+ display:block;
+ width:92px;
+ height:92px;
+ margin:0 auto 8px;
+ object-fit:contain;
+}
+.gradivo-unlock-icon{
+ margin-bottom:7px;
+ font-size:42px;
+}
+.gradivo-unlock-title{
+ color:#29253a;
+ font-size:19px;
+ font-weight:950;
+}
+.gradivo-unlock-text{
+ max-width:290px;
+ margin:5px auto 0;
+ color:#808596;
+ font-size:11px;
+ line-height:1.5;
+}
+
+.gradivo-bonus-button{
+ width:100%;
+ border:0;
+ border-radius:14px;
+ padding:15px;
+ background:#6f42dc;
+ color:#fff;
+ font:inherit;
+ font-size:14px;
+ font-weight:900;
+ cursor:pointer
+}
+.gradivo-bonus-button:hover{
+ transform:translateY(-1px)
+}
+@keyframes gradivoBonusFade{
+ from{opacity:0}
+ to{opacity:1}
+}
+@keyframes gradivoBonusCard{
+ from{
+  opacity:0;
+  transform:translateY(20px) scale(.9)
+ }
+ to{
+  opacity:1;
+  transform:none
+ }
+}
+@keyframes gradivoBonusAmount{
+ 0%{
+  opacity:0;
+  transform:scale(.65)
+ }
+ 65%{
+  transform:scale(1.1)
+ }
+ 100%{
+  opacity:1;
+  transform:none
+ }
+}
+</style>
+
+<script>
+(function () {
+
+    const GRADIVO_STATIC_PREFIX =
+        "{% static '' %}";
+
+
+    function getCsrfToken() {
+
+        const hidden =
+            document.querySelector(
+                "[name=csrfmiddlewaretoken]"
+            );
+
+        if (hidden && hidden.value) {
+            return hidden.value;
+        }
+
+        const match =
+            document.cookie.match(
+                /(?:^|;\s*)csrftoken=([^;]+)/
+            );
+
+        return match
+            ? decodeURIComponent(match[1])
+            : "";
+    }
+
+
+    window.showGradivoBonusPopup =
+        function (data) {
+
+            if (
+                !data
+                ||
+                !data.id
+            ) {
+                return;
+            }
+
+            const existing =
+                document.querySelector(
+                    ".gradivo-bonus-overlay"
+                );
+
+            if (existing) {
+                return;
+            }
+
+            const overlay =
+                document.createElement(
+                    "div"
+                );
+
+            overlay.className =
+                "gradivo-bonus-overlay";
+
+            const description =
+                data.description
+                    ? (
+                        '<div class="gradivo-bonus-description">'
+                        +
+                        escapeHtml(data.description)
+                        +
+                        '</div>'
+                    )
+                    : "";
+
+
+            let unlockHtml = "";
+
+            if (
+                data.unlock
+                &&
+                data.unlock.title
+            ) {
+
+                let visual = "";
+
+                if (data.unlock.gif) {
+
+                    visual =
+                        '<img'
+                        +
+                        ' class="gradivo-unlock-gif"'
+                        +
+                        ' src="'
+                        +
+                        GRADIVO_STATIC_PREFIX
+                        +
+                        escapeHtml(data.unlock.gif)
+                        +
+                        '"'
+                        +
+                        ' alt="'
+                        +
+                        escapeHtml(data.unlock.title)
+                        +
+                        '"'
+                        +
+                        '>';
+
+                }
+
+                else {
+
+                    visual =
+                        '<div class="gradivo-unlock-icon">'
+                        +
+                        escapeHtml(
+                            data.unlock.icon
+                            ||
+                            "✨"
+                        )
+                        +
+                        '</div>';
+
+                }
+
+
+                unlockHtml = `
+                    <div class="gradivo-unlock-card">
+
+                        <div class="gradivo-unlock-small">
+                            НОВАЯ ВОЗМОЖНОСТЬ ОТКРЫТА
+                        </div>
+
+                        ${visual}
+
+                        <div class="gradivo-unlock-title">
+                            ${escapeHtml(data.unlock.title)}
+                        </div>
+
+                        <div class="gradivo-unlock-text">
+                            ${escapeHtml(data.unlock.text || "")}
+                        </div>
+
+                    </div>
+                `;
+
+            }
+
+
+            overlay.innerHTML = `
+                <div class="gradivo-bonus-card">
+
+                    <div class="gradivo-bonus-icon">
+                        ${escapeHtml(data.icon || "✓")}
+                    </div>
+
+                    <div class="gradivo-bonus-eyebrow">
+                        ${escapeHtml(data.eyebrow || "УРОК ЗАВЕРШЁН")}
+                    </div>
+
+                    <h2 class="gradivo-bonus-title">
+                        ${escapeHtml(data.title || "Отличная работа!")}
+                    </h2>
+
+                    <div class="gradivo-bonus-amount">
+                        +${Number(data.amount || 0)} ₸
+                    </div>
+
+                    <div class="gradivo-bonus-caption">
+                        Gradivo-бонусов
+                    </div>
+
+                    ${description}
+
+                    <div class="gradivo-bonus-balance">
+
+                        <span>
+                            ${Number(data.balance_before || 0)} ₸
+                        </span>
+
+                        <span class="gradivo-bonus-arrow">
+                            →
+                        </span>
+
+                        <strong>
+                            ${Number(data.balance_after || 0)} ₸
+                        </strong>
+
+                    </div>
+
+                    ${unlockHtml}
+
+                    <div class="gradivo-bonus-note">
+                        Бонусы нельзя вывести.
+                        Их можно использовать как скидку
+                        на следующий продукт Gradivo.
+                    </div>
+
+                    <button
+                        type="button"
+                        class="gradivo-bonus-button"
+                    >
+                        Продолжить
+                    </button>
+
+                </div>
+            `;
+
+            document.body.appendChild(
+                overlay
+            );
+
+            const button =
+                overlay.querySelector(
+                    ".gradivo-bonus-button"
+                );
+
+            button.addEventListener(
+                "click",
+                async function () {
+
+                    button.disabled =
+                        true;
+
+                    try {
+
+                        await fetch(
+                            data.seen_url,
+                            {
+                                method:
+                                    "POST",
+
+                                credentials:
+                                    "same-origin",
+
+                                headers: {
+                                    "X-CSRFToken":
+                                        getCsrfToken(),
+                                },
+                            }
+                        );
+
+                    }
+                    catch (error) {
+
+                        console.error(
+                            "Could not mark bonus popup as seen:",
+                            error
+                        );
+
+                    }
+
+                    overlay.remove();
+
+                }
+            );
+
+            try {
+
+                if (
+                    typeof window.playSound
+                    ===
+                    "function"
+                ) {
+
+                    window.playSound(
+                        "victory"
+                    );
+
+                }
+
+            }
+            catch (error) {
+                // Sound is optional.
+            }
+
+        };
+
+
+    function escapeHtml(
+        value
+    ) {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+        div.textContent =
+            String(
+                value ?? ""
+            );
+
+        return div.innerHTML;
+    }
+
+
+    {% if gradivo_bonus_popup %}
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            window.showGradivoBonusPopup(
+                {
+                    id:
+                        {{ gradivo_bonus_popup.id }},
+
+                    amount:
+                        {{ gradivo_bonus_popup.amount }},
+
+                    source_type:
+                        "{{ gradivo_bonus_popup.source_type|escapejs }}",
+
+                    description:
+                        "{{ gradivo_bonus_popup.description|escapejs }}",
+
+                    icon:
+                        "{{ gradivo_bonus_popup.icon|escapejs }}",
+
+                    eyebrow:
+                        "{{ gradivo_bonus_popup.eyebrow|escapejs }}",
+
+                    title:
+                        "{{ gradivo_bonus_popup.title|escapejs }}",
+
+                    balance_before:
+                        {{ gradivo_bonus_popup.balance_before }},
+
+                    balance_after:
+                        {{ gradivo_bonus_popup.balance_after }},
+
+                    seen_url:
+                        "{{ gradivo_bonus_popup.seen_url|escapejs }}",
+
+                    unlock:
+                        {% if gradivo_bonus_popup.unlock %}
+                        {
+                            icon:
+                                "{{ gradivo_bonus_popup.unlock.icon|escapejs }}",
+
+                            gif:
+                                "{{ gradivo_bonus_popup.unlock.gif|escapejs }}",
+
+                            title:
+                                "{{ gradivo_bonus_popup.unlock.title|escapejs }}",
+
+                            text:
+                                "{{ gradivo_bonus_popup.unlock.text|escapejs }}"
+                        }
+                        {% else %}
+                        null
+                        {% endif %}
+                }
+            );
+
+        }
+    );
+
+    {% endif %}
+
+})();
+</script>

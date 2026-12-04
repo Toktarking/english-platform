@@ -520,22 +520,60 @@ def unified_practice_answer(
 
 
         # -------------------------------------------------
+        # BONUS POPUP
+        # -------------------------------------------------
+
+        bonus = None
+
+        if (
+            session.is_completed
+            and
+            session.group.level.code.upper()
+            ==
+            "A1"
+            and
+            1
+            <=
+            int(session.group.order)
+            <=
+            9
+        ):
+
+            from grammar.bonus_context import (
+                get_bonus_popup_payload,
+            )
+
+            bonus = get_bonus_popup_payload(
+                request.user,
+                source_key=(
+                    f"a1:practice:"
+                    f"{int(session.group.order)}"
+                ),
+            )
+
+
+        # -------------------------------------------------
         # RESPONSE
         # -------------------------------------------------
 
+        payload = {
+            "success":
+                True,
+
+            "answer":
+                answer_feedback,
+
+            "state":
+                serialize_complete_unified_state(
+                    session
+                ),
+        }
+
+        if bonus:
+            payload["bonus"] = bonus
+
         return JsonResponse(
-            {
-                "success":
-                    True,
-
-                "answer":
-                    answer_feedback,
-
-                "state":
-                    serialize_complete_unified_state(
-                        session
-                    ),
-            }
+            payload
         )
 
 

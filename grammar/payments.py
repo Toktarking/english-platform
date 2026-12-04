@@ -152,6 +152,261 @@ def _callback_response(
     )
 
 
+# GRADIVO_TELEGRAM_PAYMENT_NOTIFICATION_V1
+
+def _telegram_payment_notification(
+    request,
+    purchase,
+):
+    """
+    Notify Gradivo admin when a user clicks «Я оплатил».
+
+    Important:
+    - never blocks the payment flow;
+    - one successful notification per Purchase;
+    - uses certifi CA bundle for local macOS/Python SSL.
+    """
+
+    import json
+    import ssl
+
+    import certifi
+
+    token = (
+        getattr(
+            settings,
+            "TELEGRAM_BOT_TOKEN",
+            "",
+        )
+        or ""
+    ).strip()
+
+    chat_id = (
+        getattr(
+            settings,
+            "TELEGRAM_ADMIN_CHAT_ID",
+            "",
+        )
+        or ""
+    ).strip()
+
+    if not token or not chat_id:
+        return False
+
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    # Only submitted Kaspi payments should notify admin.
+    if (
+        payload.get(
+            "manual_submitted"
+        )
+        is not True
+    ):
+        return False
+
+    # Do not send twice after a successful notification.
+    if (
+        payload.get(
+            "telegram_admin_notified"
+        )
+        is True
+    ):
+        return True
+
+    username = (
+        purchase.user.username
+        or
+        f"user_{purchase.user_id}"
+    )
+
+    email = (
+        getattr(
+            purchase.user,
+            "email",
+            "",
+        )
+        or ""
+    ).strip()
+
+    order_code = _order_code(
+        purchase
+    )
+
+    lines = [
+        "🔔 НОВАЯ ОПЛАТА GRADIVO",
+        "",
+        f"👤 Пользователь: {username}",
+    ]
+
+    if email:
+        lines.append(
+            f"📧 Email: {email}"
+        )
+
+    lines += [
+        f"💳 Сумма: {purchase.amount:.0f} ₸",
+        f"🧾 Заказ: {order_code}",
+        f"📚 Курс: {purchase.product.title}",
+        "",
+        "Пользователь нажал «Я оплатил».",
+        "Проверь поступление в Kaspi и подтверди оплату.",
+    ]
+
+    text = "\n".join(
+        lines
+    )
+
+    admin_url = (
+        request.build_absolute_uri(
+            "/admin/gradivo/"
+        )
+    )
+
+    reply_markup = json.dumps(
+        {
+            "inline_keyboard": [
+                [
+                    {
+                        "text":
+                            "Открыть Gradivo Admin",
+                        "url":
+                            admin_url,
+                    }
+                ]
+            ]
+        },
+        ensure_ascii=False,
+    )
+
+    data = urllib.parse.urlencode(
+        {
+            "chat_id":
+                chat_id,
+
+            "text":
+                text,
+
+            "reply_markup":
+                reply_markup,
+
+            "disable_web_page_preview":
+                "true",
+        }
+    ).encode(
+        "utf-8"
+    )
+
+    base = (
+        "https://"
+        +
+        "api.telegram.org"
+    )
+
+    telegram_request = (
+        urllib.request.Request(
+            (
+                f"{base}/bot"
+                f"{token}/sendMessage"
+            ),
+            data=data,
+            headers={
+                "Content-Type":
+                    "application/x-www-form-urlencoded",
+            },
+            method="POST",
+        )
+    )
+
+    ssl_context = (
+        ssl.create_default_context(
+            cafile=certifi.where()
+        )
+    )
+
+    try:
+
+        with urllib.request.urlopen(
+            telegram_request,
+            timeout=6,
+            context=ssl_context,
+        ) as response:
+
+            result = json.loads(
+                response.read().decode(
+                    "utf-8"
+                )
+            )
+
+        if not result.get("ok"):
+            print(
+                "Telegram notification rejected:",
+                result,
+            )
+            return False
+
+    except Exception as exc:
+
+        # Payment submission must NEVER fail because
+        # Telegram is temporarily unavailable.
+        print(
+            "Telegram payment notification failed:",
+            repr(exc),
+        )
+
+        return False
+
+
+    payload[
+        "telegram_admin_notified"
+    ] = True
+
+    payload[
+        "telegram_admin_notified_at"
+    ] = (
+        timezone.now().isoformat()
+    )
+
+    message = (
+        result.get("result")
+        or {}
+    )
+
+    if message.get(
+        "message_id"
+    ):
+        payload[
+            "telegram_admin_message_id"
+        ] = message[
+            "message_id"
+        ]
+
+    purchase.provider_payload = (
+        payload
+    )
+
+    purchase.save(
+        update_fields=[
+            "provider_payload",
+            "updated_at",
+        ]
+    )
+
+    print(
+        "✅ Telegram payment notification:",
+        order_code,
+    )
+
+    return True
+
+
+
 # GRADIVO_KASPI_MANUAL_HELPERS_V1
 
 KASPI_MANUAL_PROVIDER = "kaspi_manual"
@@ -1050,6 +1305,13 @@ def kaspi_mark_paid(
         ]
     )
 
+    # User has now officially submitted the payment.
+    # Telegram failure must not interrupt this flow.
+    _telegram_payment_notification(
+        request,
+        purchase,
+    )
+
     return redirect(
         "kaspi_payment_pending"
     )
@@ -1081,6 +1343,16 @@ def kaspi_payment_pending(request):
     ):
         return redirect(
             "a1_app_home"
+        )
+
+    # Retry only when the notification was not successfully
+    # delivered before. The helper itself prevents duplicates.
+    if _manual_submitted(
+        purchase
+    ):
+        _telegram_payment_notification(
+            request,
+            purchase,
         )
 
     return render(

@@ -2,4 +2,11 @@ from django.apps import AppConfig
 
 
 class GrammarConfig(AppConfig):
-    name = 'grammar'
+    default_auto_field = (
+        "django.db.models.BigAutoField"
+    )
+
+    name = "grammar"
+
+    def ready(self):
+        from . import signals  # noqa: F401

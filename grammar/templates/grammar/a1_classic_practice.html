@@ -2179,6 +2179,21 @@ const savedLessonProgress =
             }
 
 
+            if (
+                data.bonus
+                &&
+                typeof window.showGradivoBonusPopup
+                ===
+                "function"
+            ) {
+
+                window.showGradivoBonusPopup(
+                    data.bonus
+                );
+
+            }
+
+
             return data;
 
         }

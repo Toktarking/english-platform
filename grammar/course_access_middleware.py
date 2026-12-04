@@ -57,35 +57,6 @@ class CourseAccessMiddleware:
             return self.get_response(request)
 
         # ----------------------------------------------------
-        # Once Module 1 + Practice 1 are fully completed,
-        # the normal home becomes the paywall.
-        # ----------------------------------------------------
-
-        if path in (
-            "/learn/",
-            "/learn/a1/",
-        ):
-            try:
-                from grammar.a1_module_gate import (
-                    get_module1_practice_gate,
-                )
-
-                gate = get_module1_practice_gate(
-                    user
-                )
-
-                if gate.get(
-                    "practice_completed"
-                ):
-                    return redirect(
-                        "a1_paywall"
-                    )
-
-            except Exception:
-                # Never break the site because of paywall logic.
-                pass
-
-        # ----------------------------------------------------
         # Direct A1 module practice URL
         # ----------------------------------------------------
 
@@ -103,7 +74,7 @@ class CourseAccessMiddleware:
                 module_number
             ):
                 return redirect(
-                    "a1_paywall"
+                    "a1_app_home"
                 )
 
         # ----------------------------------------------------
@@ -130,7 +101,7 @@ class CourseAccessMiddleware:
                 module_number
             ):
                 return redirect(
-                    "a1_paywall"
+                    "a1_app_home"
                 )
 
         # ----------------------------------------------------
@@ -157,7 +128,7 @@ class CourseAccessMiddleware:
                 module_number
             ):
                 return redirect(
-                    "a1_paywall"
+                    "a1_app_home"
                 )
 
         # ----------------------------------------------------

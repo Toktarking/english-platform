@@ -9,6 +9,7 @@ from vocabulary import views as vocabulary_views
 from grammar import a1_vocab_classic
 from grammar import a1_module_practice
 from grammar import a1_portal
+from grammar import bonus_views
 from grammar import gradivo_admin
 from grammar import payments as gradivo_payments
 from grammar import legal_pages as gradivo_legal
@@ -16,6 +17,13 @@ from grammar import a1_course_view, a1_learning
 
 
 urlpatterns = [
+    # GRADIVO_BONUS_POPUP_V1
+    path(
+        "bonus/<int:entry_id>/seen/",
+        bonus_views.bonus_seen,
+        name="gradivo_bonus_seen",
+    ),
+
     # GRADIVO_LEGAL_ROUTES_V1
 
     path(
@@ -197,14 +205,8 @@ urlpatterns = [
         "",
         lambda request:
             redirect(
-                "vocabulary:home"
+                "a1_app_home"
             ),
-    ),
-
-
-    path(
-        "commitment/",
-        include("commitments.urls"),
     ),
 
 

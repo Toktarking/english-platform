@@ -1724,6 +1724,21 @@ Practice | {{ group.name }}
                         data.state
                     );
 
+
+                    if (
+                        data.bonus
+                        &&
+                        typeof window.showGradivoBonusPopup
+                        ===
+                        "function"
+                    ) {
+
+                        window.showGradivoBonusPopup(
+                            data.bonus
+                        );
+
+                    }
+
                 },
                 delay,
             );

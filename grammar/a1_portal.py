@@ -4,14 +4,22 @@ Read-only aggregation of existing progress, with no change to course scheduling,
 legacy lesson mechanics, subscriptions, rewards or commitment ledger.
 """
 from datetime import timedelta
+from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 
 from grammar.a1_course_view import curriculum, _progress, _module_steps
+from grammar.bonus import sync_a1_bonuses
 from grammar import a1_week_history  # A1_WEEK_INTERACTIVE_V1
-from grammar.models import A1VocabularyPracticeProgress, GrammarLessonProgress
+from grammar.models import (
+    A1VocabularyPracticeProgress,
+    BonusLedger,
+    GrammarLessonProgress,
+)
 from vocabulary.models import UserWordProgress
 
 
@@ -117,12 +125,182 @@ def _grammar_study_days(steps):
     return days
 
 
+# GRADIVO_EMBEDDED_PAYWALL_V1
+def _embedded_upgrade_context(
+    user,
+    module1_gate,
+):
+    """
+    Keep Gradivo navigation available after the free Module 1,
+    while locking paid A1 learning content.
+    """
+
+    from grammar.course_access import (
+        A1_FULL,
+        get_product,
+        has_course_access,
+    )
+
+    from grammar.models import (
+        Purchase,
+    )
+
+    paywall_enabled = bool(
+        getattr(
+            settings,
+            "GRADIVO_PAYWALL_ENABLED",
+            False,
+        )
+    )
+
+    practice_completed = bool(
+        module1_gate.get(
+            "practice_completed"
+        )
+    )
+
+    has_access = has_course_access(
+        user,
+        A1_FULL,
+    )
+
+    locked = (
+        paywall_enabled
+        and
+        practice_completed
+        and
+        not has_access
+    )
+
+    product = get_product(
+        A1_FULL
+    )
+
+    kaspi_url = (
+        getattr(
+            settings,
+            "KASPI_PAYMENT_URL",
+            "",
+        )
+        or
+        ""
+    ).strip()
+
+    kaspi_ready = bool(
+        kaspi_url
+    )
+
+    freedompay_ready = bool(
+        getattr(
+            settings,
+            "FREEDOMPAY_MERCHANT_ID",
+            "",
+        )
+        and
+        getattr(
+            settings,
+            "FREEDOMPAY_SECRET_KEY",
+            "",
+        )
+    )
+
+    pending = (
+        Purchase.objects
+        .filter(
+            user=user,
+            product=product,
+            provider="kaspi_manual",
+            status=Purchase.Status.PENDING,
+        )
+        .order_by(
+            "-created_at"
+        )
+        .first()
+    )
+
+    pending_submitted = False
+
+    if pending:
+        payload = (
+            pending.provider_payload
+            if isinstance(
+                pending.provider_payload,
+                dict,
+            )
+            else {}
+        )
+
+        pending_submitted = (
+            payload.get(
+                "manual_submitted"
+            )
+            is True
+        )
+
+    bonus_balance = 0
+
+    try:
+        from grammar.models import (
+            BonusWallet,
+        )
+
+        wallet = (
+            BonusWallet.objects
+            .filter(
+                user=user
+            )
+            .first()
+        )
+
+        if wallet:
+            bonus_balance = (
+                wallet.balance
+            )
+
+    except Exception:
+        # Bonus migration may not exist during development/deploy.
+        bonus_balance = 0
+
+    return {
+        "locked":
+            locked,
+
+        "product":
+            product,
+
+        "kaspi_ready":
+            kaspi_ready,
+
+        "freedompay_ready":
+            freedompay_ready,
+
+        "testing_mode":
+            getattr(
+                settings,
+                "FREEDOMPAY_TESTING_MODE",
+                True,
+            ),
+
+        "pending":
+            pending,
+
+        "pending_submitted":
+            pending_submitted,
+
+        "bonus_balance":
+            bonus_balance,
+    }
+
+
 # A1_WEEK_SCHEDULE_V2: calendar day is independent of advance completion.
 @login_required
 def home(request):
     progress = _all_steps(request.user)
     days = _grammar_study_days(progress["steps"])
     today = timezone.localdate()
+
+    # Текущий streak для карточки на главной.
+    _, streak = _week_activity(request.user)
 
     # A calendar day gets one fixed minimum. Completing tomorrow's lessons
     # early must NOT move tomorrow's assigned minimum to the next day.
@@ -156,6 +334,13 @@ def home(request):
     module1_gate = (
         get_module1_practice_gate(
             request.user
+        )
+    )
+
+    a1_upgrade = (
+        _embedded_upgrade_context(
+            request.user,
+            module1_gate,
         )
     )
 
@@ -212,7 +397,18 @@ def home(request):
         )
 
 
-    if current_day and request.GET.get("next_day") == "1" and current_day["completed"]:
+    if (
+        a1_upgrade["locked"]
+        and
+        request.GET.get("next_day")
+        ==
+        "1"
+    ):
+        # Stay inside the normal Gradivo home.
+        # The template will show the embedded upgrade panel.
+        pass
+
+    elif current_day and request.GET.get("next_day") == "1" and current_day["completed"]:
         later = next((d for d in days if d["number"] > current_day["number"]
                       and not d["completed"]), None)
         if later is not None:
@@ -237,6 +433,7 @@ def home(request):
 
     return render(request, "grammar/a1_portal_home.html", {
         "nav_active": "home", "today": today,
+        "streak": streak,
         "daily_steps": daily_steps,
         "learning_day": current_day["number"] if current_day else len(days),
         "learning_days_total": len(days),
@@ -253,17 +450,91 @@ def home(request):
         "module_total": progress["total_modules"],
         "grammar_total": progress["total_grammar"],
         "vocabulary_total": progress["total_vocab"],
+        "a1_upgrade": a1_upgrade,
     })
 
 
 @login_required
 def balance(request):
+    # Reconcile historical completions as well.
+    wallet = sync_a1_bonuses(
+        request.user
+    )
+
+    entries_qs = (
+        BonusLedger.objects
+        .filter(
+            wallet=wallet,
+        )
+    )
+
+    earned = (
+        entries_qs
+        .filter(
+            entry_type=BonusLedger.Type.EARN,
+        )
+        .aggregate(
+            total=Sum("amount")
+        )
+        .get("total")
+        or
+        Decimal("0.00")
+    )
+
+    spent_signed = (
+        entries_qs
+        .filter(
+            entry_type=BonusLedger.Type.SPEND,
+        )
+        .aggregate(
+            total=Sum("amount")
+        )
+        .get("total")
+        or
+        Decimal("0.00")
+    )
+
+    spent = abs(
+        spent_signed
+    )
+
+    entries = list(
+        entries_qs[:100]
+    )
+
     return render(
         request,
         "grammar/a1_portal_balance.html",
         {
-            "nav_active": "balance",
-            "page_title": "Баланс",
+            "nav_active":
+                "balance",
+
+            "page_title":
+                "Бонусы",
+
+            "bonus_balance":
+                wallet.balance,
+
+            "bonus_earned":
+                earned,
+
+            "bonus_spent":
+                spent,
+
+            "bonus_entries":
+                entries,
+
+            "grammar_bonus":
+                20,
+
+            "vocabulary_bonus":
+                20,
+
+            "practice_bonus":
+                100,
+
+            "a1_max_bonus":
+                3400,
         },
     )
 
