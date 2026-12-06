@@ -2179,6 +2179,25 @@ const savedLessonProgress =
             }
 
 
+            /*
+            После полного завершения A1 Vocabulary
+            возвращаемся на главную.
+
+            Новый бонус остаётся unseen,
+            поэтому общий popup откроется уже на /learn/
+            вместе с дневным прогрессом.
+            */
+            if (
+                data.completed
+            ) {
+
+                window.location.href =
+                    "{% url 'a1_app_home' %}";
+
+                return data;
+            }
+
+
             if (
                 data.bonus
                 &&

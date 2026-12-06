@@ -1152,6 +1152,27 @@ def complete_lesson(request, slug):
             wrong_results,
     }
 
+    # A1 после успешного завершения возвращаем
+    # в единый Gradivo learning flow.
+    #
+    # Бонусный popup откроется уже на /learn/,
+    # где есть полный прогресс учебного дня.
+    if (
+        passed
+        and
+        lesson.level == "A1"
+    ):
+
+        request.session.pop(
+            _review_session_key(lesson),
+            None,
+        )
+
+        return redirect(
+            "a1_app_home"
+        )
+
+
     return redirect(
         "grammar:lesson",
         slug=lesson.slug,
