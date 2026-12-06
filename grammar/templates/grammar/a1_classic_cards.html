@@ -953,7 +953,7 @@ Lesson {{ lesson.number }} | {{ group.name }}
     class="gradivo-qa-complete"
     method="post"
     action="{% url 'qa_complete_vocabulary' a1_lesson_number %}"
-    onsubmit="return confirm('Завершить этот Vocabulary урок как пройденный?');"
+    onsubmit="if (!confirm('Завершить этот Vocabulary урок как пройденный?')) return false; if (typeof window.playSound === 'function') window.playSound('victory'); const qaForm = this; const qaButton = qaForm.querySelector('button'); if (qaButton) qaButton.disabled = true; setTimeout(function () { qaForm.submit(); }, 550); return false;"
 >
     {% csrf_token %}
 

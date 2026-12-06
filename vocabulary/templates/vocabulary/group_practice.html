@@ -2994,7 +2994,7 @@ Practice | {{ group.name }}
     class="gradivo-qa-complete"
     method="post"
     action="{% url 'qa_complete_practice' group.id %}"
-    onsubmit="return confirm('Завершить этот Practice как пройденный?');"
+    onsubmit="if (!confirm('Завершить этот Practice как пройденный?')) return false; if (typeof window.playSound === 'function') window.playSound('victory'); const qaForm = this; const qaButton = qaForm.querySelector('button'); if (qaButton) qaButton.disabled = true; setTimeout(function () { qaForm.submit(); }, 550); return false;"
 >
     {% csrf_token %}
 
