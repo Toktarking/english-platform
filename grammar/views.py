@@ -375,13 +375,13 @@ def grammar_lesson(request, slug):
     )
 
 
-    # A1_LOCAL_GRAMMAR_NAV_FIX_20261123: only a LOCAL SQLite pilot can
-    # open a chosen original Grammar lesson outside the old linear order.
+    # A1 unified course navigation.
+    # A lesson selected from /learn/ may follow the new A1 curriculum
+    # instead of the legacy Grammar order, both locally and on production.
     a1_local_chosen = (
-        settings.DEBUG
-        and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
-        and request.get_host().split(":", 1)[0] in ("localhost", "127.0.0.1")
-        and request.session.get("a1_local_selected_grammar_slug") == lesson.slug
+        request.session.get("a1_local_selected_grammar_slug")
+        ==
+        lesson.slug
     )
 
 
