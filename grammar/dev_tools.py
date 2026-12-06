@@ -28,11 +28,11 @@ from vocabulary.unified_practice import (
 )
 
 
-QA_USERNAME = "toktar343"
+QA_USERNAMES = {"toktar343", "toktarqa"}
 
 
 def _qa_only(request):
-    if request.user.username != QA_USERNAME:
+    if request.user.username not in QA_USERNAMES:
         raise Http404()
 
 
