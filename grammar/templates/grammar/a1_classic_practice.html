@@ -2191,6 +2191,26 @@ const savedLessonProgress =
                 data.completed
             ) {
 
+                if (
+                    typeof window.playSound
+                    ===
+                    "function"
+                ) {
+                    window.playSound(
+                        "victory"
+                    );
+                }
+
+
+                await new Promise(
+                    resolve =>
+                        setTimeout(
+                            resolve,
+                            500
+                        )
+                );
+
+
                 window.location.href =
                     "{% url 'a1_app_home' %}";
 
