@@ -551,6 +551,104 @@
         color: #991b1b;
     }
 
+    /* =====================================================
+       GRAMMAR_PRACTICE_JOY_V1
+       ===================================================== */
+
+    .gi-step.gi-wrong-shake {
+        animation:
+            giWrongShake
+            .32s
+            ease;
+    }
+
+
+    @keyframes giWrongShake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-5px);
+        }
+
+        50% {
+            transform: translateX(5px);
+        }
+
+        75% {
+            transform: translateX(-3px);
+        }
+
+    }
+
+
+    .gi-joy-overlay {
+        position: absolute;
+
+        right: 14px;
+        bottom: 8px;
+
+        z-index: 100;
+
+        width: 130px;
+        height: 130px;
+
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+
+        pointer-events: none;
+    }
+
+
+    .gi-joy-overlay img {
+        width: 130px;
+        max-width: 30vw;
+        max-height: 130px;
+
+        object-fit: contain;
+
+        filter:
+            drop-shadow(
+                0 8px 18px
+                rgba(0, 0, 0, .16)
+            );
+
+        animation:
+            giJoyPop
+            .16s
+            ease-out;
+    }
+
+
+    @keyframes giJoyPop {
+
+        from {
+            opacity: 0;
+            transform: scale(.82);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .gi-step.gi-wrong-shake,
+        .gi-joy-overlay img {
+            animation: none;
+        }
+
+    }
+
+
     .gi-feedback-title {
         margin-bottom: 4px;
         font-weight: 950;
@@ -2000,6 +2098,467 @@
     );
 
 
+    /* =====================================================
+       GRAMMAR PRACTICE JOY SEQUENCE
+
+       01–10  BOOK
+       11–20  CORSAC
+       21–30  PENGUIN
+       31–40  RED PANDA
+
+       Никакого random.
+       Ошибка уровень не увеличивает.
+       ===================================================== */
+
+    const GRAMMAR_JOY_PREFIXES = [
+        "book-joy",
+        "corsac-joy",
+        "penguin-joy",
+        "red-panda-joy",
+    ];
+
+
+    const GRAMMAR_JOY_LEVELS =
+        10;
+
+
+    const GRAMMAR_JOY_MAX =
+        GRAMMAR_JOY_PREFIXES.length
+        *
+        GRAMMAR_JOY_LEVELS;
+
+
+    const grammarJoyStorageKey =
+        (
+            "grammar-practice-joy:"
+            +
+            "{{ user.id|default:'guest' }}"
+            +
+            ":"
+            +
+            window.location.pathname
+        );
+
+
+    let grammarJoyTimer =
+        null;
+
+
+    function getGrammarJoyCount() {
+
+        try {
+
+            const value =
+                Number(
+                    sessionStorage.getItem(
+                        grammarJoyStorageKey
+                    )
+                    ||
+                    0
+                );
+
+            if (
+                !Number.isFinite(value)
+            ) {
+                return 0;
+            }
+
+            return Math.max(
+                0,
+                Math.min(
+                    value,
+                    GRAMMAR_JOY_MAX
+                )
+            );
+
+        }
+
+        catch (error) {
+
+            return 0;
+        }
+
+    }
+
+
+    function setGrammarJoyCount(
+        value
+    ) {
+
+        try {
+
+            sessionStorage.setItem(
+                grammarJoyStorageKey,
+                String(value)
+            );
+
+        }
+
+        catch (error) {
+
+            /*
+            Если storage недоступен,
+            урок всё равно продолжает работать.
+            */
+
+        }
+
+    }
+
+
+    function resetGrammarJoy() {
+
+        try {
+
+            sessionStorage.removeItem(
+                grammarJoyStorageKey
+            );
+
+        }
+
+        catch (error) {
+
+            // Ничего страшного.
+
+        }
+
+    }
+
+
+    function grammarJoyAsset(
+        count
+    ) {
+
+        const safeCount =
+            Math.max(
+                1,
+                Math.min(
+                    Number(count) || 1,
+                    GRAMMAR_JOY_MAX
+                )
+            );
+
+
+        const familyIndex =
+            Math.floor(
+                (
+                    safeCount - 1
+                )
+                /
+                GRAMMAR_JOY_LEVELS
+            );
+
+
+        const level =
+            (
+                (
+                    safeCount - 1
+                )
+                %
+                GRAMMAR_JOY_LEVELS
+            )
+            +
+            1;
+
+
+        return {
+            prefix:
+                GRAMMAR_JOY_PREFIXES[
+                    familyIndex
+                ],
+
+            level:
+                level,
+        };
+
+    }
+
+
+    function grammarJoyUrl(
+        count
+    ) {
+
+        const asset =
+            grammarJoyAsset(
+                count
+            );
+
+
+        const levelText =
+            String(
+                asset.level
+            )
+            .padStart(
+                2,
+                "0"
+            );
+
+
+        return (
+            "{% static 'vocabulary/gifs/' %}"
+            +
+            asset.prefix
+            +
+            "-"
+            +
+            levelText
+            +
+            ".gif"
+        );
+
+    }
+
+
+    function preloadGrammarJoy(
+        count
+    ) {
+
+        if (
+            count < 1
+            ||
+            count > GRAMMAR_JOY_MAX
+        ) {
+
+            return;
+        }
+
+
+        const preload =
+            new Image();
+
+
+        preload.src =
+            grammarJoyUrl(
+                count
+            );
+
+    }
+
+
+    function showGrammarJoy() {
+
+        let count =
+            getGrammarJoyCount()
+            +
+            1;
+
+
+        count =
+            Math.min(
+                count,
+                GRAMMAR_JOY_MAX
+            );
+
+
+        setGrammarJoyCount(
+            count
+        );
+
+
+        const old =
+            document.querySelector(
+                ".gi-joy-overlay"
+            );
+
+
+        if (old) {
+
+            old.remove();
+
+        }
+
+
+        if (grammarJoyTimer) {
+
+            window.clearTimeout(
+                grammarJoyTimer
+            );
+
+            grammarJoyTimer =
+                null;
+
+        }
+
+
+        const currentStep =
+            steps[
+                current
+            ];
+
+
+        const card =
+            (
+                currentStep
+                &&
+                currentStep.closest(
+                    ".gi-card"
+                )
+            )
+            ||
+            document.querySelector(
+                ".gi-card"
+            );
+
+
+        if (!card) {
+
+            return;
+
+        }
+
+
+        if (
+            window.getComputedStyle(
+                card
+            ).position
+            ===
+            "static"
+        ) {
+
+            card.style.position =
+                "relative";
+
+        }
+
+
+        card.style.overflow =
+            "visible";
+
+
+        const overlay =
+            document.createElement(
+                "div"
+            );
+
+
+        overlay.className =
+            "gi-joy-overlay";
+
+
+        /*
+        Пока GIF не загрузился,
+        ничего не показываем.
+        */
+        overlay.style.visibility =
+            "hidden";
+
+
+        const image =
+            document.createElement(
+                "img"
+            );
+
+
+        image.alt =
+            "Great job";
+
+
+        image.draggable =
+            false;
+
+
+        image.onload =
+            function () {
+
+                if (
+                    !overlay.isConnected
+                ) {
+
+                    return;
+
+                }
+
+
+                overlay.style.visibility =
+                    "visible";
+
+
+                /*
+                Пока показываем текущий GIF,
+                заранее грузим следующий.
+                */
+                if (
+                    count
+                    <
+                    GRAMMAR_JOY_MAX
+                ) {
+
+                    preloadGrammarJoy(
+                        count + 1
+                    );
+
+                }
+
+
+                grammarJoyTimer =
+                    window.setTimeout(
+                        function () {
+
+                            overlay.remove();
+
+                            grammarJoyTimer =
+                                null;
+
+                        },
+                        1800
+                    );
+
+            };
+
+
+        image.onerror =
+            function () {
+
+                overlay.remove();
+
+                grammarJoyTimer =
+                    null;
+
+            };
+
+
+        overlay.appendChild(
+            image
+        );
+
+
+        card.appendChild(
+            overlay
+        );
+
+
+        image.src =
+            grammarJoyUrl(
+                count
+            );
+
+    }
+
+
+    /*
+    Если урок начинается сначала,
+    цепочка тоже начинается с BOOK 01.
+    При обычном reload sessionStorage сохраняется.
+    */
+    if (
+        current
+        ===
+        0
+    ) {
+
+        resetGrammarJoy();
+
+    }
+
+
+    preloadGrammarJoy(
+        Math.min(
+            getGrammarJoyCount() + 1,
+            GRAMMAR_JOY_MAX
+        )
+    );
+
+
     function saveProgress(
         index
     ) {
@@ -2118,6 +2677,82 @@
 
         step.dataset.answered =
             "1";
+
+
+        /*
+        Обычная Grammar Practice.
+
+        Final Test здесь не участвует.
+        */
+        if (
+            step.dataset.final
+            !==
+            "1"
+        ) {
+
+            if (
+                typeof window.playSound
+                ===
+                "function"
+            ) {
+
+                window.playSound(
+                    correct
+                        ? "correct"
+                        : "wrong"
+                );
+
+            }
+
+
+            if (correct) {
+
+                /*
+                Только правильный ответ
+                двигает цепочку GIF.
+                */
+                showGrammarJoy();
+
+            }
+
+            else {
+
+                /*
+                При ошибке:
+                звук WRONG + короткий shake.
+                Уровень GIF НЕ меняется.
+                */
+                step.classList.remove(
+                    "gi-wrong-shake"
+                );
+
+
+                /*
+                Перезапускает CSS animation,
+                даже если пользователь быстро нажал.
+                */
+                void step.offsetWidth;
+
+
+                step.classList.add(
+                    "gi-wrong-shake"
+                );
+
+
+                window.setTimeout(
+                    function () {
+
+                        step.classList.remove(
+                            "gi-wrong-shake"
+                        );
+
+                    },
+                    360
+                );
+
+            }
+
+        }
 
 
         const box =
@@ -3321,5 +3956,70 @@
 </div>
 
 {% endif %}
+
+
+
+<!-- TEMP_QA_COMPLETE_GRAMMAR_V1 -->
+
+<style>
+    .gradivo-qa-complete {
+        position: fixed;
+        right: 18px;
+        bottom: 24px;
+        z-index: 99999;
+    }
+
+    .gradivo-qa-complete button {
+        appearance: none;
+        border: 0;
+        min-height: 46px;
+        padding: 0 18px;
+        border-radius: 14px;
+        background: #191527;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow:
+            0 10px 30px
+            rgba(25, 21, 39, .22);
+    }
+
+    .gradivo-qa-complete button:hover {
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+        .gradivo-qa-complete {
+            right: 12px;
+            bottom: 92px;
+        }
+
+        .gradivo-qa-complete button {
+            min-height: 42px;
+            padding: 0 14px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+
+{% if request.user.username == "toktar343" %}
+
+<form
+    class="gradivo-qa-complete"
+    method="post"
+    action="{% url 'qa_complete_grammar' lesson.slug %}"
+    onsubmit="return confirm('Завершить этот Grammar урок как пройденный?');"
+>
+    {% csrf_token %}
+
+    <button type="submit">
+        ⚡ Завершить Grammar
+    </button>
+</form>
+
+{% endif %}
+
 
 {% endblock %}
