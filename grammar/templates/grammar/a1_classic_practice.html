@@ -6774,4 +6774,69 @@ const savedLessonProgress =
 
 </script>
 
+
+
+<!-- TEMP_QA_COMPLETE_VOCAB_PRACTICE_V1 -->
+
+<style>
+    .gradivo-qa-complete {
+        position: fixed;
+        right: 18px;
+        bottom: 24px;
+        z-index: 99999;
+    }
+
+    .gradivo-qa-complete button {
+        appearance: none;
+        border: 0;
+        min-height: 46px;
+        padding: 0 18px;
+        border-radius: 14px;
+        background: #191527;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow:
+            0 10px 30px
+            rgba(25, 21, 39, .22);
+    }
+
+    .gradivo-qa-complete button:hover {
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+        .gradivo-qa-complete {
+            right: 12px;
+            bottom: 92px;
+        }
+
+        .gradivo-qa-complete button {
+            min-height: 42px;
+            padding: 0 14px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+
+{% if request.user.username == "toktar343" %}
+
+<form
+    class="gradivo-qa-complete"
+    method="post"
+    action="{% url 'qa_complete_vocabulary' a1_lesson_number %}"
+    onsubmit="return confirm('Завершить этот Vocabulary урок как пройденный?');"
+>
+    {% csrf_token %}
+
+    <button type="submit">
+        ⚡ Завершить Vocabulary
+    </button>
+</form>
+
+{% endif %}
+
+
 {% endblock %}

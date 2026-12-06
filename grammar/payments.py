@@ -471,63 +471,16 @@ def _latest_kaspi_purchase(
 @login_required
 def a1_paywall(request):
 
-    if has_course_access(
-        request.user,
-        A1_FULL,
-    ):
-        return redirect(
-            "a1_app_home"
-        )
+    # A1_OLD_PAYWALL_DISABLED_V2
+    #
+    # Старую standalone-страницу оплаты больше
+    # не используем.
+    #
+    # Вся оплата показывается внутри обычной
+    # страницы /learn/ через embedded upgrade UI.
 
-    product = get_product(
-        A1_FULL
-    )
-
-    kaspi_pending = (
-        _latest_kaspi_purchase(
-            request.user,
-            product,
-        )
-    )
-
-    return render(
-        request,
-        "grammar/a1_paywall.html",
-        {
-            "product": product,
-
-            "kaspi_ready":
-                _kaspi_ready(),
-
-            "kaspi_pending_purchase":
-                kaspi_pending,
-
-            "kaspi_pending_submitted":
-                bool(
-                    kaspi_pending
-                    and
-                    _manual_submitted(
-                        kaspi_pending
-                    )
-                ),
-
-            "freedompay_ready":
-                _configured(),
-
-            "paywall_enabled":
-                getattr(
-                    settings,
-                    "GRADIVO_PAYWALL_ENABLED",
-                    False,
-                ),
-
-            "testing_mode":
-                getattr(
-                    settings,
-                    "FREEDOMPAY_TESTING_MODE",
-                    True,
-                ),
-        },
+    return redirect(
+        "a1_app_home"
     )
 
 
@@ -1178,20 +1131,10 @@ def kaspi_start_a1(request):
         A1_FULL
     )
 
-    if not _kaspi_ready():
-        return render(
-            request,
-            "grammar/a1_paywall.html",
-            {
-                "product": product,
-                "kaspi_ready": False,
-                "freedompay_ready":
-                    _configured(),
-                "payment_error":
-                    "Ссылка Kaspi Pay ещё не настроена.",
-            },
-            status=503,
-        )
+    # KASPI_MANUAL_FLOW_V2
+    # Заявку можно создать даже до настройки
+    # прямой Kaspi Pay ссылки.
+    # Финальное подтверждение выполняет администратор вручную.
 
     purchase = (
         _latest_kaspi_purchase(
@@ -1234,6 +1177,54 @@ def kaspi_start_a1(request):
             "kaspi_payment_url":
                 _kaspi_payment_url(),
         },
+    )
+
+
+# GRADIVO_PAYMENT_SUCCESS_SEEN_V1
+
+@login_required
+@require_POST
+def kaspi_success_seen(
+    request,
+    purchase_id,
+):
+
+    purchase = get_object_or_404(
+        Purchase,
+        pk=purchase_id,
+        user=request.user,
+        provider=KASPI_MANUAL_PROVIDER,
+        status=Purchase.Status.PAID,
+    )
+
+    payload = (
+        purchase.provider_payload
+        if isinstance(
+            purchase.provider_payload,
+            dict,
+        )
+        else {}
+    )
+
+    payload[
+        "success_popup_seen"
+    ] = True
+
+    payload[
+        "success_popup_seen_at"
+    ] = timezone.now().isoformat()
+
+    purchase.provider_payload = payload
+
+    purchase.save(
+        update_fields=[
+            "provider_payload",
+            "updated_at",
+        ]
+    )
+
+    return redirect(
+        "a1_app_home"
     )
 
 

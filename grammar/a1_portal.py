@@ -9,8 +9,10 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
-from django.shortcuts import render
+from django.http import Http404
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from grammar.a1_course_view import curriculum, _progress, _module_steps
 from grammar.bonus import sync_a1_bonuses
@@ -18,12 +20,372 @@ from grammar import a1_week_history  # A1_WEEK_INTERACTIVE_V1
 from grammar.models import (
     A1VocabularyPracticeProgress,
     BonusLedger,
+    GrammarLesson,
     GrammarLessonProgress,
 )
-from vocabulary.models import UserWordProgress
+from vocabulary.models import (
+    UnifiedGroupPracticeSession,
+    UserWordProgress,
+)
 
 
 WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+
+
+
+
+# ============================================================
+# A1_MODULE_COMPLETION_POPUP_CONTEXT_V1
+# ============================================================
+
+def _module_completion_popup_context(
+    request,
+):
+    """
+    A1_MODULE_COMPLETION_POPUP_AUTO_V2
+
+    Показываем поздравление автоматически,
+    если существует завершённый Module Practice,
+    который пользователь ещё не подтвердил.
+
+    ?module_complete=N остаётся только
+    как удобный explicit/test вариант.
+    """
+
+    base_qs = (
+        UnifiedGroupPracticeSession.objects
+        .filter(
+            user=request.user,
+            group__level__code__iexact="A1",
+            group__order__gte=1,
+            group__order__lte=9,
+            is_completed=True,
+            module_completion_popup_seen_at__isnull=True,
+        )
+        .select_related(
+            "group",
+            "group__level",
+        )
+    )
+
+
+    # --------------------------------------------------------
+    # Если Module явно передан в URL —
+    # пытаемся показать именно его.
+    # --------------------------------------------------------
+
+    session = None
+
+    raw_module = (
+        request.GET.get(
+            "module_complete"
+        )
+        or
+        ""
+    )
+
+
+    if raw_module:
+
+        try:
+            explicit_module = int(
+                raw_module
+            )
+        except (
+            TypeError,
+            ValueError,
+        ):
+            explicit_module = None
+
+
+        if (
+            explicit_module
+            and
+            1
+            <=
+            explicit_module
+            <=
+            9
+        ):
+
+            session = (
+                base_qs
+                .filter(
+                    group__order=
+                        explicit_module,
+                )
+                .first()
+            )
+
+
+    # --------------------------------------------------------
+    # Обычный сценарий:
+    # просто открыли /learn/
+    #
+    # Берём последний завершённый Practice,
+    # поздравление которого ещё не просмотрено.
+    # --------------------------------------------------------
+
+    if session is None:
+
+        session = (
+            base_qs
+            .order_by(
+                "-completed_at",
+                "-group__order",
+                "-id",
+            )
+            .first()
+        )
+
+
+    if session is None:
+        return None
+
+
+    module_number = int(
+        session.group.order
+    )
+
+
+    data = curriculum()
+
+
+    current_module = next(
+        (
+            row
+            for row
+            in data["modules"]
+            if int(row["id"])
+            ==
+            module_number
+        ),
+        None,
+    )
+
+
+    if current_module is None:
+        return None
+
+
+    result = {
+        "session_id":
+            session.id,
+
+        "completed_module":
+            module_number,
+
+        "completed_title":
+            current_module.get(
+                "title",
+                f"Module {module_number}",
+            ),
+
+        "level_percent":
+            round(
+                module_number
+                /
+                9
+                *
+                100
+            ),
+
+        "remaining_modules":
+            9
+            -
+            module_number,
+
+        "is_final":
+            module_number
+            ==
+            9,
+    }
+
+
+    # ========================================================
+    # MODULE 9
+    # ========================================================
+
+    if module_number == 9:
+
+        result.update({
+            "next_module":
+                None,
+
+            "next_title":
+                "",
+
+            "next_goal":
+                "",
+
+            "grammar_count":
+                0,
+
+            "grammar_titles":
+                [],
+
+            "vocabulary_count":
+                0,
+
+            "word_count":
+                0,
+        })
+
+        return result
+
+
+    # ========================================================
+    # NEXT MODULE PREVIEW
+    # ========================================================
+
+    next_number = (
+        module_number
+        +
+        1
+    )
+
+
+    next_module = next(
+        (
+            row
+            for row
+            in data["modules"]
+            if int(row["id"])
+            ==
+            next_number
+        ),
+        None,
+    )
+
+
+    grammar_rows = [
+        row
+        for row
+        in data["grammar"]
+        if int(
+            row["module"]
+        )
+        ==
+        next_number
+    ]
+
+
+    vocabulary_rows = [
+        row
+        for row
+        in data["vocabulary"]
+        if int(
+            row["module"]
+        )
+        ==
+        next_number
+    ]
+
+
+    original_orders = [
+        int(
+            row[
+                "original_order"
+            ]
+        )
+        for row
+        in grammar_rows
+    ]
+
+
+    actual_titles = dict(
+        GrammarLesson.objects
+        .filter(
+            level="A1",
+            order__in=
+                original_orders,
+            is_published=True,
+        )
+        .values_list(
+            "order",
+            "title",
+        )
+    )
+
+
+    grammar_titles = []
+
+    for row in grammar_rows:
+
+        original_order = int(
+            row[
+                "original_order"
+            ]
+        )
+
+        grammar_titles.append(
+            actual_titles.get(
+                original_order
+            )
+            or
+            row.get(
+                "title"
+            )
+            or
+            f"Grammar {row['number']}"
+        )
+
+
+    result.update({
+        "next_module":
+            next_number,
+
+        "next_title":
+            (
+                next_module.get(
+                    "title",
+                    f"Module {next_number}",
+                )
+                if next_module
+                else
+                f"Module {next_number}"
+            ),
+
+        "next_goal":
+            (
+                next_module.get(
+                    "goal",
+                    "",
+                )
+                if next_module
+                else
+                ""
+            ),
+
+        "grammar_count":
+            len(
+                grammar_rows
+            ),
+
+        "grammar_titles":
+            grammar_titles,
+
+        "vocabulary_count":
+            len(
+                vocabulary_rows
+            ),
+
+        "word_count":
+            sum(
+                len(
+                    row.get(
+                        "source_ids",
+                        [],
+                    )
+                )
+                for row
+                in vocabulary_rows
+            ),
+    })
+
+
+    return result
+
 
 
 def _all_steps(user):
@@ -397,6 +759,7 @@ def home(request):
         )
 
 
+    # A1_EMBEDDED_PAYWALL_NEXT_DAY_V2
     if (
         a1_upgrade["locked"]
         and
@@ -404,8 +767,9 @@ def home(request):
         ==
         "1"
     ):
-        # Stay inside the normal Gradivo home.
-        # The template will show the embedded upgrade panel.
+        # Не переходим в Module 2.
+        # Остаёмся на Home:
+        # шаблон покажет встроенный экран оплаты.
         pass
 
     elif current_day and request.GET.get("next_day") == "1" and current_day["completed"]:
@@ -431,6 +795,81 @@ def home(request):
     advance_mode = bool(scheduled and current_day
                         and current_day["number"] > scheduled["number"])
 
+    # A1_DAY_GAUGE_V2
+    #
+    # Длина полукруга:
+    # radius = 50
+    # pi * 50 ≈ 157.08
+    #
+    # SVG получает уже готовую длину прогресса,
+    # поэтому 67% визуально всегда равно 67%.
+    day_percent = (
+        round(
+            100
+            *
+            daily_done
+            /
+            len(daily_steps)
+        )
+        if daily_steps
+        else 100
+    )
+
+    DAY_GAUGE_ARC_TOTAL = 157.08
+
+    day_arc_value = round(
+        DAY_GAUGE_ARC_TOTAL
+        *
+        day_percent
+        /
+        100,
+        2,
+    )
+
+    day_arc_remaining = round(
+        DAY_GAUGE_ARC_TOTAL
+        -
+        day_arc_value,
+        2,
+    )
+
+
+    # GRADIVO_PAYMENT_SUCCESS_POPUP_CONTEXT_V1
+    #
+    # После ручного подтверждения Kaspi показываем
+    # пользователю одноразовое окно об успешной оплате.
+    from grammar.models import Purchase
+
+    payment_success_purchase = (
+        Purchase.objects
+        .filter(
+            user=request.user,
+            provider="kaspi_manual",
+            status=Purchase.Status.PAID,
+        )
+        .order_by(
+            "-paid_at",
+            "-id",
+        )
+        .first()
+    )
+
+    if payment_success_purchase:
+        payment_payload = (
+            payment_success_purchase.provider_payload
+            if isinstance(
+                payment_success_purchase.provider_payload,
+                dict,
+            )
+            else {}
+        )
+
+        if payment_payload.get(
+            "success_popup_seen"
+        ) is True:
+            payment_success_purchase = None
+
+
     return render(request, "grammar/a1_portal_home.html", {
         "nav_active": "home", "today": today,
         "streak": streak,
@@ -439,7 +878,11 @@ def home(request):
         "learning_days_total": len(days),
         "done_in_day": daily_done,
         "day_total": len(daily_steps),
-        "day_percent": round(100 * daily_done / len(daily_steps)) if daily_steps else 100,
+        "day_percent": day_percent,
+        "day_arc_total": DAY_GAUGE_ARC_TOTAL,
+        "day_arc_value": day_arc_value,
+        "day_arc_remaining": day_arc_remaining,
+
         "day_is_complete": day_is_complete,
         "next_day_available": next_day_available,
         "advance_mode": advance_mode,
@@ -451,7 +894,85 @@ def home(request):
         "grammar_total": progress["total_grammar"],
         "vocabulary_total": progress["total_vocab"],
         "a1_upgrade": a1_upgrade,
+        "module_completion_popup":
+            _module_completion_popup_context(
+                request
+            ),
+        "payment_success_purchase": payment_success_purchase,
     })
+
+
+
+# ============================================================
+# A1_MODULE_COMPLETION_POPUP_SEEN_V1
+# ============================================================
+
+@login_required
+@require_POST
+def module_completion_popup_seen(
+    request,
+    module_number,
+):
+
+    if not (
+        1
+        <=
+        module_number
+        <=
+        9
+    ):
+        raise Http404(
+            "A1 module not found."
+        )
+
+
+    session = get_object_or_404(
+        UnifiedGroupPracticeSession.objects
+        .select_related(
+            "group",
+        ),
+        user=request.user,
+        group__level__code__iexact="A1",
+        group__order=module_number,
+        is_completed=True,
+    )
+
+
+    now = timezone.now()
+
+
+    # Текущий Module считается просмотренным.
+    #
+    # Все более ранние завершённые Module
+    # тоже отмечаем просмотренными:
+    # это убирает старые popup у тестовых аккаунтов.
+    (
+        UnifiedGroupPracticeSession.objects
+        .filter(
+            user=request.user,
+            group__level__code__iexact="A1",
+            group__order__lte=module_number,
+            is_completed=True,
+            module_completion_popup_seen_at__isnull=True,
+        )
+        .update(
+            module_completion_popup_seen_at=now,
+            updated_at=now,
+        )
+    )
+
+
+    if module_number >= 9:
+
+        return redirect(
+            "a1_app_home"
+        )
+
+
+    return redirect(
+        "/learn/?next_day=1"
+    )
+
 
 
 @login_required

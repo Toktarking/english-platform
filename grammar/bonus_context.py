@@ -171,15 +171,260 @@ def get_bonus_popup_payload(
     }
 
 
+# GRADIVO_BONUS_DAY_PROGRESS_V1
+def _get_a1_day_progress(
+    request,
+):
+    """
+    Возвращает тот же прогресс учебного дня,
+    который используется на /learn/.
+
+    Это важно:
+    popup не создаёт отдельную логику прогресса,
+    а использует текущий A1 learning day.
+    """
+
+    try:
+
+        from django.utils import timezone
+
+        from grammar import (
+            a1_week_history,
+        )
+
+        from grammar.a1_portal import (
+            _all_steps,
+            _grammar_study_days,
+        )
+
+
+        progress = _all_steps(
+            request.user
+        )
+
+
+        days = _grammar_study_days(
+            progress["steps"]
+        )
+
+
+        today = (
+            timezone.localdate()
+        )
+
+
+        scheduled = (
+            a1_week_history
+            .calendar_assignment(
+                request.user,
+                days,
+                today,
+            )
+        )
+
+
+        current_day = scheduled
+
+
+        # -----------------------------------------
+        # Если пользователь уже перешёл вперёд
+        # через "Следующий день",
+        # сохраняем именно этот день.
+        #
+        # Та же логика используется в a1_portal.
+        # -----------------------------------------
+
+        session_key = (
+            "a1_pinned_learning_day_v2_calendar_fix"
+        )
+
+
+        previous = (
+            request.session.get(
+                session_key,
+                {},
+            )
+        )
+
+
+        if (
+            current_day
+            and
+            isinstance(
+                previous,
+                dict,
+            )
+            and
+            previous.get(
+                "date"
+            )
+            ==
+            today.isoformat()
+            and
+            previous.get(
+                "user_id"
+            )
+            ==
+            request.user.pk
+        ):
+
+            try:
+
+                pinned_number = int(
+                    previous.get(
+                        "number"
+                    )
+                )
+
+            except (
+                ValueError,
+                TypeError,
+            ):
+
+                pinned_number = -1
+
+
+            if (
+                current_day["number"]
+                <=
+                pinned_number
+                <=
+                len(days)
+            ):
+
+                current_day = (
+                    days[
+                        pinned_number
+                        -
+                        1
+                    ]
+                )
+
+
+        if not current_day:
+
+            return {
+                "day_progress_percent":
+                    0,
+
+                "day_completed_steps":
+                    0,
+
+                "day_total_steps":
+                    0,
+
+                "learning_day":
+                    0,
+            }
+
+
+        daily_steps = (
+            current_day[
+                "steps"
+            ]
+        )
+
+
+        completed = sum(
+            bool(
+                step[
+                    "completed"
+                ]
+            )
+
+            for step
+            in daily_steps
+        )
+
+
+        total = len(
+            daily_steps
+        )
+
+
+        percent = (
+            round(
+                100
+                *
+                completed
+                /
+                total
+            )
+
+            if total
+
+            else 100
+        )
+
+
+        return {
+            "day_progress_percent":
+                percent,
+
+            "day_completed_steps":
+                completed,
+
+            "day_total_steps":
+                total,
+
+            "learning_day":
+                current_day[
+                    "number"
+                ],
+        }
+
+
+    except Exception as error:
+
+        # Popup с бонусом должен продолжать работать,
+        # даже если расчёт дневного прогресса
+        # по какой-то причине недоступен.
+
+        print(
+            "Gradivo day progress error:",
+            error,
+        )
+
+        return {
+            "day_progress_percent":
+                0,
+
+            "day_completed_steps":
+                0,
+
+            "day_total_steps":
+                0,
+
+            "learning_day":
+                0,
+        }
+
+
+
 def bonus_popup(
     request,
 ):
     if not request.user.is_authenticated:
         return {}
 
+
+    payload = (
+        get_bonus_popup_payload(
+            request.user
+        )
+    )
+
+
+    if payload:
+
+        payload.update(
+            _get_a1_day_progress(
+                request
+            )
+        )
+
+
     return {
         "gradivo_bonus_popup":
-            get_bonus_popup_payload(
-                request.user
-            ),
+            payload,
     }

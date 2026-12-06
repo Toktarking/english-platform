@@ -874,7 +874,7 @@
                 </a>
 
 
-            {% elif a1_upgrade.kaspi_ready %}
+            {% else %}
 
                 <form
                     method="post"
@@ -886,43 +886,14 @@
                         class="a1-upgrade-button"
                         type="submit"
                     >
-                        Оплатить через Kaspi ·
-                        {{ a1_upgrade.product.price|floatformat:0 }} ₸
+                        Оплатить через Kaspi · {{ a1_upgrade.product.price|floatformat:0 }} ₸
                     </button>
 
                 </form>
 
 
-            {% elif a1_upgrade.freedompay_ready %}
 
-                <form
-                    method="post"
-                    action="{% url 'freedompay_start_a1' %}"
-                >
-                    {% csrf_token %}
-
-                    <button
-                        class="a1-upgrade-button"
-                        type="submit"
-                    >
-                        Оплатить
-                        {{ a1_upgrade.product.price|floatformat:0 }} ₸
-                    </button>
-
-                </form>
-
-
-            {% else %}
-
-                <button
-                    class="a1-upgrade-button"
-                    type="button"
-                    disabled
-                >
-                    Оплата подключается
-                </button>
-
-            {% endif %}
+{% endif %}
 
 
             {# GRADIVO_WHATSAPP_SUPPORT_BLOCK_V1 #}

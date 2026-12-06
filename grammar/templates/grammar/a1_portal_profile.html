@@ -11,6 +11,15 @@
   <div class="portal-avatar">{{ request.user.username|slice:":1"|upper }}</div>
   <div class="portal-profile-name">{{ request.user.username }}</div>
   <div class="portal-profile-level">Текущий курс · A1</div>
+
+  <form method="post"
+        action="{% url 'logout' %}"
+        style="max-width:260px;margin:18px auto 0">
+   {% csrf_token %}
+   <button class="portal-logout" type="submit">
+    Выйти из аккаунта
+   </button>
+  </form>
  </article>
  <article class="portal-panel">
   <div class="portal-streak"><div class="portal-fire" aria-hidden="true">🔥</div><div><div class="portal-streak-count">{{ streak }}</div><div class="portal-soft">дней подряд с учебной активностью</div></div></div>
@@ -46,11 +55,6 @@
    <div class="portal-stat"><strong>{{ grammar_done }} / {{ total_grammar }}</strong><span>Grammar-уроков завершено</span></div>
    <div class="portal-stat"><strong>{{ modules_done }} / {{ total_modules }}</strong><span>модулей пройдено</span></div>
   </div>
- </article>
- <article class="portal-panel">
-  <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-   <button class="portal-logout" type="submit">Выйти из аккаунта</button>
-  </form>
  </article>
 </section>
 <dialog id="a1-week-dialog" class="portal-week-dialog" aria-labelledby="a1-week-dialog-title">

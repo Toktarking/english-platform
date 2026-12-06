@@ -136,6 +136,129 @@
  line-height:1.5;
 }
 
+/* =============================================
+   DAY PROGRESS IN LESSON COMPLETE POPUP
+   SEMICIRCLE VERSION
+   ============================================= */
+
+.gradivo-bonus-card{
+ max-height:calc(100vh - 32px);
+ overflow-y:auto;
+}
+
+.gd-lesson-day-progress{
+ margin:14px 0 20px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:8px;
+}
+
+.gd-lesson-day-progress-ring{
+ position:relative;
+ width:220px;
+ max-width:100%;
+ height:126px;
+}
+
+.gd-lesson-day-progress-svg{
+ display:block;
+ width:220px;
+ max-width:100%;
+ height:126px;
+ overflow:visible;
+}
+
+.gd-lesson-day-progress-bg{
+ fill:none;
+ stroke:#ece7f8;
+ stroke-width:12;
+ stroke-linecap:round;
+}
+
+.gd-lesson-day-progress-fill{
+ fill:none;
+ stroke:#7c3aed;
+ stroke-width:12;
+ stroke-linecap:round;
+}
+
+.gd-lesson-day-progress-center{
+ position:absolute;
+ left:50%;
+ top:58%;
+ transform:translate(-50%,-50%);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ pointer-events:none;
+}
+
+.gd-lesson-day-progress-flame{
+ font-size:18px;
+ line-height:1;
+ margin-bottom:4px;
+}
+
+.gd-lesson-day-progress-value{
+ color:#242033;
+ font-size:28px;
+ font-weight:950;
+ line-height:1;
+ letter-spacing:-.04em;
+}
+
+.gd-lesson-day-progress-label{
+ margin-top:5px;
+ color:#9791a5;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:.08em;
+ text-transform:uppercase;
+}
+
+.gd-lesson-day-progress-meta{
+ color:#777d8c;
+ font-size:11px;
+ font-weight:700;
+ text-align:center;
+}
+
+.gd-lesson-day-progress-day{
+ color:#a09aaa;
+ font-size:9px;
+ font-weight:800;
+ text-transform:uppercase;
+ letter-spacing:.06em;
+}
+
+@media(max-width:480px){
+
+ .gd-lesson-day-progress-ring{
+  width:190px;
+  height:112px;
+ }
+
+ .gd-lesson-day-progress-svg{
+  width:190px;
+  height:112px;
+ }
+
+ .gd-lesson-day-progress-center{
+  top:58%;
+ }
+
+ .gd-lesson-day-progress-value{
+  font-size:25px;
+ }
+
+ .gd-lesson-day-progress-flame{
+  font-size:16px;
+ }
+}
+
 .gradivo-bonus-button{
  width:100%;
  border:0;
@@ -209,6 +332,232 @@
     }
 
 
+    /* =============================================
+       ANIMATED DAY PROGRESS
+       SEMICIRCLE VERSION
+       ============================================= */
+
+    function animateLessonDayProgress({
+        root,
+        percent,
+        completedSteps,
+        totalSteps,
+        learningDay,
+    }) {
+
+        if (!root) {
+            return;
+        }
+
+
+        const fill =
+            root.querySelector(
+                ".gd-lesson-day-progress-fill"
+            );
+
+
+        const value =
+            root.querySelector(
+                "[data-day-progress-value]"
+            );
+
+
+        const label =
+            root.querySelector(
+                ".gd-lesson-day-progress-label"
+            );
+
+
+        const meta =
+            root.querySelector(
+                "[data-day-progress-meta]"
+            );
+
+
+        const day =
+            root.querySelector(
+                "[data-learning-day]"
+            );
+
+
+        if (
+            !fill
+            ||
+            !value
+            ||
+            !meta
+        ) {
+            return;
+        }
+
+
+        const safePercent =
+            Math.max(
+                0,
+                Math.min(
+                    100,
+                    Number(
+                        percent
+                        ||
+                        0
+                    )
+                )
+            );
+
+
+        const pathLength =
+            fill.getTotalLength();
+
+
+        fill.style.strokeDasharray =
+            String(
+                pathLength
+            );
+
+
+        fill.style.strokeDashoffset =
+            String(
+                pathLength
+            );
+
+
+        value.textContent =
+            "0%";
+
+
+        meta.textContent =
+            (
+                "Выполнено "
+                +
+                Number(
+                    completedSteps
+                    ||
+                    0
+                )
+                +
+                " из "
+                +
+                Number(
+                    totalSteps
+                    ||
+                    0
+                )
+                +
+                " шагов"
+            );
+
+
+        if (day) {
+            day.textContent =
+                learningDay
+                    ?
+                    (
+                        "Учебный день "
+                        +
+                        learningDay
+                    )
+                    :
+                    "";
+        }
+
+
+        if (label) {
+            label.textContent =
+                safePercent >= 100
+                    ?
+                    "День завершён!"
+                    :
+                    "Прогресс дня";
+        }
+
+
+        const duration =
+            950;
+
+
+        const start =
+            performance.now();
+
+
+        function frame(
+            now
+        ) {
+
+            const elapsed =
+                now
+                -
+                start;
+
+
+            const progress =
+                Math.min(
+                    elapsed
+                    /
+                    duration,
+                    1
+                );
+
+
+            const eased =
+                1
+                -
+                Math.pow(
+                    1 - progress,
+                    3
+                );
+
+
+            const currentPercent =
+                Math.round(
+                    safePercent
+                    *
+                    eased
+                );
+
+
+            const offset =
+                pathLength
+                -
+                (
+                    pathLength
+                    *
+                    currentPercent
+                    /
+                    100
+                );
+
+
+            fill.style.strokeDashoffset =
+                String(
+                    offset
+                );
+
+
+            value.textContent =
+                currentPercent
+                +
+                "%";
+
+
+            if (
+                progress
+                <
+                1
+            ) {
+                requestAnimationFrame(
+                    frame
+                );
+            }
+        }
+
+
+        requestAnimationFrame(
+            frame
+        );
+
+    }
+
+
     window.showGradivoBonusPopup =
         function (data) {
 
@@ -247,6 +596,119 @@
                         '</div>'
                     )
                     : "";
+
+
+            /*
+            Прогресс текущего учебного дня.
+            */
+
+            const dayProgressPercent =
+                Math.max(
+                    0,
+                    Math.min(
+                        100,
+                        Number(
+                            data.day_progress_percent
+                            ||
+                            0
+                        )
+                    )
+                );
+
+
+            const dayCompletedSteps =
+                Number(
+                    data.day_completed_steps
+                    ||
+                    0
+                );
+
+
+            const dayTotalSteps =
+                Number(
+                    data.day_total_steps
+                    ||
+                    0
+                );
+
+
+            const learningDay =
+                Number(
+                    data.learning_day
+                    ||
+                    0
+                );
+
+
+            const dayProgressHtml =
+                dayTotalSteps > 0
+                    ?
+                    `
+                    <div class="gd-lesson-day-progress">
+
+                        <div
+                            class="gd-lesson-day-progress-ring"
+                            data-day-progress
+                        >
+
+                            <svg
+                                viewBox="0 0 220 126"
+                                class="gd-lesson-day-progress-svg"
+                                aria-hidden="true"
+                            >
+
+                                <path
+                                    class="gd-lesson-day-progress-bg"
+                                    d="M 30 96 A 80 80 0 0 1 190 96"
+                                ></path>
+
+                                <path
+                                    class="gd-lesson-day-progress-fill"
+                                    d="M 30 96 A 80 80 0 0 1 190 96"
+                                ></path>
+
+                            </svg>
+
+
+                            <div class="gd-lesson-day-progress-center">
+
+                                <div class="gd-lesson-day-progress-flame">
+                                    🔥
+                                </div>
+
+                                <div
+                                    class="gd-lesson-day-progress-value"
+                                    data-day-progress-value
+                                >
+                                    0%
+                                </div>
+
+                                <div class="gd-lesson-day-progress-label">
+                                    Прогресс дня
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div
+                            class="gd-lesson-day-progress-meta"
+                            data-day-progress-meta
+                        >
+                            Выполнено 0 из 0 шагов
+                        </div>
+
+
+                        <div
+                            class="gd-lesson-day-progress-day"
+                            data-learning-day
+                        ></div>
+
+                    </div>
+                    `
+                    :
+                    "";
 
 
             let unlockHtml = "";
@@ -348,6 +810,8 @@
 
                     ${description}
 
+                    ${dayProgressHtml}
+
                     <div class="gradivo-bonus-balance">
 
                         <span>
@@ -385,6 +849,35 @@
             document.body.appendChild(
                 overlay
             );
+
+
+            const dayProgressRoot =
+                overlay.querySelector(
+                    ".gd-lesson-day-progress"
+                );
+
+
+            if (dayProgressRoot) {
+
+                animateLessonDayProgress({
+                    root:
+                        dayProgressRoot,
+
+                    percent:
+                        dayProgressPercent,
+
+                    completedSteps:
+                        dayCompletedSteps,
+
+                    totalSteps:
+                        dayTotalSteps,
+
+                    learningDay:
+                        learningDay,
+                });
+
+            }
+
 
             const button =
                 overlay.querySelector(
@@ -508,6 +1001,23 @@
 
                     seen_url:
                         "{{ gradivo_bonus_popup.seen_url|escapejs }}",
+
+
+                    day_progress_percent:
+                        {{ gradivo_bonus_popup.day_progress_percent|default:"0" }},
+
+
+                    day_completed_steps:
+                        {{ gradivo_bonus_popup.day_completed_steps|default:"0" }},
+
+
+                    day_total_steps:
+                        {{ gradivo_bonus_popup.day_total_steps|default:"0" }},
+
+
+                    learning_day:
+                        {{ gradivo_bonus_popup.learning_day|default:"0" }},
+
 
                     unlock:
                         {% if gradivo_bonus_popup.unlock %}

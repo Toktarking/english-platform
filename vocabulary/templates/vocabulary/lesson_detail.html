@@ -906,4 +906,521 @@ Lesson {{ lesson.number }} | {{ group.name }}
 </script>
 
 
+<!-- GRADIVO_VOCAB_STUDY_POLISH_V1_START -->
+
+<style>
+
+/* ============================================================
+   GRADIVO VOCABULARY STUDY POLISH
+   ============================================================ */
+
+
+/* HEADER */
+
+.lesson-header {
+    margin-bottom: 22px !important;
+}
+
+.lesson-header h1 {
+    margin-top: 7px !important;
+    margin-bottom: 5px !important;
+}
+
+
+/* PROGRESS */
+
+.progress-wrapper {
+    margin-bottom: 22px !important;
+}
+
+.progress-info {
+    margin-bottom: 7px !important;
+
+    color: #7f8698 !important;
+
+    font-size: 13px !important;
+}
+
+.progress-track {
+    height: 7px !important;
+
+    background: #ebe8f4 !important;
+}
+
+.progress-bar {
+    background:
+        linear-gradient(
+            90deg,
+            #6840da,
+            #9551ef
+        ) !important;
+}
+
+
+/* WORD CARD */
+
+.word-card {
+    padding:
+        32px
+        30px !important;
+
+    border:
+        1px solid
+        #e5e5ed !important;
+
+    border-radius:
+        22px !important;
+
+    box-shadow:
+        0
+        10px
+        30px
+        rgba(35,30,72,.045) !important;
+}
+
+
+/* WORD ROW */
+
+.word-row {
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-wrap: wrap !important;
+
+    gap: 9px !important;
+
+    margin-bottom: 21px !important;
+}
+
+.word-row .word {
+    margin: 0 !important;
+
+    font-size: 44px !important;
+    line-height: 1.05 !important;
+
+    font-weight: 850 !important;
+
+    letter-spacing: -.025em !important;
+}
+
+
+/* PART OF SPEECH */
+
+.word-row .pos {
+    display: inline-flex !important;
+
+    align-items: center !important;
+
+    margin:
+        4px
+        0
+        0 !important;
+
+    padding:
+        4px
+        8px !important;
+
+    background:
+        #f3f1f7 !important;
+
+    border-radius:
+        999px !important;
+
+    color:
+        #777d8d !important;
+
+    font-size:
+        11px !important;
+
+    font-weight:
+        750 !important;
+}
+
+
+/* AUDIO */
+
+.word-audio-button {
+    width: 42px !important;
+    height: 42px !important;
+
+    margin-left: 2px !important;
+
+    background:
+        #f1edff !important;
+
+    color:
+        #7041da !important;
+
+    font-size:
+        18px !important;
+}
+
+.word-audio-button:hover {
+    background:
+        #e8e0ff !important;
+}
+
+
+/* TRANSLATIONS */
+
+.translations {
+    gap: 9px !important;
+
+    margin-bottom:
+        24px !important;
+}
+
+.translation-box {
+    padding:
+        12px
+        14px !important;
+
+    background:
+        #fafafd !important;
+
+    border:
+        1px solid
+        #f0f0f4 !important;
+
+    border-radius:
+        12px !important;
+}
+
+.language {
+    margin-bottom:
+        3px !important;
+
+    color:
+        #a0a5b1 !important;
+
+    font-size:
+        10px !important;
+
+    font-weight:
+        700 !important;
+
+    letter-spacing:
+        .035em !important;
+}
+
+.translation {
+    color:
+        #202536 !important;
+
+    font-size:
+        18px !important;
+
+    line-height:
+        1.25 !important;
+
+    font-weight:
+        750 !important;
+}
+
+
+/* EXAMPLE */
+
+.example {
+    padding-top:
+        21px !important;
+
+    border-top:
+        1px solid
+        #e7e8ee !important;
+}
+
+.example-en {
+    margin-bottom:
+        11px !important;
+
+    color:
+        #202536 !important;
+
+    font-size:
+        18px !important;
+
+    line-height:
+        1.35 !important;
+
+    font-weight:
+        750 !important;
+}
+
+.example-translation {
+    margin-top:
+        5px !important;
+
+    color:
+        #737b8d !important;
+
+    font-size:
+        14px !important;
+
+    line-height:
+        1.45 !important;
+}
+
+
+/* CONTROLS */
+
+.lesson-controls {
+    margin-top:
+        18px !important;
+
+    gap:
+        10px !important;
+}
+
+.control-button {
+    min-height:
+        52px !important;
+
+    padding:
+        0
+        20px !important;
+
+    border-radius:
+        12px !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        800 !important;
+}
+
+.previous-button {
+    background:
+        #ffffff !important;
+
+    border:
+        1px solid
+        #dedfe6 !important;
+
+    color:
+        #5f6678 !important;
+}
+
+.next-button {
+    background:
+        linear-gradient(
+            135deg,
+            #6840da,
+            #8849ed
+        ) !important;
+
+    color:
+        #ffffff !important;
+
+    box-shadow:
+        0
+        7px
+        17px
+        rgba(104,64,218,.17) !important;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 600px) {
+
+    .lesson-header {
+        margin-bottom:
+            18px !important;
+    }
+
+    .lesson-header h1 {
+        font-size:
+            32px !important;
+    }
+
+    .progress-wrapper {
+        margin-bottom:
+            18px !important;
+    }
+
+    .word-card {
+        padding:
+            24px
+            18px !important;
+
+        border-radius:
+            20px !important;
+    }
+
+    .word-row {
+        margin-bottom:
+            18px !important;
+    }
+
+    .word-row .word {
+        font-size:
+            38px !important;
+    }
+
+    .word-audio-button {
+        width:
+            40px !important;
+
+        height:
+            40px !important;
+    }
+
+    .translations {
+        grid-template-columns:
+            1fr !important;
+
+        gap:
+            7px !important;
+
+        margin-bottom:
+            20px !important;
+    }
+
+    .translation-box {
+        padding:
+            10px
+            12px !important;
+    }
+
+    .translation {
+        font-size:
+            17px !important;
+    }
+
+    .example {
+        padding-top:
+            18px !important;
+    }
+
+    .example-en {
+        font-size:
+            17px !important;
+    }
+
+    .example-translation {
+        font-size:
+            13px !important;
+    }
+
+    .lesson-controls {
+        margin-top:
+            14px !important;
+    }
+
+    .control-button {
+        min-height:
+            50px !important;
+
+        padding:
+            0
+            15px !important;
+
+        font-size:
+            13px !important;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        /*
+         * Переносим n. / v. / adj.
+         * прямо к английскому слову.
+         */
+
+        document
+            .querySelectorAll(
+                ".word-card"
+            )
+            .forEach(
+                function (card) {
+
+                    const row =
+                        card.querySelector(
+                            ".word-row"
+                        );
+
+                    const pos =
+                        card.querySelector(
+                            ".pos"
+                        );
+
+                    const audio =
+                        card.querySelector(
+                            ".word-audio-button"
+                        );
+
+
+                    if (
+                        !row
+                        ||
+                        !pos
+                    ) {
+                        return;
+                    }
+
+
+                    if (audio) {
+
+                        row.insertBefore(
+                            pos,
+                            audio
+                        );
+
+                    } else {
+
+                        row.appendChild(
+                            pos
+                        );
+                    }
+
+                }
+            );
+
+
+        /*
+         * Learning progress → Слово
+         */
+
+        const progressInfo =
+            document.querySelector(
+                ".progress-info"
+            );
+
+
+        if (progressInfo) {
+
+            const label =
+                progressInfo.querySelector(
+                    "span:first-child"
+                );
+
+
+            if (label) {
+                label.textContent =
+                    "Слово";
+            }
+
+        }
+
+    }
+);
+
+</script>
+
+<!-- GRADIVO_VOCAB_STUDY_POLISH_V1_END -->
+
+
 {% endblock %}

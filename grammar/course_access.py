@@ -17,12 +17,17 @@ def is_access_bypass_user(user):
     if not user or not user.is_authenticated:
         return False
 
-    # Admins and the development test account
-    # keep unrestricted access.
+    # TEMP_PAYMENT_TEST_TOKTAR343_V1
+    #
+    # Admins сохраняют unrestricted access,
+    # НО toktar343 специально проходит обычную
+    # проверку оплаты для тестирования paywall.
+    if user.username == "toktar343":
+        return False
+
     return (
         user.is_staff
         or user.is_superuser
-        or user.username == "toktar343"
     )
 
 

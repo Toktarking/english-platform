@@ -153,6 +153,8 @@ h1{
  </div>
 </div>
 
+{% if kaspi_payment_url %}
+
 <a
  class="kaspi"
  href="{{ kaspi_payment_url }}"
@@ -160,6 +162,21 @@ h1{
  rel="noopener">
  Открыть Kaspi
 </a>
+
+{% else %}
+
+<div
+ class="kaspi"
+ style="opacity:.65;cursor:default"
+>
+ Оплата через Kaspi
+</div>
+
+<div class="note">
+ Ссылка Kaspi Pay пока не настроена.
+</div>
+
+{% endif %}
 
 <form
  method="post"

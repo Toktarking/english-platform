@@ -66,3 +66,57 @@
 
  </div>
 </footer>
+
+
+<!-- A1_DESKTOP_LEGAL_FOOTER_FIX_V1 -->
+
+<style>
+
+@media (min-width: 901px) {
+
+    /*
+     * Sidebar занимает 242px слева.
+     * Footer находится вне main, поэтому
+     * самостоятельно сдвигаем его вправо.
+     */
+    body:has(.a1-desktop-sidebar)
+    .gradivo-legal-footer {
+
+        width:
+            calc(100% - 242px) !important;
+
+        margin-left:
+            242px !important;
+
+        margin-right:
+            0 !important;
+
+        margin-top:
+            42px !important;
+
+        padding:
+            22px
+            34px
+            28px !important;
+
+        box-sizing:
+            border-box !important;
+    }
+
+
+    body:has(.a1-desktop-sidebar)
+    .gradivo-legal-footer-inner {
+
+        width:
+            100% !important;
+
+        max-width:
+            none !important;
+
+        margin:
+            0 !important;
+    }
+
+}
+
+</style>

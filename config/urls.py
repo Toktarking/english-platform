@@ -14,9 +14,33 @@ from grammar import gradivo_admin
 from grammar import payments as gradivo_payments
 from grammar import legal_pages as gradivo_legal
 from grammar import a1_course_view, a1_learning
+from grammar import dev_tools
+
 
 
 urlpatterns = [
+
+    # TEMP_QA_COMPLETE_ROUTES_V1
+    # Только для toktar343.
+
+    path(
+        "_qa/complete/grammar/<slug:slug>/",
+        dev_tools.complete_grammar,
+        name="qa_complete_grammar",
+    ),
+
+    path(
+        "_qa/complete/vocabulary/<int:number>/",
+        dev_tools.complete_vocabulary,
+        name="qa_complete_vocabulary",
+    ),
+
+    path(
+        "_qa/complete/practice/<int:group_id>/",
+        dev_tools.complete_practice,
+        name="qa_complete_practice",
+    ),
+
     # GRADIVO_BONUS_POPUP_V1
     path(
         "bonus/<int:entry_id>/seen/",
@@ -82,11 +106,18 @@ urlpatterns = [
         name="gradivo_kaspi_reject",
     ),
 
+    # GRADIVO_PAYMENT_SUCCESS_POPUP_ROUTE_V1
+    path(
+        "payments/kaspi/<int:purchase_id>/success-seen/",
+        gradivo_payments.kaspi_success_seen,
+        name="kaspi_success_seen",
+    ),
+
     # GRADIVO_COMMERCE_ROUTES_V1
 
     path(
         "learn/a1/upgrade/",
-        gradivo_payments.a1_paywall,
+        lambda request: redirect("a1_app_home"),
         name="a1_paywall",
     ),
 
@@ -118,6 +149,13 @@ urlpatterns = [
 
     # A1_PORTAL_ROUTES_20261123 (LOCAL ONLY; old routes unchanged)
     path("learn/", a1_portal.home, name="a1_app_home"),
+
+    # A1_MODULE_COMPLETION_POPUP_ROUTE_V1
+    path(
+        "learn/module-completion/<int:module_number>/seen/",
+        a1_portal.module_completion_popup_seen,
+        name="a1_module_completion_seen",
+    ),
     path("learn/balance/", a1_portal.balance, name="a1_app_balance"),
     path("learn/rewards/", a1_portal.rewards, name="a1_app_rewards"),
     path("learn/profile/", a1_portal.profile, name="a1_app_profile"),

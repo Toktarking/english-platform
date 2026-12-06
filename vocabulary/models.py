@@ -820,6 +820,16 @@ class UnifiedGroupPracticeSession(models.Model):
     )
 
 
+    # A1_MODULE_COMPLETION_POPUP_DB_V1
+    #
+    # Когда пользователь увидел и подтвердил
+    # поздравительное окно после завершения Module Practice.
+    module_completion_popup_seen_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+
     class Meta:
 
         constraints = [

@@ -325,7 +325,7 @@ LOGGING = {
 GRADIVO_PAYWALL_ENABLED = (
     os.environ.get(
         "GRADIVO_PAYWALL_ENABLED",
-        "False",
+        "True",
     ).lower()
     ==
     "true"
@@ -431,7 +431,7 @@ GRADIVO_LEGAL_EFFECTIVE_DATE = os.environ.get(
 # Kaspi Pay -> Удаленная оплата -> Ссылка для оплаты
 KASPI_PAYMENT_URL = os.environ.get(
     "KASPI_PAYMENT_URL",
-    "",
+    "https://pay.kaspi.kz/pay/yuram2ez",
 )
 
 

@@ -54,6 +54,42 @@
 .a1-mod-progress{height:7px;background:#f0edf7;border-radius:99px;overflow:hidden;margin:0 0 9px}
 .a1-mod-progress>span{height:100%;background:#6b46d7;display:block;border-radius:99px}
 .a1-mod-caption{font-size:11px;color:#7a8296;margin:0 0 14px}
+.a1-module-progress-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin:0 0 10px;
+}
+
+.a1-module-progress-title{
+    color:#293147;
+    font-size:12px;
+    font-weight:850;
+}
+
+.a1-module-progress-percent{
+    flex-shrink:0;
+    color:#34394b;
+    font-size:18px;
+    line-height:1;
+    font-weight:950;
+}
+
+.a1-mod-progress{
+    height:9px;
+    background:#ece9f4;
+}
+
+.a1-mod-progress>span{
+    background:
+        linear-gradient(
+            90deg,
+            #6943dc,
+            #8349ef
+        );
+}
+
 .a1-steps{display:grid;gap:7px}
 .a1-step{display:flex;align-items:center;gap:12px;border:1px solid #edf0f5;border-radius:13px;padding:10px 12px;background:#fbfbfe}
 .a1-step--grammar{background:#f7f4ff;border-color:#e9e2ff}
@@ -213,10 +249,44 @@
      <span class="a1-chevron" aria-hidden="true">⌄</span>
     </summary>
     <div class="a1-module-body">
-      {% if module.id == 1 %}
 
+      {% if module.id == 1 %}
        {% a1_module1_percent module module1_practice.completed as module1_percent %}
        {% a1_module1_completed module module1_practice.completed as module1_completed %}
+      {% endif %}
+
+      <div class="a1-module-progress-head">
+
+       <div class="a1-module-progress-title">
+        Прогресс модуля · {{ module.title }}
+       </div>
+
+       <div class="a1-module-progress-percent">
+
+        {% if module.id == 1 %}
+
+         {{ module1_percent }}%
+
+        {% elif final_counts.enabled %}
+
+         {{ final_counts.progress_percent }}%
+
+        {% elif module2_practice.enabled %}
+
+         {{ module2_practice.progress_percent }}%
+
+        {% else %}
+
+         {{ module.progress_percent }}%
+
+        {% endif %}
+
+       </div>
+
+      </div>
+
+
+      {% if module.id == 1 %}
 
        <div
         class="a1-mod-progress"
