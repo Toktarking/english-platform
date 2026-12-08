@@ -40,11 +40,18 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     ".up.railway.app",
+    ".sslip.io",
+    "gradivo.kz",
+    "www.gradivo.kz",
 ]
 
 
 CSRF_TRUSTED_ORIGINS = [
     "https://*.up.railway.app",
+    "http://*.sslip.io",
+    "https://*.sslip.io",
+    "https://gradivo.kz",
+    "https://www.gradivo.kz",
 ]
 
 
