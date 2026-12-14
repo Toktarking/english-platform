@@ -47,39 +47,127 @@
         });
     }
 
-    // Activate audio during a real user interaction.
+
+    let clockSample = null;
+    let nonRunningSince = null;
+    let lastRecoveryAt = 0;
+
+    const pendingResumes = new WeakSet();
+
+    function createAudioContext(reason) {
+        const previous = audioContext;
+
+        audioContext = null;
+        clockSample = null;
+        nonRunningSince = null;
+
+        if (previous && previous.state !== "closed") {
+            previous.close().catch(() => {});
+        }
+
+        audioContext = new AudioContextClass();
+
+        lastRecoveryAt = performance.now();
+
+        const context = audioContext;
+
+        console.info("[Gradivo Audio] Context created:", reason);
+
+        Object.keys(downloads).forEach(async name => {
+            if (buffers[name]) return;
+
+            try {
+                const data = await downloads[name];
+
+                if (data) {
+                    buffers[name] =
+                        await context.decodeAudioData(data.slice(0));
+                }
+            } catch (error) {
+                console.warn("[Gradivo Audio] Decode failed:", name, error);
+            }
+        });
+
+        return context;
+    }
+
+    function isAudioClockStalled(context, now) {
+        if (context.state !== "running") {
+            clockSample = null;
+            return false;
+        }
+
+        const current = context.currentTime;
+
+        if (
+            !clockSample ||
+            clockSample.context !== context ||
+            current > clockSample.time + 0.001
+        ) {
+            clockSample = {
+                context: context,
+                time: current,
+                observedAt: now
+            };
+
+            return false;
+        }
+
+        return now - clockSample.observedAt > 700;
+    }
+
     function unlockAudio(event) {
         if (!event.isTrusted || !AudioContextClass) return;
 
         try {
+            const now = performance.now();
+
             if (!audioContext || audioContext.state === "closed") {
-                audioContext = new AudioContextClass();
+                createAudioContext("initial activation");
+            }
 
-                const context = audioContext;
+            let context = audioContext;
 
-                Object.keys(downloads).forEach(async name => {
-                    try {
-                        const data = await downloads[name];
+            if (context.state === "running") {
+                nonRunningSince = null;
+            } else if (nonRunningSince === null) {
+                nonRunningSince = now;
+            }
 
-                        if (data) {
-                            buffers[name] =
-                                await context.decodeAudioData(data.slice(0));
-                        }
-                    } catch (error) {
+            const stalled = isAudioClockStalled(context, now);
+
+            const interruptedTooLong =
+                nonRunningSince !== null &&
+                now - nonRunningSince > 1500;
+
+            if (
+                (stalled || interruptedTooLong) &&
+                now - lastRecoveryAt > 1500
+            ) {
+                context = createAudioContext(
+                    stalled ? "stalled clock" : "interrupted audio"
+                );
+            }
+
+            if (
+                context.state !== "running" &&
+                !pendingResumes.has(context)
+            ) {
+                pendingResumes.add(context);
+
+                context.resume()
+                    .catch(error => {
                         console.warn(
-                            "[Gradivo Audio] Decode failed:", name, error
+                            "[Gradivo Audio] Resume failed:", error
                         );
-                    }
-                });
+                    })
+                    .finally(() => {
+                        pendingResumes.delete(context);
+                    });
             }
 
-            if (audioContext.state !== "running") {
-                audioContext.resume().catch(error => {
-                    console.warn("[Gradivo Audio] Resume failed:", error);
-                });
-            }
         } catch (error) {
-            console.warn("[Gradivo Audio] Unlock failed:", error);
+            console.warn("[Gradivo Audio] Recovery failed:", error);
         }
     }
 
