@@ -147,6 +147,25 @@ td{
  .streak-grid{grid-template-columns:1fr 1fr}
  .card-value{font-size:28px}
 }
+/* Period analytics */
+.date-form{flex-wrap:wrap;max-width:780px}
+.date-form label{display:grid;gap:3px;font-size:11px;color:#596174;font-weight:750}
+.date-form select,.date-form input{border:1px solid #e4e7ed;border-radius:8px;padding:7px;font:inherit;color:#171c2e;background:#fff}
+.date-form input[name="exclude_ids"]{width:160px}
+.chart-scroll{overflow-x:auto}
+.calendar-table{min-width:0;width:max-content}
+.calendar-table td,.calendar-table th{padding:8px;text-align:center}
+.calendar-table td:first-child,.calendar-table th:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}
+.day-cell{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;font-weight:800;font-size:12px}
+.day-cell.visit{background:#e5d9fb;color:#6735c5}
+.day-cell.study{background:#7141c7;color:white}
+.day-cell.both{background:#7141c7;color:white;box-shadow:inset 0 0 0 2px #c9b2f4}
+.day-cell.empty{background:#f1f2f6;color:#a0a6b3}
+.day-cell.unknown{background:#fff8e8;color:#94712e}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:12px;color:#596174;align-items:center}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.new-user{color:#25804b;font-size:10px;margin-left:5px}
+.chart .bar{min-height:0}
 </style>
 </head>
 
@@ -178,16 +197,29 @@ td{
  <div>
   <h1>Gradivo Admin</h1>
   <div class="subtitle">
-   Пользователи и обучение · {{ selected|date:"d.m.Y" }}
+   Пользователи и обучение · {{ period_start|date:"d.m.Y" }} — {{ selected|date:"d.m.Y" }}
   </div>
  </div>
 
  <form class="date-form" method="get">
-  <input
-   type="date"
-   name="date"
-   value="{{ selected_iso }}"
-   max="{{ today|date:'Y-m-d' }}">
+  <label>Период
+   <select name="period">
+    <option value="1" {% if period == "1" %}selected{% endif %}>1 день</option>
+    <option value="7" {% if period == "7" %}selected{% endif %}>7 дней</option>
+    <option value="30" {% if period == "30" %}selected{% endif %}>30 дней</option>
+    <option value="all" {% if period == "all" %}selected{% endif %}>Всё время до даты</option>
+    <option value="custom" {% if period == "custom" %}selected{% endif %}>Свой период</option>
+   </select>
+  </label>
+  <label>С (для своего периода)
+   <input type="date" name="start" value="{{ period_start|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+  </label>
+  <label>По (включительно)
+   <input type="date" name="date" value="{{ selected_iso }}" max="{{ today|date:'Y-m-d' }}">
+  </label>
+  <label>Исключить ID через запятую
+   <input name="exclude_ids" value="{{ exclude_ids }}" placeholder="5,7,9">
+  </label>
   <button type="submit">Показать</button>
  </form>
 </div>
@@ -215,19 +247,19 @@ td{
  </div>
 
  <div class="card">
-  <div class="card-label">Новых за выбранный день</div>
+  <div class="card-label">Новых за период</div>
   <div class="card-value">{{ registered_selected }}</div>
-  <div class="card-note">{{ selected|date:"d.m.Y" }}</div>
+  <div class="card-note">{{ period_days }} календ. дн.</div>
  </div>
 
  <div class="card">
   <div class="card-label">Зашли в Gradivo</div>
   <div class="card-value">{{ active_selected }}</div>
-  <div class="card-note">уникальные пользователи</div>
+  <div class="card-note">уникальные за период</div>
  </div>
 
  <div class="card">
-  <div class="card-label">Прошли ≥1 задания</div>
+  <div class="card-label">Завершили ≥1 урок</div>
   <div class="card-value">{{ users_with_tasks }}</div>
   <div class="card-note">Grammar или Vocabulary</div>
  </div>
@@ -235,39 +267,49 @@ td{
  <div class="card">
   <div class="card-label">Grammar завершено</div>
   <div class="card-value">{{ grammar_completed }}</div>
-  <div class="card-note">за выбранный день</div>
+  <div class="card-note">за выбранный период</div>
  </div>
 
  <div class="card">
   <div class="card-label">Vocabulary завершено</div>
   <div class="card-value">{{ vocab_completed }}</div>
-  <div class="card-note">за выбранный день</div>
+  <div class="card-note">за выбранный период</div>
  </div>
 
  <div class="card">
   <div class="card-label">Дневной план выполнен</div>
   <div class="card-value">{{ daily_plan_done }}</div>
-  <div class="card-note">пользователей</div>
+  <div class="card-note">уникальных за период</div>
  </div>
 
  <div class="card">
   <div class="card-label">С активным стриком</div>
   <div class="card-value">{{ streak_1 }}</div>
-  <div class="card-note">1+ дней</div>
+  <div class="card-note">1+ дней · на сегодня</div>
  </div>
 
+ <div class="card">
+  <div class="card-label">Учебная активность</div>
+  <div class="card-value">{{ learning_users }}</div>
+  <div class="card-note">учеников с сохранённым прогрессом за период</div>
+ </div>
+ <div class="card">
+  <div class="card-label">Новые с учебной активностью</div>
+  <div class="card-value">{{ new_learning }} / {{ registered_selected }}</div>
+  <div class="card-note">из зарегистрированных за период</div>
+ </div>
 </div>
-
 
 <section class="section">
  <div class="section-title">
   <div>
-   <h2>Активность за 30 дней</h2>
-   <div class="soft">DAU · уникальные авторизованные ученики</div>
+   <h2>Посещения по дням</h2>
+   <div class="soft">DAU · {{ calendar_start|date:"d.m.Y" }} — {{ selected|date:"d.m.Y" }}{% if period_days > calendar_count %} · последние 30 дней выбранного периода{% endif %}</div>
   </div>
  </div>
 
- <div class="chart">
+ <div class="chart-scroll">
+ <div class="chart" style="grid-template-columns:repeat({{ calendar_count }}, minmax(14px,1fr))">
  {% for row in activity_chart %}
   <div class="bar-wrap"
        data-label="{{ row.date|date:'d.m' }} · {{ row.count }}">
@@ -275,6 +317,10 @@ td{
         style="height:{{ row.height }}%"></div>
   </div>
  {% endfor %}
+ </div>
+ <div style="display:grid;grid-template-columns:repeat({{ calendar_count }},minmax(14px,1fr));gap:5px;font-size:10px;color:#8b93a4;text-align:center;margin-top:7px">
+ {% for row in activity_chart %}<span title="{{ row.date|date:'d.m.Y' }}">{{ row.date|date:"d" }}<br>{{ row.count }}</span>{% endfor %}
+ </div>
  </div>
 </section>
 
@@ -284,7 +330,7 @@ td{
   <div>
    <h2>Стрики сейчас</h2>
    <div class="soft">
-    Рассчитаны по текущей логике учебной активности A1
+    Только полностью выполненные дневные планы A1
    </div>
   </div>
  </div>
@@ -428,7 +474,7 @@ td{
   <div>
    <h2>Пользователи</h2>
    <div class="soft">
-    Последние 200 регистраций · показатели A1
+    Последние 200 регистраций · показатели за период и общий прогресс A1
    </div>
   </div>
  </div>
@@ -441,10 +487,13 @@ td{
     <th>Пользователь</th>
     <th>Регистрация</th>
     <th>Последний login</th>
-    <th>Зашёл {{ selected|date:"d.m" }}</th>
-    <th>Заданий {{ selected|date:"d.m" }}</th>
-    <th>Grammar</th>
-    <th>Vocabulary</th>
+    <th>Дней посещения</th>
+    <th>Дней учебной активности*</th>
+    <th>Grammar за период</th>
+    <th>Vocabulary за период</th>
+    <th>Дней плана</th>
+    <th>Grammar всего</th>
+    <th>Vocabulary всего</th>
     <th>🔥 Streak</th>
     <th>Учебная активность</th>
    </tr>
@@ -453,7 +502,7 @@ td{
   <tbody>
   {% for row in user_rows %}
    <tr>
-    <td class="user">{{ row.username }}</td>
+    <td class="user">{{ row.username }} <span class="soft">#{{ row.id }}</span>{% if row.is_new %}<span class="new-user">Новый</span>{% endif %}</td>
 
     <td>
      {{ row.date_joined|date:"d.m.Y H:i" }}
@@ -467,15 +516,11 @@ td{
      {% endif %}
     </td>
 
-    <td>
-     {% if row.active_selected %}
-      <span class="yes">Да</span>
-     {% else %}
-      <span class="no">—</span>
-     {% endif %}
-    </td>
-
-    <td>{{ row.selected_tasks }}</td>
+    <td>{{ row.visit_days }}</td>
+    <td>{{ row.learning_days }}</td>
+    <td>{{ row.grammar_period }}</td>
+    <td>{{ row.vocab_period }}</td>
+    <td>{{ row.plan_days }}</td>
     <td>{{ row.grammar_done }}</td>
     <td>{{ row.vocab_done }}</td>
     <td>{{ row.streak }}</td>
@@ -491,7 +536,7 @@ td{
    </tr>
   {% empty %}
    <tr>
-    <td colspan="9">Пользователей пока нет</td>
+    <td colspan="12">Пользователей пока нет</td>
    </tr>
   {% endfor %}
   </tbody>
@@ -501,6 +546,35 @@ td{
 
 </section>
 
+<section class="section">
+ <div class="section-title"><div>
+  <h2>Календарь активности учеников</h2>
+  <div class="soft">{{ calendar_start|date:"d.m.Y" }} — {{ selected|date:"d.m.Y" }}{% if period_days > calendar_count %} · последние 30 дней выбранного периода{% endif %}</div>
+ </div></div>
+ <div class="legend">
+  <span><i class="day-cell visit">○</i> Посещение</span>
+  <span><i class="day-cell study">●</i> Учебная активность*</span>
+  <span><i class="day-cell both">●</i> Оба события</span>
+  <span><i class="day-cell empty">·</i> Событий не найдено</span>
+  <span><i class="day-cell unknown">?</i> Нет истории посещений</span>
+ </div>
+ <div class="table-wrap">
+  <table class="calendar-table">
+   <thead><tr><th>Ученик</th>{% for day in calendar_days %}<th>{{ day|date:"d.m" }}</th>{% endfor %}<th>🔥 Сейчас</th></tr></thead>
+   <tbody>
+   {% for row in user_rows %}
+    <tr><td class="user">{{ row.username }} <span class="soft">#{{ row.id }}</span></td>
+     {% for cell in row.calendar %}
+      <td><span class="day-cell {{ cell.state }}" title="{{ cell.date|date:'d.m.Y' }}: {{ cell.note }}; завершено уроков: {{ cell.completed }}">{% if cell.completed %}{{ cell.completed }}{% else %}{{ cell.mark }}{% endif %}</span></td>
+     {% endfor %}
+     <td>{{ row.streak }}</td>
+    </tr>
+   {% empty %}<tr><td>Пользователей пока нет</td></tr>{% endfor %}
+   </tbody>
+  </table>
+ </div>
+ <p class="soft">* Учебная активность восстановлена по сохранённым датам обновления прогресса, повторения слов, завершения уроков и дневных планов. При повторных обновлениях старые даты могут не сохраниться. Число в ячейке — завершённые уроки, а не отдельные упражнения. Streak и «Учебная активность» в основной таблице (последняя дата) показывают текущее состояние по прежней логике.</p>
+</section>
 </main>
 </div>
 

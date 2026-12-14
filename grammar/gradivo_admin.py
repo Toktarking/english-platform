@@ -28,192 +28,37 @@ def _local_date(value):
 
 
 def _streak_maps(user_ids, today):
-    """
-    Batch version of the learner-profile streak logic.
+    """Streak: completed daily plans only. Last activity: any saved learning progress."""
+    from grammar.a1_streak import completed_plan_maps, current_streak
 
-    Uses the same underlying learning activity:
-    Grammar, Vocabulary, word review and completed daily plans.
-    """
-
-    dates = defaultdict(set)
-
+    user_ids = list(user_ids)
     if not user_ids:
         return {}, {}, {}
 
+    dates = defaultdict(set)
     recent_start = timezone.now() - timedelta(days=90)
+    sources = (
+        (A1VocabularyPracticeProgress, 'updated_at', {}),
+        (GrammarLessonProgress, 'updated_at', {'lesson__level': 'A1'}),
+        (UserWordProgress, 'last_reviewed_at', {}),
+    )
+    for model, field, extra in sources:
+        for uid, moment in model.objects.filter(
+            user_id__in=user_ids, **extra, **{field + '__gte': recent_start}
+        ).values_list('user_id', field):
+            if moment:
+                dates[uid].add(_local_date(moment))
 
-    for user_id, moment in (
-        A1VocabularyPracticeProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            updated_at__gte=recent_start,
-        )
-        .values_list("user_id", "updated_at")
-    ):
-        if moment:
-            dates[user_id].add(
-                _local_date(moment)
-            )
-
-    for user_id, moment in (
-        GrammarLessonProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            lesson__level="A1",
-            updated_at__gte=recent_start,
-        )
-        .values_list("user_id", "updated_at")
-    ):
-        if moment:
-            dates[user_id].add(
-                _local_date(moment)
-            )
-
-    for user_id, moment in (
-        UserWordProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            last_reviewed_at__gte=recent_start,
-        )
-        .values_list(
-            "user_id",
-            "last_reviewed_at",
-        )
-    ):
-        if moment:
-            dates[user_id].add(
-                _local_date(moment)
-            )
-
-    # --------------------------------------------------------
-    # Completion date for every A1 Grammar/Vocabulary step.
-    # Needed to reconstruct completed daily plans.
-    # --------------------------------------------------------
-
-    data = curriculum()
-
-    original_to_new = {
-        int(row["original_order"]):
-        int(row["number"])
-        for row in data["grammar"]
-    }
-
-    completion_dates = {}
-
-    for user_id, original_order, moment in (
-        GrammarLessonProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            lesson__level="A1",
-            lesson__order__in=list(
-                original_to_new
-            ),
-            status=GrammarLessonProgress.Status.COMPLETED,
-            completed_at__isnull=False,
-        )
-        .values_list(
-            "user_id",
-            "lesson__order",
-            "completed_at",
-        )
-    ):
-        number = original_to_new.get(
-            int(original_order)
-        )
-
-        if number and moment:
-            completion_dates[
-                (user_id, f"g:{number}")
-            ] = _local_date(moment)
-
-    for user_id, number, moment in (
-        A1VocabularyPracticeProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            completed_at__isnull=False,
-        )
-        .values_list(
-            "user_id",
-            "lesson_number",
-            "completed_at",
-        )
-    ):
-        if moment:
-            completion_dates[
-                (user_id, f"v:{int(number)}")
-            ] = _local_date(moment)
-
-    # A completed saved daily plan counts as a streak date.
-    for snap in (
-        A1DailyPlanSnapshot.objects
-        .filter(
-            user_id__in=user_ids,
-            date__lte=today,
-        )
-        .only(
-            "user_id",
-            "date",
-            "required_steps",
-        )
-    ):
-        required = list(
-            snap.required_steps or []
-        )
-
-        if not required:
-            continue
-
-        complete = all(
-            completion_dates.get(
-                (snap.user_id, key)
-            ) is not None
-            and
-            completion_dates[
-                (snap.user_id, key)
-            ] <= snap.date
-            for key in required
-        )
-
-        if complete:
-            dates[snap.user_id].add(
-                snap.date
-            )
-
+    plan_dates, completion_dates = completed_plan_maps(user_ids, today)
     streaks = {}
     last_activity = {}
+    for uid in user_ids:
+        done = plan_dates.get(uid, set())
+        dates[uid].update(done)
+        streaks[uid] = current_streak(done, today)
+        last_activity[uid] = max(dates[uid], default=None)
 
-    for user_id in user_ids:
-        user_dates = dates.get(
-            user_id,
-            set(),
-        )
-
-        if user_dates:
-            last_activity[user_id] = max(
-                user_dates
-            )
-        else:
-            last_activity[user_id] = None
-
-        cursor = (
-            today
-            if today in user_dates
-            else today - timedelta(days=1)
-        )
-
-        streak = 0
-
-        while cursor in user_dates:
-            streak += 1
-            cursor -= timedelta(days=1)
-
-        streaks[user_id] = streak
-
-    return (
-        streaks,
-        last_activity,
-        completion_dates,
-    )
+    return streaks, last_activity, completion_dates
 
 
 @staff_member_required(
@@ -224,26 +69,47 @@ def dashboard(request):
 
     today = timezone.localdate()
 
-    selected = today
-
-    raw_date = request.GET.get("date")
-
-    if raw_date:
+    # The end date is inclusive. Default: today and six previous days.
+    def parse_date(raw, fallback):
         try:
-            selected = date.fromisoformat(
-                raw_date
-            )
-        except ValueError:
-            selected = today
+            return min(today, max(date(2000, 1, 1), date.fromisoformat(raw)))
+        except (TypeError, ValueError):
+            return fallback
 
+    selected = parse_date(request.GET.get("date"), today)
+    period = request.GET.get("period", "7")
+    if period not in {"1", "7", "30", "all", "custom"}:
+        period = "7"
+
+    # Optional, explicit exclusions; no guesses based on user names.
+    excluded_ids = sorted({
+        int(value.strip())
+        for value in request.GET.get("exclude_ids", "").split(",")[:200]
+        if value.strip().isascii() and value.strip().isdigit()
+        and len(value.strip()) <= 18 and int(value.strip()) > 0
+    })
     learners = (
-        User.objects
-        .filter(
-            is_staff=False,
-            is_superuser=False,
-        )
+        User.objects.filter(is_staff=False, is_superuser=False)
+        .exclude(pk__in=excluded_ids)
         .order_by("-date_joined")
     )
+    default_start = selected - timedelta(days=6)
+    if period == "all":
+        earliest = learners.order_by("date_joined").values_list(
+            "date_joined", flat=True
+        ).first()
+        period_start = min(selected, _local_date(earliest)) if earliest else selected
+    elif period == "custom":
+        period_start = min(selected, parse_date(request.GET.get("start"), default_start))
+    else:
+        period_start = selected - timedelta(days=int(period) - 1)
+    period_days = (selected - period_start).days + 1
+    # Keep calendar and chart readable even for long reports.
+    calendar_start = max(period_start, selected - timedelta(days=29))
+    calendar_days = [
+        calendar_start + timedelta(days=i)
+        for i in range((selected - calendar_start).days + 1)
+    ]
 
     user_ids = list(
         learners.values_list(
@@ -254,57 +120,58 @@ def dashboard(request):
 
     total_users = len(user_ids)
 
-    registered_selected = (
-        learners
-        .filter(
-            date_joined__date=selected
-        )
-        .count()
-    )
+    registered_ids = set(learners.filter(
+        date_joined__date__range=(period_start, selected)
+    ).values_list("id", flat=True))
+    registered_selected = len(registered_ids)
 
-    active_selected_ids = set(
-        UserActivityDay.objects
-        .filter(
-            date=selected,
+    visits = defaultdict(set)
+    dau = defaultdict(set)
+    for user_id, day in UserActivityDay.objects.filter(
+        date__range=(period_start, selected), user_id__in=user_ids,
+    ).values_list("user_id", "date"):
+        visits[user_id].add(day)
+        if day >= calendar_start:
+            dau[day].add(user_id)
+    active_selected_ids = set(visits)
+
+    # These are completed lessons, not individual interactive exercises.
+    grammar_events = list(GrammarLessonProgress.objects.filter(
+        user_id__in=user_ids, lesson__level="A1",
+        status=GrammarLessonProgress.Status.COMPLETED,
+        completed_at__date__range=(period_start, selected),
+    ).values_list("user_id", "completed_at"))
+    vocab_events = list(A1VocabularyPracticeProgress.objects.filter(
+        user_id__in=user_ids,
+        completed_at__date__range=(period_start, selected),
+    ).values_list("user_id", "completed_at"))
+    grammar_selected = [uid for uid, moment in grammar_events]
+    vocab_selected = [uid for uid, moment in vocab_events]
+    users_with_tasks = set(grammar_selected) | set(vocab_selected)
+    grammar_period = defaultdict(int)
+    vocab_period = defaultdict(int)
+    learning_dates = defaultdict(set)
+    completed_on_day = defaultdict(int)
+    for events, totals in ((grammar_events, grammar_period), (vocab_events, vocab_period)):
+        for uid, moment in events:
+            day = _local_date(moment)
+            totals[uid] += 1
+            learning_dates[uid].add(day)
+            completed_on_day[uid, day] += 1
+
+    # Progress rows hold the latest update/review, not a full event history.
+    for model, field, extra in (
+        (GrammarLessonProgress, "updated_at", {"lesson__level": "A1"}),
+        (A1VocabularyPracticeProgress, "updated_at", {}),
+        (UserWordProgress, "last_reviewed_at", {}),
+    ):
+        for uid, moment in model.objects.filter(
             user_id__in=user_ids,
-        )
-        .values_list(
-            "user_id",
-            flat=True,
-        )
-    )
-
-    grammar_selected = list(
-        GrammarLessonProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            lesson__level="A1",
-            status=GrammarLessonProgress.Status.COMPLETED,
-            completed_at__date=selected,
-        )
-        .values_list(
-            "user_id",
-            flat=True,
-        )
-    )
-
-    vocab_selected = list(
-        A1VocabularyPracticeProgress.objects
-        .filter(
-            user_id__in=user_ids,
-            completed_at__date=selected,
-        )
-        .values_list(
-            "user_id",
-            flat=True,
-        )
-    )
-
-    users_with_tasks = (
-        set(grammar_selected)
-        |
-        set(vocab_selected)
-    )
+            **extra,
+            **{field + "__date__range": (period_start, selected)},
+        ).values_list("user_id", field):
+            if moment:
+                learning_dates[uid].add(_local_date(moment))
 
     (
         streaks,
@@ -320,13 +187,13 @@ def dashboard(request):
     # on the selected calendar date?
     # --------------------------------------------------------
 
-    daily_plan_done = 0
+    plan_dates = defaultdict(set)
 
     for snap in (
         A1DailyPlanSnapshot.objects
         .filter(
             user_id__in=user_ids,
-            date=selected,
+            date__range=(period_start, selected),
         )
         .only(
             "user_id",
@@ -347,73 +214,24 @@ def dashboard(request):
                 and
                 completion_dates[
                     (snap.user_id, key)
-                ] <= selected
+                ] <= snap.date
                 for key in required
             )
         ):
-            daily_plan_done += 1
+            plan_dates[snap.user_id].add(snap.date)
+            learning_dates[snap.user_id].add(snap.date)
 
-    # --------------------------------------------------------
-    # 30-day DAU chart
-    # --------------------------------------------------------
+    daily_plan_done = len(plan_dates)
+    new_learning = len(registered_ids & set(learning_dates))
 
-    chart_start = (
-        today - timedelta(days=29)
-    )
-
-    dau_raw = {
-        row["date"]: row["count"]
-        for row in (
-            UserActivityDay.objects
-            .filter(
-                date__gte=chart_start,
-                date__lte=today,
-                user_id__in=user_ids,
-            )
-            .values("date")
-            .annotate(
-                count=models_count("user_id")
-            )
-        )
-    }
-
-    maximum = max(
-        dau_raw.values(),
-        default=1,
-    )
-
+    # Daily visits for the visible calendar window (up to 30 days).
+    maximum = max((len(ids) for ids in dau.values()), default=1)
     activity_chart = []
-
-    for offset in range(30):
-        day = (
-            chart_start
-            + timedelta(days=offset)
-        )
-
-        count = dau_raw.get(
-            day,
-            0,
-        )
-
-        height = (
-            max(
-                5,
-                round(
-                    count
-                    /
-                    maximum
-                    *
-                    100
-                ),
-            )
-            if count
-            else 2
-        )
-
+    for day in calendar_days:
+        count = len(dau.get(day, ()))
         activity_chart.append({
-            "date": day,
-            "count": count,
-            "height": height,
+            "date": day, "count": count,
+            "height": max(5, round(count / maximum * 100)) if count else 0,
         })
 
     tracking_start = (
@@ -473,7 +291,39 @@ def dashboard(request):
     user_rows = []
 
     for user in learners[:200]:
+        uid = user.id
+        joined = _local_date(user.date_joined)
+        visit_dates = visits.get(uid, set())
+        study_dates = learning_dates.get(uid, set())
+        cells = []
+        for day in calendar_days:
+            visited = day in visit_dates
+            studied = day in study_dates
+            completed = completed_on_day.get((uid, day), 0)
+            if visited and studied:
+                state, mark, note = "both", "●", "Посещение и учебная активность"
+            elif studied:
+                state, mark, note = "study", "●", "Учебная активность"
+            elif visited:
+                state, mark, note = "visit", "○", "Посещение"
+            elif day < joined:
+                state, mark, note = "empty", "—", "До регистрации"
+            elif not tracking_start or day < tracking_start:
+                state, mark, note = "unknown", "?", "Нет истории посещений"
+            else:
+                state, mark, note = "empty", "·", "Событий не найдено"
+            cells.append({
+                "date": day, "state": state, "mark": mark,
+                "note": note, "completed": completed,
+            })
         user_rows.append({
+            "visit_days": len(visit_dates),
+            "learning_days": len(study_dates),
+            "grammar_period": grammar_period[uid],
+            "vocab_period": vocab_period[uid],
+            "plan_days": len(plan_dates.get(uid, set())),
+            "calendar": cells,
+            "is_new": uid in registered_ids,
             "id": user.id,
             "username": user.username,
             "date_joined": user.date_joined,
@@ -535,6 +385,15 @@ def dashboard(request):
         "grammar/gradivo_admin_dashboard.html",
         {
             "selected": selected,
+            "period": period,
+            "period_start": period_start,
+            "period_days": period_days,
+            "calendar_start": calendar_start,
+            "calendar_days": calendar_days,
+            "calendar_count": len(calendar_days),
+            "exclude_ids": ",".join(str(uid) for uid in excluded_ids),
+            "learning_users": len(learning_dates),
+            "new_learning": new_learning,
             "selected_iso":
                 selected.isoformat(),
 

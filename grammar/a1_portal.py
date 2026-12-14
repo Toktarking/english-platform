@@ -418,46 +418,35 @@ def _all_steps(user):
 
 
 def _week_activity(user):
-    """A real activity indicator; not a payout-qualifying daily completion."""
-    recent_start = timezone.now() - timedelta(days=90)
-    dates = set()
-
-    for moment in A1VocabularyPracticeProgress.objects.filter(
-        user=user, updated_at__gte=recent_start,
-    ).values_list("updated_at", flat=True):
-        if moment:
-            dates.add(timezone.localtime(moment).date())
-
-    for moment in GrammarLessonProgress.objects.filter(
-        user=user, lesson__level="A1", updated_at__gte=recent_start,
-    ).values_list("updated_at", flat=True):
-        if moment:
-            dates.add(timezone.localtime(moment).date())
-
-    for moment in UserWordProgress.objects.filter(
-        user=user, last_reviewed_at__gte=recent_start,
-    ).values_list("last_reviewed_at", flat=True):
-        if moment:
-            dates.add(timezone.localtime(moment).date())
+    """Flames are full plans; partial learning remains visible separately."""
+    from grammar.a1_streak import current_streak
 
     today = timezone.localdate()
-    dates.update(a1_week_history.credited_dates(user, today))
+    dates = a1_week_history.credited_dates(user, today)
+    learning_dates = set(dates)
+    recent_start = timezone.now() - timedelta(days=90)
+    for model, field, extra in (
+        (A1VocabularyPracticeProgress, 'updated_at', {}),
+        (GrammarLessonProgress, 'updated_at', {'lesson__level': 'A1'}),
+        (UserWordProgress, 'last_reviewed_at', {}),
+    ):
+        for moment in model.objects.filter(
+            user=user, **extra, **{field + '__gte': recent_start}
+        ).values_list(field, flat=True):
+            if moment:
+                learning_dates.add(timezone.localtime(moment).date())
     monday = today - timedelta(days=today.weekday())
     week = [
         {
-            "short": WEEKDAYS[i],
-            "date": monday + timedelta(days=i),
-            "is_today": (monday + timedelta(days=i)) == today,
-            "active": (monday + timedelta(days=i)) in dates,
+            'short': WEEKDAYS[i],
+            'date': monday + timedelta(days=i),
+            'is_today': monday + timedelta(days=i) == today,
+            'active': monday + timedelta(days=i) in dates,
+            'learning_active': monday + timedelta(days=i) in learning_dates,
         }
         for i in range(7)
     ]
-    cursor = today if today in dates else today - timedelta(days=1)
-    streak = 0
-    while cursor in dates:
-        streak += 1
-        cursor -= timedelta(days=1)
-    return week, streak
+    return week, current_streak(dates, today)
 
 
 def _grammar_study_days(steps):

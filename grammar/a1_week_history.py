@@ -113,10 +113,12 @@ def completion_events(user):
     return events
 
 
-def credited_dates(user, today=None):
+def credited_dates(user, today=None, *, events=None):
     """A pre-completed daily plan counts only from its calendar date onward."""
     today = today or timezone.localdate()
-    events = {e["key"]: e["day"] for e in completion_events(user)}
+    if events is None:
+        events = completion_events(user)
+    events = {e["key"]: e["day"] for e in events}
     dates = set()
     for snap in A1DailyPlanSnapshot.objects.filter(user=user, date__lte=today):
         required = list(snap.required_steps or [])
@@ -211,13 +213,13 @@ def week_details(user, activity_week, today=None, study_days=None):
             elif full:
                 status = "complete"
                 message = "Все задания дня выполнены!"
-            elif item["active"] or complete_count:
+            elif item.get("learning_active", item["active"]) or complete_count:
                 status = "partial"
                 message = f"Выполнено {complete_count} из {len(required)} заданий дня."
             else:
                 status = "pending" if day == today else "missed"
                 message = "План ещё не выполнен." if day == today else "План этого дня не завершён."
-        elif history_rows or item["active"]:
+        elif history_rows or item.get("learning_active", item["active"]):
             status = "history"
             message = ("Есть завершённые уроки, но дневной план для этой даты не был сохранён. "
                        "Показываем историю без выдуманной галочки.")
