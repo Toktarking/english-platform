@@ -1899,34 +1899,9 @@ const savedLessonProgress =
     */
 
     function playQuietCorrectSound() {
-
-        window.setTimeout(
-            function () {
-
-                const correctAudio =
-                    new Audio(
-                        "{% static 'vocabulary/sounds/correct.mp3' %}"
-                    );
-
-                correctAudio.volume =
-                    0.18;
-
-                correctAudio.play()
-                    .catch(
-                        function (error) {
-
-                            console.log(
-                                "Correct sound error:",
-                                error
-                            );
-
-                        }
-                    );
-
-            },
-            70
-        );
-
+        if (typeof window.playSound === "function") {
+            window.playSound("quietCorrect");
+        }
     }
 
 

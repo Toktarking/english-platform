@@ -4,7 +4,8 @@
     const soundSources = {
         click: "/static/vocabulary/sounds/click.mp3",
         victory: "/static/vocabulary/sounds/victory.mp3",
-        correct: "/static/vocabulary/sounds/correct.mp3",
+        correct: "/static/vocabulary/sounds/correct_feedback.mp3",
+        quietCorrect: "/static/vocabulary/sounds/correct_quiet.mp3",
         wrong: "/static/vocabulary/sounds/wrong.mp3",
         letterAdd: "/static/vocabulary/sounds/letter_add.mp3",
         letterRemove: "/static/vocabulary/sounds/letter_remove.mp3",
@@ -13,7 +14,8 @@
     const soundVolumes = {
         click: 0.30,
         victory: 0.45,
-        correct: 0.40,
+        correct: 1.0,
+        quietCorrect: 1.0,
         wrong: 0.35,
         letterAdd: 0.25,
         letterRemove: 0.20,
