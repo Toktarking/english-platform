@@ -25,3 +25,14 @@ staticfiles/
 *.guest_backup
 *.trial_dashboard_backup
 *.before_*
+
+# Additional local backups
+*.a1_backup_*
+*.bak_before_*
+*.backup_*
+db.sqlite3.backup-*
+
+# Gradivo persistent media storage
+/grammar/static/grammar/videos/
+/vocabulary/static/vocabulary/gifs/
+/media/vocabulary_audio/
