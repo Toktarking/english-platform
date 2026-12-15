@@ -1,3 +1,4 @@
+from config import pwa
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -19,6 +20,21 @@ from grammar import dev_tools
 
 
 urlpatterns = [
+
+    # GRADIVO PWA V1
+
+    path(
+        "manifest.webmanifest",
+        pwa.manifest,
+        name="gradivo_manifest",
+    ),
+
+    path(
+        "service-worker.js",
+        pwa.service_worker,
+        name="gradivo_service_worker",
+    ),
+
 
     # TEMP_QA_COMPLETE_ROUTES_V1
     # Только для toktar343.

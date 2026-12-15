@@ -1,0 +1,33 @@
+{% load static %}
+
+<link rel="manifest"
+      href="{% url 'gradivo_manifest' %}">
+
+<link rel="apple-touch-icon"
+      href="{% static 'grammar/pwa/icon-180.png' %}">
+
+<meta name="apple-mobile-web-app-title"
+      content="Gradivo">
+
+<meta name="apple-mobile-web-app-capable"
+      content="yes">
+
+<script>
+(function () {
+    if (!("serviceWorker" in navigator)) {
+        return;
+    }
+
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register(
+            "{% url 'gradivo_service_worker' %}",
+            { scope: "/" }
+        ).catch(function (error) {
+            console.warn(
+                "Gradivo PWA:",
+                error
+            );
+        });
+    });
+})();
+</script>
