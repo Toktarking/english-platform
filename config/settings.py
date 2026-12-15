@@ -66,6 +66,7 @@ SECURE_PROXY_SSL_HEADER = (
 # =========================================================
 
 INSTALLED_APPS = [
+    "gradivo_push",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

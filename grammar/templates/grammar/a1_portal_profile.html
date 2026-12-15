@@ -56,6 +56,9 @@
    <div class="portal-stat"><strong>{{ modules_done }} / {{ total_modules }}</strong><span>модулей пройдено</span></div>
   </div>
  </article>
+{% if request.user.username == "toktar" %}
+{% include "grammar/push_settings.html" %}
+{% endif %}
 </section>
 <dialog id="a1-week-dialog" class="portal-week-dialog" aria-labelledby="a1-week-dialog-title">
  <div class="portal-week-dialog-layout">

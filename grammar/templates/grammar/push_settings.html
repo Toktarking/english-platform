@@ -1,0 +1,146 @@
+<article class="portal-panel" id="gradivo-push-panel">
+
+    <h2 class="portal-title">🔔 Напоминания</h2>
+
+    <p class="portal-soft">
+        Не пропускай занятия и сохраняй свой Streak.
+    </p>
+
+    {% csrf_token %}
+
+    <button
+        type="button"
+        id="gradivo-push-button"
+        class="portal-primary"
+        style="width:100%;border:0;cursor:pointer"
+        disabled
+    >Включить уведомления</button>
+
+    <p class="portal-soft" id="gradivo-push-status"
+       aria-live="polite"></p>
+
+</article>
+
+<script>
+(function () {
+    const button = document.getElementById("gradivo-push-button");
+    const status = document.getElementById("gradivo-push-status");
+    const csrf = document.querySelector(
+        "#gradivo-push-panel [name=csrfmiddlewaretoken]"
+    ).value;
+
+    let reg;
+    let key;
+    let subscription;
+
+    if (
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window) ||
+        !("Notification" in window)
+    ) {
+        status.textContent =
+            "На iPhone открой Gradivo через иконку на главном экране.";
+        return;
+    }
+
+    function decodeKey(value) {
+        const padded = value + "=".repeat((4 - value.length % 4) % 4);
+
+        return Uint8Array.from(
+            atob(padded.replace(/-/g, "+").replace(/_/g, "/")),
+            c => c.charCodeAt(0)
+        );
+    }
+
+    async function post(path, data) {
+        const response = await fetch("/push/" + path + "/", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrf
+            },
+            body: JSON.stringify(data)
+        });
+
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        return response.json();
+    }
+
+    function updateButton() {
+        button.textContent = subscription
+            ? "Отключить уведомления"
+            : "Включить уведомления";
+    }
+
+    async function initialize() {
+        const response = await fetch("/push/config/", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) throw new Error("Configuration unavailable");
+
+        const config = await response.json();
+
+        if (!config.publicKey) {
+            status.textContent = "Уведомления пока не настроены.";
+            return;
+        }
+
+        key = decodeKey(config.publicKey);
+
+        reg = await navigator.serviceWorker.ready;
+        subscription = await reg.pushManager.getSubscription();
+
+        if (subscription) {
+            const result = await post(
+                "subscribe", subscription.toJSON()
+            );
+            status.textContent = "Устройство №" + result.device;
+        }
+
+        updateButton();
+        button.disabled = false;
+    }
+
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+
+        try {
+            if (subscription) {
+                await post("unsubscribe", {
+                    endpoint: subscription.endpoint
+                });
+
+                await subscription.unsubscribe();
+
+                subscription = null;
+                status.textContent = "Уведомления отключены.";
+            } else {
+                subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: key
+                });
+
+                const result = await post(
+                    "subscribe", subscription.toJSON()
+                );
+
+                status.textContent =
+                    "Уведомления включены. Устройство №" + result.device;
+            }
+        } catch (error) {
+            status.textContent =
+                "Не удалось изменить подписку: " + error.message;
+        } finally {
+            updateButton();
+            button.disabled = false;
+        }
+    });
+
+    initialize().catch(error => {
+        status.textContent = "Ошибка: " + error.message;
+    });
+})();
+</script>

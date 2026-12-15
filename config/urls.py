@@ -20,6 +20,7 @@ from grammar import dev_tools
 
 
 urlpatterns = [
+    path("push/", include("gradivo_push.urls")),
 
     # GRADIVO PWA V1
 
