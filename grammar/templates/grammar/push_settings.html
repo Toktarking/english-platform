@@ -32,6 +32,19 @@
     let reg;
     let key;
     let subscription;
+    let enabled = false;
+
+    // GRADIVO_PUSH_ALL_USERS_V1
+
+    async function endpointHash(endpoint) {
+        const bytes = new TextEncoder().encode(endpoint);
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+
+        return Array.from(
+            new Uint8Array(digest),
+            b => b.toString(16).padStart(2, "0")
+        ).join("");
+    }
 
     if (
         !("serviceWorker" in navigator) ||
@@ -69,7 +82,7 @@
     }
 
     function updateButton() {
-        button.textContent = subscription
+        button.textContent = enabled
             ? "Отключить уведомления"
             : "Включить уведомления";
     }
@@ -94,10 +107,13 @@
         subscription = await reg.pushManager.getSubscription();
 
         if (subscription) {
-            const result = await post(
-                "subscribe", subscription.toJSON()
-            );
-            status.textContent = "Устройство №" + result.device;
+            const hash = await endpointHash(subscription.endpoint);
+
+            enabled = (config.endpointHashes || []).includes(hash);
+
+            if (enabled) {
+                status.textContent = "Уведомления включены.";
+            }
         }
 
         updateButton();
@@ -108,25 +124,29 @@
         button.disabled = true;
 
         try {
-            if (subscription) {
+            if (enabled && subscription) {
                 await post("unsubscribe", {
                     endpoint: subscription.endpoint
                 });
 
+                enabled = false;
                 await subscription.unsubscribe();
 
                 subscription = null;
                 status.textContent = "Уведомления отключены.";
             } else {
-                subscription = await reg.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: key
-                });
+                if (!subscription) {
+                    subscription = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: key
+                    });
+                }
 
                 const result = await post(
                     "subscribe", subscription.toJSON()
                 );
 
+                enabled = true;
                 status.textContent =
                     "Уведомления включены. Устройство №" + result.device;
             }

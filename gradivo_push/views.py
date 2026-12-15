@@ -14,20 +14,19 @@ from .services import public_key, valid_endpoint, decode_key
 @require_GET
 @never_cache
 def configuration(request):
-    if request.user.get_username() != "toktar":
-        return JsonResponse({"error": "Unavailable"}, status=403)
-
     return JsonResponse({
         "publicKey": public_key(),
+        "endpointHashes": list(
+            PushSubscription.objects.filter(
+                user=request.user
+            ).values_list("endpoint_hash", flat=True)
+        ),
     })
 
 
 @login_required
 @require_POST
 def subscribe(request):
-    if request.user.get_username() != "toktar":
-        return JsonResponse({"error": "Unavailable"}, status=403)
-
     try:
         data = json.loads(request.body)
         endpoint = data["endpoint"]
@@ -70,9 +69,6 @@ def subscribe(request):
 @login_required
 @require_POST
 def unsubscribe(request):
-    if request.user.get_username() != "toktar":
-        return JsonResponse({"error": "Unavailable"}, status=403)
-
     try:
         endpoint = json.loads(request.body)["endpoint"]
 

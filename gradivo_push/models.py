@@ -19,3 +19,29 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"Push device {self.pk}"
+
+
+class ReminderDelivery(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+    )
+
+    endpoint_hash = models.CharField(max_length=64)
+    date = models.DateField()
+    hour = models.PositiveSmallIntegerField()
+
+    status = models.CharField(
+        max_length=20,
+        default="claimed",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["endpoint_hash", "date", "hour"],
+                name="unique_gradivo_daily_reminder",
+            )
+        ]
