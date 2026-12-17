@@ -1238,3 +1238,39 @@ class BonusLedger(models.Model):
             f"{sign}{self.amount} · "
             f"{self.source_key}"
         )
+
+
+class IndependentCoursePreference(models.Model):
+    class Track(models.TextChoices):
+        LEGACY = "legacy", "Совместный курс A1"
+        GRAMMAR = "grammar", "Grammar"
+        VOCABULARY_A1 = "vocabulary_a1", "Vocabulary A1"
+        VOCABULARY_A2 = "vocabulary_a2", "Vocabulary A2"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="independent_course_preference",
+    )
+    track = models.CharField(max_length=20, choices=Track.choices, default=Track.LEGACY)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class IndependentDailyPlan(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="independent_daily_plans",
+    )
+    track = models.CharField(max_length=20, choices=IndependentCoursePreference.Track.choices)
+    date = models.DateField(db_index=True)
+    lesson_key = models.PositiveIntegerField()
+    sequence_number = models.PositiveIntegerField()
+    title = models.CharField(max_length=300)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "track", "date"], name="unique_independent_daily_plan",
+            ),
+        ]

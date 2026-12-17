@@ -331,7 +331,7 @@ Lesson {{ lesson.number }} | {{ group.name }}
 
 
 <a
-    href="{% url 'a1_app_home' %}"
+    href="{% if independent_vocab_home %}{% url 'a1_app_home' %}{% elif independent_vocab %}{% url 'independent_courses' %}?tab=vocabulary{% else %}{% url 'a1_app_home' %}{% endif %}"
     class="back"
 >
     ← Назад на главную
@@ -556,7 +556,7 @@ Lesson {{ lesson.number }} | {{ group.name }}
 
 
     <a
-        href="{% if request.session.trial_guest_user_id %}{% url 'vocabulary:trial_dashboard' %}{% else %}{% url 'vocabulary:dashboard' %}{% endif %}"
+        href="{% if independent_vocab_home %}{% url 'a1_app_home' %}{% elif independent_vocab %}{% url 'independent_courses' %}?tab=vocabulary{% elif request.session.trial_guest_user_id %}{% url 'vocabulary:trial_dashboard' %}{% else %}{% url 'vocabulary:dashboard' %}{% endif %}"
         class="back"
     >
         Back to lessons

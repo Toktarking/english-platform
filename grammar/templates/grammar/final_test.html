@@ -536,7 +536,7 @@ Final Test · {{ lesson.title }}
 
                 const homePath =
                     new URL(
-                        "{% url 'a1_app_home' %}",
+                        "{% if independent_grammar_extension and not independent_grammar_home %}{% url 'independent_courses' %}?tab=grammar{% else %}{% url 'a1_app_home' %}{% endif %}",
                         window.location.origin
                     ).pathname;
 

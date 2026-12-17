@@ -1724,10 +1724,11 @@
 
 
 
+{% include "grammar/a1_portal_styles.html" %}
+{% if not independent_course %}
 <div class="a1-home-current-ui">
 
 {% a1_module1_practice request.user as module1_practice %}
-{% include "grammar/a1_portal_styles.html" %}
 {% include "grammar/a1_home_hero.html" %}
 <section class="portal">
  <div class="portal-kicker">ПЛАН НА СЕГОДНЯ</div>
@@ -1958,6 +1959,7 @@
 </section>
 
 </div>
+{% endif %}
 
 
 <!-- A1_DESKTOP_HOME_DASHBOARD_V2 -->
@@ -3011,7 +3013,7 @@
             </h1>
 
             <div class="gd-home-date">
-                Сегодня {{ today|date:"d.m.Y" }}
+                Сегодня {{ today|date:"d.m.Y" }}{% if independent_course %} · {{ track_title }}{% endif %}
             </div>
 
         </div>
@@ -3126,6 +3128,7 @@
 
     <!-- CURRENT LESSON -->
 
+    {% with hero=hero_step|default:first_step %}
     <section class="gd-current">
 
 
@@ -3133,39 +3136,60 @@
 
             <div class="gd-current-badge">
 
-                Текущий урок ·
-                Module {{ first_step.module_id }}
+                {% if independent_course and plan_done and next_step %}✓ План выполнен · Следующий урок{% elif independent_course and plan_done %}✓ План выполнен{% else %}Текущий урок{% endif %} ·
+                {% if independent_course %}{{ track_title }}{% else %}Module {{ hero.module_id }}{% endif %}
 
             </div>
 
 
             <h2 class="gd-current-title">
 
-                {% if first_step.kind == "grammar" %}
-                    Grammar
+                {% if independent_course and plan_done and not next_step %}
+                    Все уроки курса пройдены!
                 {% else %}
-                    Vocabulary
+                    {% if independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                    {{ hero.number }} · {{ hero.title }}
                 {% endif %}
-
-                {{ first_step.number }}
-                ·
-                {{ first_step.title }}
 
             </h2>
 
 
             <div class="gd-current-module">
 
-                {{ first_step.module_title }}
+                {% if not independent_course or not plan_done or next_step %}{{ hero.module_title }}{% endif %}
 
             </div>
 
 
-            {% if first_step.url %}
+            {% if independent_course and plan_done %}
+                {% if next_step %}
+                    {% if next_step.url %}
+                    <a class="gd-current-button" href="{{ next_step.url }}">Пройти следующий урок →</a>
+                    {% elif next_step.locked %}
+                    <form method="post" action="{% url 'independent_course_select' %}">
+                      {% csrf_token %}<input type="hidden" name="track" value="legacy">
+                      <button class="gd-current-button" type="submit" style="border:0;cursor:pointer">Открыть доступ к A1 →</button>
+                    </form>
+                    {% else %}
+                    <div style="margin-top:10px;color:#fff">Следующий урок ещё готовится.</div>
+                    {% endif %}
+                {% else %}
+                <a class="gd-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+                {% endif %}
+            {% elif independent_course and hero.locked %}
+            <div style="margin:10px 0;color:#fff">Для этого урока нужен доступ к A1.</div>
+            <form method="post" action="{% url 'independent_course_select' %}">
+              {% csrf_token %}<input type="hidden" name="track" value="legacy">
+              <button class="gd-current-button" type="submit" style="border:0;cursor:pointer">Открыть совместный A1 для покупки →</button>
+            </form>
+            {% elif independent_course and not hero.available %}
+            <div style="margin:10px 0;color:#fff">Этот урок ещё готовится.</div>
+            <a class="gd-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+            {% elif hero.url %}
 
             <a
                 class="gd-current-button"
-                href="{{ first_step.url }}"
+                href="{{ hero.url }}"
             >
                 Продолжить урок →
             </a>
@@ -3186,6 +3210,7 @@
 
         <!-- MODULE PICTURE -->
 
+        {% if not independent_course or not plan_done or next_step %}
         <div class="gd-current-visual">
 
             <div class="gd-module-picture">
@@ -3193,7 +3218,7 @@
                 <div class="gd-picture-back">
                 </div>
 
-                {% a1_topic_visual first_step as topic_visual %}
+                {% a1_topic_visual hero as topic_visual %}
 
                 <div
                     class="
@@ -3217,7 +3242,9 @@
 
         </div>
 
+    {% endif %}
     </section>
+    {% endwith %}
 
 
 
@@ -3253,7 +3280,7 @@
         >
 
 
-            {% for step in daily_steps %}
+            {% for step in upcoming_steps|default:daily_steps %}
 
 
             <div
@@ -3265,7 +3292,7 @@
 
                         gd-next-card--done
 
-                    {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+                    {% elif next_step and step.is_next_extra and step.url or first_step and step.kind == first_step.kind and step.number == first_step.number %}
 
                         gd-next-card--current
 
@@ -3293,11 +3320,7 @@
 
                     <div class="gd-next-name">
 
-                        {% if step.kind == "grammar" %}
-                            Grammar
-                        {% else %}
-                            Vocabulary
-                        {% endif %}
+                        {% if independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
 
                         {{ step.number }}
                         ·
@@ -3308,8 +3331,7 @@
 
                     <div class="gd-next-module">
 
-                        Module {{ step.module_id }}
-                        ·
+                        {% if not independent_course %}Module {{ step.module_id }} · {% endif %}
                         {{ step.module_title }}
 
                     </div>
@@ -3323,10 +3345,14 @@
                                 ✓ Пройдено
                             </span>
 
-                        {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+                        {% elif independent_course and step.locked %}
+                            <span class="gd-next-status-soon">Закрыто</span>
+                        {% elif independent_course and not step.available %}
+                            <span class="gd-next-status-soon">В подготовке</span>
+                        {% elif next_step and step.is_next_extra and step.url or first_step and step.kind == first_step.kind and step.number == first_step.number %}
 
                             <span class="gd-next-status-current">
-                                ● Текущий урок
+                                {% if step.is_next_extra %}● Следующий урок{% else %}● Текущий урок{% endif %}
                             </span>
 
                         {% else %}
@@ -3862,6 +3888,15 @@
 
 
 
+{% elif independent_course %}
+    <section class="gd-current">
+      <div class="gd-current-copy">
+        <div class="gd-current-badge">{{ track_title }}</div>
+        <h2 class="gd-current-title">{% if course_complete %}Все уроки курса пройдены!{% else %}Уроки пока недоступны{% endif %}</h2>
+        <a class="gd-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+      </div>
+    </section>
+</section>
 {% endif %}
 
 <!-- A1_DESKTOP_FIRST_STEP_SCOPE_END_V1 -->
@@ -3886,7 +3921,7 @@
             </h1>
 
             <div class="gm4-date">
-                Сегодня {{ today|date:"d.m.Y" }}
+                Сегодня {{ today|date:"d.m.Y" }}{% if independent_course %} · {{ track_title }}{% endif %}
             </div>
 
         </div>
@@ -4048,7 +4083,7 @@
 
     <!-- A1_MOBILE_NEXT_DAY_ACTION_V1_START -->
 
-    {% if day_is_complete %}
+    {% if day_is_complete and not independent_course %}
 
         {% a1_next_day_action request.user daily_steps next_day_available as mobile_next_day_action %}
 
@@ -4115,7 +4150,8 @@
 
     {% if first_step %}
 
-    {% a1_topic_visual first_step as mobile_v4_visual %}
+    {% with hero=hero_step|default:first_step %}
+    {% a1_topic_visual hero as mobile_v4_visual %}
 
     <section class="gm4-current">
 
@@ -4123,35 +4159,56 @@
         <div class="gm4-current-copy">
 
             <div class="gm4-current-badge">
-                Текущий урок · Module {{ first_step.module_id }}
+                {% if independent_course and plan_done and next_step %}✓ План выполнен · Следующий урок{% elif independent_course and plan_done %}✓ План выполнен{% else %}Текущий урок{% endif %} · {% if independent_course %}{{ track_title }}{% else %}Module {{ hero.module_id }}{% endif %}
             </div>
 
 
             <h2 class="gm4-current-title">
 
-                {% if first_step.kind == "grammar" %}
-                    Grammar
+                {% if independent_course and plan_done and not next_step %}
+                    Все уроки курса пройдены!
                 {% else %}
-                    Vocabulary
+                    {% if independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                    {{ hero.number }} · {{ hero.title }}
                 {% endif %}
-
-                {{ first_step.number }}
-                ·
-                {{ first_step.title }}
 
             </h2>
 
 
             <div class="gm4-current-module">
-                {{ first_step.module_title }}
+                {% if not independent_course or not plan_done or next_step %}{{ hero.module_title }}{% endif %}
             </div>
 
 
-            {% if first_step.url %}
+            {% if independent_course and plan_done %}
+                {% if next_step %}
+                    {% if next_step.url %}
+                    <a class="gm4-current-button" href="{{ next_step.url }}">Пройти следующий урок →</a>
+                    {% elif next_step.locked %}
+                    <form method="post" action="{% url 'independent_course_select' %}">
+                      {% csrf_token %}<input type="hidden" name="track" value="legacy">
+                      <button class="gm4-current-button" type="submit" style="border:0;cursor:pointer">Открыть доступ к A1 →</button>
+                    </form>
+                    {% else %}
+                    <div style="margin-top:10px;color:#fff">Следующий урок ещё готовится.</div>
+                    {% endif %}
+                {% else %}
+                <a class="gm4-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+                {% endif %}
+            {% elif independent_course and hero.locked %}
+            <div style="margin:10px 0;color:#fff">Для этого урока нужен доступ к A1.</div>
+            <form method="post" action="{% url 'independent_course_select' %}">
+              {% csrf_token %}<input type="hidden" name="track" value="legacy">
+              <button class="gm4-current-button" type="submit" style="border:0;cursor:pointer">Открыть совместный A1 для покупки →</button>
+            </form>
+            {% elif independent_course and not hero.available %}
+            <div style="margin:10px 0;color:#fff">Этот урок ещё готовится.</div>
+            <a class="gm4-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+            {% elif hero.url %}
 
             <a
                 class="gm4-current-button"
-                href="{{ first_step.url }}"
+                href="{{ hero.url }}"
             >
                 Продолжить урок →
             </a>
@@ -4172,6 +4229,7 @@
 
         <!-- VISUAL -->
 
+        {% if not independent_course or not plan_done or next_step %}
         <div class="gm4-current-visual">
 
             <div class="gm4-picture-back">
@@ -4192,8 +4250,18 @@
 
         </div>
 
+    {% endif %}
     </section>
+    {% endwith %}
 
+    {% elif independent_course %}
+    <section class="gm4-current">
+      <div class="gm4-current-copy">
+        <div class="gm4-current-badge">{{ track_title }}</div>
+        <h2 class="gm4-current-title">{% if course_complete %}Все уроки курса пройдены!{% else %}Уроки пока недоступны{% endif %}</h2>
+        <a class="gm4-current-button" href="{% url 'a1_course' %}">Весь учебный план →</a>
+      </div>
+    </section>
     {% endif %}
 
 
@@ -4221,7 +4289,7 @@
         <div class="gm4-next-list">
 
 
-            {% for step in daily_steps %}
+            {% for step in upcoming_steps|default:daily_steps %}
 
             <div
                 class="
@@ -4229,7 +4297,7 @@
 
                     {% if step.completed %}
                         gm4-next-card--done
-                    {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
+                    {% elif next_step and step.is_next_extra and step.url or first_step and step.kind == first_step.kind and step.number == first_step.number %}
                         gm4-next-card--current
                     {% else %}
                         gm4-next-card--soon
@@ -4253,11 +4321,7 @@
 
                     <div class="gm4-next-name">
 
-                        {% if step.kind == "grammar" %}
-                            Grammar
-                        {% else %}
-                            Vocabulary
-                        {% endif %}
+                        {% if independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
 
                         {{ step.number }}
                         ·
@@ -4268,8 +4332,7 @@
 
                     <div class="gm4-next-module">
 
-                        Module {{ step.module_id }}
-                        ·
+                        {% if not independent_course %}Module {{ step.module_id }} · {% endif %}
                         {{ step.module_title }}
 
                     </div>
@@ -4281,8 +4344,12 @@
 
                     {% if step.completed %}
                         ✓
-                    {% elif first_step and step.kind == first_step.kind and step.number == first_step.number %}
-                        Сейчас
+                    {% elif independent_course and step.locked %}
+                        Закрыто
+                    {% elif independent_course and not step.available %}
+                        В подготовке
+                    {% elif next_step and step.is_next_extra and step.url or first_step and step.kind == first_step.kind and step.number == first_step.number %}
+                        {% if step.is_next_extra %}Следующий{% else %}Сейчас{% endif %}
                     {% else %}
                         Скоро
                     {% endif %}
@@ -4316,7 +4383,7 @@
 {# A1_NEXT_DAY_ACTION_V1                                    #}
 {# ========================================================= #}
 
-{% if day_is_complete %}
+{% if day_is_complete and not independent_course %}
 
     {% a1_next_day_action request.user daily_steps next_day_available as next_day_action %}
 

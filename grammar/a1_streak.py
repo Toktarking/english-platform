@@ -14,6 +14,11 @@ def completed_plan_maps(user_ids, today):
         for event in events:
             completion_dates[(uid, event['key'])] = event['day']
         plan_dates[uid] = a1_week_history.credited_dates(uid, today, events=events)
+    from grammar.models import IndependentDailyPlan
+    for uid, date in IndependentDailyPlan.objects.filter(
+        user_id__in=user_ids, date__lte=today, completed_at__isnull=False,
+    ).values_list("user_id", "date"):
+        plan_dates[uid].add(date)
     return plan_dates, completion_dates
 
 

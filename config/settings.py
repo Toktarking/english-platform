@@ -330,6 +330,12 @@ LOGGING = {
 
 # Keep disabled until Freedom Pay credentials
 # and production callback are tested.
+# Independent Grammar / Vocabulary pilot; comma-separated existing usernames.
+# Staff always have access. Empty by default for ordinary users.
+GRADIVO_INDEPENDENT_PILOT_USERS = os.environ.get("GRADIVO_INDEPENDENT_PILOT_USERS", "")
+# Enable new independent courses for all existing and new accounts on production.
+GRADIVO_INDEPENDENT_FOR_ALL = os.environ.get("GRADIVO_INDEPENDENT_FOR_ALL", "0").lower() in ("1", "true", "yes", "on")
+
 GRADIVO_PAYWALL_ENABLED = (
     os.environ.get(
         "GRADIVO_PAYWALL_ENABLED",

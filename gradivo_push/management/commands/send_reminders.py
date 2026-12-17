@@ -37,6 +37,12 @@ MESSAGES = {
 
 
 def remaining_steps(user, today):
+    from grammar import independent_daily
+    track = independent_daily.selected_track(user)
+    if track:
+        return independent_daily.remaining_steps(user, track, today)
+    if today in independent_daily.credited_dates(user, today):
+        return []
 
     snapshot = A1DailyPlanSnapshot.objects.filter(
         user=user,

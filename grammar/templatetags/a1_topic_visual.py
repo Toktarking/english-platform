@@ -917,6 +917,10 @@ def a1_topic_visual(
         module_id = 0
 
 
+    # A2 lesson numbers are not A1 topics. Do not use the A1 artwork by number.
+    if _value(step, "track", "") == "vocabulary_a2":
+        return _pack("WORDS", "A2", "default")
+
     # Vocabulary имеет точную карту 1–100.
 
     if (

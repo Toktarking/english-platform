@@ -29,6 +29,9 @@ from .models import (
     GrammarTopicAssessment,
 )
 
+from .independent_courses import independent_grammar_selected, independent_lesson_number, selected_track
+from .course_access import a1_module_for_grammar_order
+
 from .placement import (
     get_knowledge_summary,
     get_next_question,
@@ -391,7 +394,9 @@ def grammar_lesson(request, slug):
         already_completed = True
 
 
-    if not already_completed and not a1_local_chosen:
+    independent_selected = independent_grammar_selected(request, lesson)
+
+    if not already_completed and not a1_local_chosen and not independent_selected:
 
         required_step = (
             get_required_grammar_step(
@@ -580,6 +585,8 @@ def grammar_lesson(request, slug):
             "lesson": lesson,
             "progress": progress,
             "tester_mode": tester_mode,
+            "independent_grammar_selected": independent_selected,
+            "independent_lesson_number": independent_lesson_number(lesson.order) if independent_selected else None,
             "sections": sections,
             "exercises": exercises,
 
@@ -870,7 +877,7 @@ def grammar_final_test(
         )
         ==
         lesson.slug
-    )
+    ) or independent_grammar_selected(request, lesson)
 
     if (
         progress.status
@@ -917,6 +924,11 @@ def grammar_final_test(
 
             "final_test_exercises":
                 final_test_exercises,
+            "independent_grammar_home": selected_track(request.user) == "grammar",
+            "independent_grammar_extension": (
+                independent_grammar_selected(request, lesson)
+                and a1_module_for_grammar_order(lesson.order) is None
+            ),
         },
     )
 
@@ -1096,9 +1108,16 @@ def complete_lesson(request, slug):
         ]
     )
 
+    # Independent extension lessons are not part of the current A1 plan.
+    # Keep the old daily-plan and financial flow for original A1 topics.
+    independent_extension = (
+        independent_grammar_selected(request, lesson)
+        and a1_module_for_grammar_order(lesson.order) is None
+    )
+
     # Grammar day counts only when ALL
     # scheduled Grammar tasks are completed.
-    if passed:
+    if passed and not independent_extension:
 
         update_grammar_daily_progress(
             request.user
@@ -1151,6 +1170,12 @@ def complete_lesson(request, slug):
         "wrong_results":
             wrong_results,
     }
+
+    if passed and independent_extension:
+        request.session.pop(_review_session_key(lesson), None)
+        if selected_track(request.user) == "grammar":
+            return redirect("a1_app_home")
+        return redirect(reverse("independent_courses") + "?tab=grammar")
 
     # A1 после успешного завершения возвращаем
     # в единый Gradivo learning flow.

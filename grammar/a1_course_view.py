@@ -122,6 +122,9 @@ def _module_steps(vocab, grammar, studied, mastered, lessons, done_grammar, voca
 
 @login_required
 def a1_course(request):
+    from grammar.independent_courses import selected_track
+    if selected_track(request.user):
+        return redirect("independent_courses")
     data = curriculum()
     studied, mastered, originals, done_grammar, vocab_completed = _progress(request.user, data)
 
@@ -168,7 +171,9 @@ def a1_course(request):
     else:
         recommended_url = reverse("a1_course")
         recommended_label = "Все уроки A1 завершены!"
+    from grammar.independent_courses import is_independent_pilot
     return render(request, "grammar/a1_course.html", {
+        "independent_pilot": is_independent_pilot(request.user),
         "tester_mode": tester_mode,
         "modules": modules,
         "word_studied": len(studied),

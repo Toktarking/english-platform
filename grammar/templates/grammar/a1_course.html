@@ -170,6 +170,19 @@
 
 </style>
 <div class="a1-wrap">
+{% if independent_pilot %}
+ <section style="margin:0 0 18px;padding:18px;border:1px solid #ddd6fe;border-radius:18px;background:#f7f5ff">
+  <h2 style="font-size:19px;margin:0 0 6px;color:#3f2a87">Самостоятельные курсы</h2>
+  <p style="margin:0 0 13px;color:#51486b;font-size:14px">Грамматика и словарь A1 / A2 — независимо друг от друга.</p>
+  <form method="post" action="{% url 'independent_course_select' %}" style="display:flex;gap:10px;flex-wrap:wrap">
+   {% csrf_token %}
+   <input type="hidden" name="return_to" value="plan">
+   <button type="submit" name="track" value="grammar" style="padding:11px 16px;border-radius:12px;background:#7851c8;color:#fff;border:1px solid #7851c8;font-weight:700;cursor:pointer">Grammar</button>
+   <button type="submit" name="track" value="vocabulary_a1" style="padding:11px 16px;border-radius:12px;background:#fff;color:#5435a0;border:1px solid #c4b5fd;font-weight:700;cursor:pointer">Vocabulary A1</button>
+   <button type="submit" name="track" value="vocabulary_a2" style="padding:11px 16px;border-radius:12px;background:#fff;color:#5435a0;border:1px solid #c4b5fd;font-weight:700;cursor:pointer">Vocabulary A2</button>
+  </form>
+ </section>
+{% endif %}
 {% a1_module1_practice request.user as module1_practice %}
 
  <div class="a1-section-head">

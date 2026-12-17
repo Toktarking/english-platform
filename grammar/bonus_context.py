@@ -187,6 +187,18 @@ def _get_a1_day_progress(
     try:
 
         from django.utils import timezone
+        from grammar import independent_daily
+
+        track = independent_daily.selected_track(request.user)
+        if track:
+            _, plan, row = independent_daily.daily_state(request.user, track)
+            completed = int(bool(plan and plan.completed_at))
+            return {
+                "day_progress_percent": completed * 100,
+                "day_completed_steps": completed,
+                "day_total_steps": int(bool(plan or row)),
+                "learning_day": plan.sequence_number if plan else (row["number"] if row else 0),
+            }
 
         from grammar import (
             a1_week_history,

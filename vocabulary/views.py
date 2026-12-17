@@ -4191,7 +4191,10 @@ def lesson_detail(
                 word_count - 1,
             )
 
+    from grammar.independent_courses import is_independent_pilot
     context = {
+        "independent_vocab": lesson.group.level.code.upper() == "A2" and is_independent_pilot(request.user),
+        "independent_vocab_home": lesson.group.level.code.upper() == "A2" and _independent_vocab_home(request.user),
         "level":
             lesson.group.level,
 
@@ -4441,6 +4444,16 @@ def clean_context_wrong_options(
 # =========================================================
 # LESSON PRACTICE UNLOCKS
 # =========================================================
+
+
+def _independent_vocab_home(user):
+    from grammar.independent_courses import selected_track
+    return selected_track(user) == "vocabulary_a2"
+
+
+def _independent_vocab_pilot(user):
+    from grammar.independent_courses import is_independent_pilot
+    return is_independent_pilot(user)
 
 
 def get_unlocked_lesson_stage_count(
@@ -4792,6 +4805,8 @@ def lesson_practice(
         request,
         "vocabulary/practice.html",
         {
+            "independent_vocab": level.code.upper() == "A2" and _independent_vocab_pilot(request.user),
+            "independent_vocab_home": level.code.upper() == "A2" and _independent_vocab_home(request.user),
             "lesson":
                 lesson,
 

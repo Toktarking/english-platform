@@ -1,0 +1,37 @@
+{% extends "vocabulary/base.html" %}
+{% block title %}Профиль · Gradivo{% endblock %}
+{% block content %}
+{% include "grammar/a1_portal_styles.html" %}
+<section class="portal">
+ <h1 class="portal-heading">Мой прогресс</h1>
+ <article class="portal-panel portal-profile-intro">
+  <div class="portal-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+  <div class="portal-profile-name">{{ request.user.username }}</div>
+  <form method="post" action="{% url 'logout' %}" style="max-width:260px;margin:18px auto 0">
+   {% csrf_token %}<button class="portal-logout" type="submit">Выйти из аккаунта</button>
+  </form>
+ </article>
+ <article class="portal-panel">
+  <div class="portal-streak"><div class="portal-fire">🔥</div><div><div class="portal-streak-count">{{ streak }}</div><div class="portal-soft">дней подряд с выполненным планом</div></div></div>
+  <h2 class="portal-title" style="margin-top:20px">Эта неделя</h2>
+  <div class="portal-week" aria-label="Дни недели">
+   {% for d in week_days %}
+    <div class="portal-day {% if d.today %}today{% endif %}">
+     <span>{{ d.label }}</span><span aria-label="{% if d.active %}Выполнено{% else %}Не выполнено{% endif %}">{% if d.active %}✓{% else %}·{% endif %}</span>
+    </div>
+   {% endfor %}
+  </div>
+  <p class="portal-soft">Для Streak достаточно одного полностью выполненного плана за день.</p>
+ </article>
+ <article class="portal-panel">
+  <h2 class="portal-title">Мои курсы</h2>
+  {% for item in tracks %}
+   <div style="display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eee">
+    <strong>{{ item.title }}</strong><span>{{ item.done }} / {{ item.total }}</span>
+   </div>
+  {% endfor %}
+ </article>
+ {% include "grammar/push_settings.html" %}
+</section>
+{% include "grammar/a1_bottom_menu.html" %}
+{% endblock %}

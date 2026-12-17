@@ -10,3 +10,4 @@ class GrammarConfig(AppConfig):
 
     def ready(self):
         from . import signals  # noqa: F401
+        from . import independent_daily  # noqa: F401

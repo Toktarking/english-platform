@@ -1,0 +1,161 @@
+{% extends "vocabulary/base.html" %}
+{% block title %}Учебный план · Gradivo{% endblock %}
+{% block content %}
+<style>
+.ic-wrap {max-width:850px;margin:18px auto 110px;padding:0 16px;color:#24203a}
+.ic-header {background:#352563;color:#fff;border-radius:23px;padding:24px}
+.ic-header h1 {margin:0 0 7px;font-size:clamp(25px,4vw,34px);color:#fff}
+.ic-header p {margin:0;font-size:14px;line-height:1.5;color:#eee9ff}
+.ic-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}
+.ic-tabs button {width:100%;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 5px;border:1px solid #e5def5;border-radius:12px;background:white;color:#6042a6;font-size:13px;font-weight:700;text-decoration:none}
+.ic-tabs button[aria-current="page"] {background:#7851c8;color:white;border-color:#7851c8}
+.ic-card {border:1px solid #e9e5f1;background:white;border-radius:18px;padding:19px;margin:12px 0}
+.ic-card h2 {margin:0 0 9px;font-size:20px}
+.ic-summary {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;color:#625a75;font-size:13px}
+.ic-track {border-radius:8px;background:#eeeaf7;height:9px;overflow:hidden;margin:11px 0}
+.ic-track span {display:block;background:#7851c8;height:100%;border-radius:8px;min-width:0}
+.ic-muted {font-size:13px;color:#635d76;line-height:1.5;margin:7px 0 0}
+.ic-cta,.ic-link {display:inline-flex;align-items:center;justify-content:center;background:#7851c8;color:white!important;text-decoration:none;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:750}
+.ic-cta {margin-top:12px;width:100%;border:0;cursor:pointer}
+.ic-vocab .ic-track span,.ic-vocab .ic-cta {background:#167c65}
+.ic-block {border:1px solid #e5e1ec;border-radius:14px;background:white;margin:11px 0}
+.ic-block summary {display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;padding:14px 16px;font-weight:750;list-style:none}
+.ic-block summary::-webkit-details-marker {display:none}
+.ic-block summary::after {content:"+";color:#7851c8;font-size:20px}
+.ic-block[open] summary::after {content:"−"}
+.ic-block small {display:block;font-weight:500;font-size:12px;color:#686078;margin-top:4px}
+.ic-rows {padding:0 12px 12px}
+.ic-row {display:flex;align-items:center;justify-content:space-between;gap:9px;border-top:1px solid #eeeaf4;padding:13px 3px}
+.ic-row-info {min-width:0;flex:1;font-size:14px;color:#302849;overflow-wrap:anywhere}
+.ic-label {font-weight:750}
+.ic-row.done .ic-label {color:#167c65}
+.ic-row .ic-link {flex-shrink:0;padding:8px 10px;font-size:12px}
+.ic-secondary {display:inline-flex;color:#6646b3!important;font-size:12px;font-weight:700;padding:9px 6px}
+.ic-actions {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.ic-status {font-size:12px;color:#686078;text-align:right}
+.ic-row:not(.done) .ic-label {color:#686078}
+.ic-group-practice {display:block;background:#f1edfb;color:#6142ab!important;border-radius:11px;text-decoration:none;padding:11px 12px;font-weight:700;font-size:13px;margin:9px 0 0;text-align:center}
+@media (min-width:901px) {
+ /* The base template already owns the main workspace and sidebar offset. */
+ .ic-wrap {width:100%;max-width:none;margin:0 0 60px;padding:0}
+}
+@media (max-width:520px) {
+ .ic-wrap {padding:0 12px;margin-top:12px}
+ .ic-header {padding:19px}
+ .ic-card {padding:15px}
+ .ic-row {gap:7px}
+ .ic-row .ic-link {padding:9px 7px}
+ .ic-row-info {font-size:13px}
+ .ic-tabs button {width:100%;cursor:pointer;font-family:inherit;font-size:12px}
+}
+</style>
+<section class="ic-wrap {% if tab != 'grammar' %}ic-vocab{% endif %}">
+ <header class="ic-header">
+  <h1>Твой учебный путь</h1>
+  <p>Грамматика и словарный запас — два независимых направления.</p>
+ </header>
+ <form method="post" action="{% url 'independent_course_select' %}" class="ic-tabs" aria-label="Выбор курса">
+  {% csrf_token %}
+  <input type="hidden" name="return_to" value="plan">
+  <button type="submit" name="track" value="grammar"{% if selected_track == 'grammar' %} aria-current="page"{% endif %}>Grammar</button>
+  <button type="submit" name="track" value="vocabulary_a1"{% if selected_track == 'vocabulary_a1' %} aria-current="page"{% endif %}>Vocabulary A1</button>
+  <button type="submit" name="track" value="vocabulary_a2"{% if selected_track == 'vocabulary_a2' %} aria-current="page"{% endif %}>Vocabulary A2</button>
+ </form>
+ <section class="ic-card">
+  {% if tab == selected_track %}
+   <p class="ic-muted">✓ Текущий курс: {{ track_title }}</p>
+   <a class="ic-cta" href="{% url 'a1_app_home' %}">Открыть план на сегодня</a>
+  {% else %}
+   <p class="ic-muted">Выбери этот курс, чтобы на главной отображался только его дневной план.</p>
+   <form method="post" action="{% url 'independent_course_select' %}">
+    {% csrf_token %}<input type="hidden" name="track" value="{{ tab }}">
+    <button class="ic-cta" type="submit">Выбрать {{ track_title }}</button>
+   </form>
+  {% endif %}
+ </section>
+ {% if tab == "grammar" %}
+  <section class="ic-card">
+   <h2>Grammar</h2>
+   <div class="ic-summary"><span>Пройдено: {{ done }} / {{ total }}</span><span>Доступно: {{ ready }}</span></div>
+   <div class="ic-track" role="progressbar" aria-label="Прогресс Grammar" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ progress_percent }}%"></span></div>
+   {% if next_row %}
+    <p class="ic-muted">Рекомендуем продолжить: {{ next_row.title }}</p>
+    <p class="ic-muted">Новые уроки открываются с главной страницы.</p>
+   {% elif done == total %}
+    <p class="ic-muted">Все темы курса завершены.</p>
+   {% else %}
+    <p class="ic-muted">Пока нет доступных незавершённых тем.</p>
+   {% endif %}
+  </section>
+  {% for block in grammar_blocks %}
+   <details class="ic-block"{% if block.open %} open{% endif %}>
+    <summary><span>{{ block.title }}<small>{{ block.done }} из {{ block.rows|length }}</small></span></summary>
+    <div class="ic-rows">
+     {% for item in block.rows %}
+      <div class="ic-row {% if item.completed %}done{% endif %}">
+       <div class="ic-row-info"><span class="ic-label">{{ item.number }}. {{ item.title }}</span>
+        <small>{% if item.completed %}Завершено{% elif item.started %}В процессе{% elif item.locked %}Доступ по курсу A1{% elif item.available %}{{ item.minutes }} мин{% else %}В подготовке{% endif %}</small>
+       </div>
+       {% if item.completed and item.url %}
+        <a class="ic-link" href="{{ item.url }}">Повторить</a>
+       {% elif item.locked %}<span class="ic-status">Закрыто</span>
+       {% elif not item.available %}<span class="ic-status">В подготовке</span>
+       {% elif item == next_row %}<span class="ic-status">С главной</span>
+       {% else %}<span class="ic-status">Закрыто</span>{% endif %}
+      </div>
+     {% endfor %}
+    </div>
+   </details>
+  {% endfor %}
+ {% else %}
+  <section class="ic-card">
+   <h2>{{ track_title }}</h2>
+   <div class="ic-summary"><span>Уроков: {{ done }} / {{ total }}</span><span>Слов начато: {{ word_studied }} / {{ word_total }}</span></div>
+   <div class="ic-track" role="progressbar" aria-label="Прогресс Vocabulary" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ progress_percent }}%"></span></div>
+   {% if next_row %}
+    <p class="ic-muted">Рекомендуем продолжить: урок {{ next_row.number }} · {{ next_row.count }} слов.</p>
+    <p class="ic-muted">Новые уроки открываются с главной страницы.</p>
+   {% elif total %}
+    <p class="ic-muted">Все словарные уроки завершены. Можно повторить слова или пройти закрепление групп.</p>
+   {% else %}
+    <p class="ic-muted">Уроки пока не загружены в базу. Обратись к администратору.</p>
+   {% endif %}
+  </section>
+  {% for group in vocabulary_groups %}
+   <details class="ic-block"{% if group.open %} open{% endif %}>
+    <summary><span>{{ group.title }}<small>{{ group.done }} из {{ group.rows|length }} уроков</small></span></summary>
+    <div class="ic-rows">
+     {% for item in group.rows %}
+      <div class="ic-row {% if item.completed %}done{% endif %}">
+       <div class="ic-row-info"><span class="ic-label">{{ item.number }}. {{ item.title }}</span>
+        <small>{{ item.count }} слов{% if item.completed %} · Завершено{% elif item.cards_done %} · Карточки пройдены{% endif %}</small>
+       </div>
+       <div class="ic-actions">
+        {% if item.completed and item.study_url and item.practice_url %}
+         <a class="ic-secondary" href="{{ item.study_url }}">Карточки</a>
+         <a class="ic-link" href="{{ item.practice_url }}">Практика</a>
+        {% elif item.locked %}<span class="ic-status">Закрыто</span>
+        {% elif not item.available %}<span class="ic-status">В подготовке</span>
+        {% elif item == next_row %}<span class="ic-status">С главной</span>
+        {% else %}<span class="ic-status">Закрыто</span>{% endif %}
+       </div>
+      </div>
+     {% endfor %}
+     {% if group.practice_url %}{% if group.done == group.rows|length or group.practice_done %}
+      <a class="ic-group-practice" href="{{ group.practice_url }}">Закрепление группы{% if group.practice_done %} · пройдено{% endif %}</a>
+     {% else %}
+      <p class="ic-muted">Закрепление группы откроется после словарных уроков.</p>
+     {% endif %}{% endif %}
+    </div>
+   </details>
+  {% endfor %}
+ {% endif %}
+ {% if not independent_all_users %}
+ <form action="{% url 'independent_course_select' %}" method="post" style="text-align:center;margin:20px 0">
+  {% csrf_token %}<input type="hidden" name="track" value="legacy">
+  <button type="submit" style="background:none;border:0;color:#6d6380;text-decoration:underline;cursor:pointer">Вернуться к совместному плану A1</button>
+ </form>
+ {% endif %}
+</section>
+{% include "grammar/a1_bottom_menu.html" %}
+{% endblock %}

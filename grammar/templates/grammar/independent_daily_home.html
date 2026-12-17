@@ -1,0 +1,78 @@
+{% extends "vocabulary/base.html" %}
+{% block title %}Главная · Gradivo{% endblock %}
+{% block content %}
+{% include "grammar/a1_portal_styles.html" %}
+<style>
+.id-home{max-width:760px;margin:18px auto 110px;padding:0 14px;color:#2d2443}
+.id-hero{background:#3c286e;border-radius:22px;color:#fff;padding:23px;margin-bottom:16px}
+.id-hero h1{font-size:30px;margin:6px 0 12px;color:#fff}
+.id-hero small{color:#e8defa}
+.id-meter{height:8px;background:#ffffff35;border-radius:10px;overflow:hidden;margin:12px 0}
+.id-meter span{display:block;height:100%;background:#cfbaff;border-radius:10px}
+.id-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.id-top a{color:#fff;font-size:13px;text-decoration:underline}
+.id-streak{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff4e5;border-radius:16px;color:#873b0b;margin:15px 0}
+.id-streak strong{font-size:23px}
+.id-card{padding:22px;background:white;border-radius:20px;border:1px solid #e7e2f0;margin:12px 0}
+.id-card h2{font-size:21px;margin:0 0 12px;color:#30234b}
+.id-card h3{font-size:18px;margin:14px 0;color:#30234b}
+.id-caption{font-size:14px;line-height:1.5;color:#6d637e}
+.id-status{display:inline-block;font-size:13px;font-weight:700;color:#6744ae;background:#f2edfc;border-radius:10px;padding:7px 10px}
+.id-link{display:block;text-align:center;text-decoration:none;font-weight:750;color:white!important;background:#7851c8;padding:14px;border-radius:12px;margin-top:14px}
+.id-link.secondary{background:#f2edfa;color:#6242a6!important}
+.id-complete{background:#e9f8ef;color:#196d43;padding:13px;border-radius:12px;font-weight:750;margin:14px 0}
+.id-step{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #eeeaf5;font-size:14px}
+.id-step span:last-child{color:#6b6180}
+@media(max-width:520px){.id-hero,.id-card{padding:18px}.id-hero h1{font-size:27px}}
+</style>
+<main class="id-home">
+ <section class="id-hero">
+  <div class="id-top"><small>Текущий курс</small><a href="{% url 'independent_courses' %}">Учебный план</a></div>
+  <h1>{{ track_title }}</h1>
+  <div>Пройдено {{ done }} из {{ total }} уроков</div>
+  <div class="id-meter" role="progressbar" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ progress_percent }}%"></span></div>
+ </section>
+ <div class="id-streak"><span aria-hidden="true">🔥</span><strong>{{ streak }}</strong><span>дней подряд{% if streak_today %} · Сегодня засчитано{% endif %}</span></div>
+ <section class="id-card">
+  <h2>План на сегодня</h2>
+  <p class="id-caption">{{ today|date:"d.m.Y" }} · {% if track == "grammar" %}Одна грамматическая тема{% else %}Один словарный урок и практика{% endif %}</p>
+  {% if plan_done %}
+   <div class="id-complete">✓ План выполнен</div>
+   <h3>Урок {{ plan.sequence_number }} · {{ plan.title }}</h3>
+   <p class="id-caption">Можно отдохнуть или продолжить обучение по своему желанию.</p>
+   <a class="id-link secondary" href="{% url 'independent_courses' %}">Другие уроки курса</a>
+  {% elif row %}
+   <span class="id-status">Учебный день {{ row.number }} из {{ total }}</span>
+   <h3>{{ row.title }}</h3>
+   {% if row.locked %}
+    <p class="id-caption">Для этого урока необходим доступ к курсу A1.</p>
+    <form method="post" action="{% url 'independent_course_select' %}">
+     {% csrf_token %}<input type="hidden" name="track" value="legacy">
+     <button class="id-link" type="submit" style="width:100%;border:0;cursor:pointer">Открыть совместный A1 для покупки</button>
+    </form>
+   {% elif not row.available %}
+    <p class="id-caption">Этот урок ещё готовится. Следующая тема откроется после его завершения.</p>
+   {% elif track == "grammar" %}
+    <p class="id-caption">Видеоурок и интерактивные задания{% if row.minutes %} · около {{ row.minutes }} мин{% endif %}</p>
+    <a class="id-link" href="{{ row.url }}">{% if row.started %}Продолжить урок{% else %}Начать урок{% endif %}</a>
+   {% else %}
+    <p class="id-caption">{{ row.count }} слов</p>
+    <div class="id-step"><span>Карточки</span><span>{% if row.cards_done %}✓ Готово{% else %}К изучению{% endif %}</span></div>
+    <div class="id-step"><span>Практика</span><span>{% if row.practice_done %}✓ Готово{% else %}Закрепление{% endif %}</span></div>
+    {% if row.cards_done %}
+     <a class="id-link" href="{{ row.practice_url }}">Продолжить практику</a>
+     <a class="id-link secondary" href="{{ row.study_url }}">Повторить карточки</a>
+    {% else %}
+     <a class="id-link" href="{{ row.study_url }}">Изучить слова</a>
+    {% endif %}
+   {% endif %}
+  {% elif total and done == total %}
+   <div class="id-complete">✓ Все уроки курса завершены</div>
+   <a class="id-link secondary" href="{% url 'independent_courses' %}">Повторить уроки</a>
+  {% else %}
+   <p class="id-caption">Урок пока недоступен.</p>
+  {% endif %}
+ </section>
+</main>
+{% include "grammar/a1_bottom_menu.html" %}
+{% endblock %}

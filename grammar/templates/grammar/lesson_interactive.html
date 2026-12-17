@@ -1017,15 +1017,18 @@
     {# A1_GRAMMAR_BACK_TO_HOME_V1 #}
     <a
         class="gi-back"
-        href="{% url 'a1_app_home' %}"
+        href="{% if independent_grammar_selected %}{% url 'independent_courses' %}?tab=grammar{% else %}{% url 'a1_app_home' %}{% endif %}"
     >
-        ← Назад на главную
+        ← {% if independent_grammar_selected %}К курсу грамматики{% else %}Назад на главную{% endif %}
     </a>
 
 
     <div class="gi-hero">
 
         <div class="gi-meta">
+            {% if independent_grammar_selected %}
+                Grammar · Lesson {{ independent_lesson_number }}
+            {% else %}
             {{ lesson.level }}
 
             · Lesson
@@ -1038,6 +1041,7 @@
                 {{ lesson.order }}
             {% endif %}
 
+            {% endif %}
             · ≈ {{ lesson.estimated_minutes }} мин
         </div>
 
@@ -1130,7 +1134,7 @@
 
             <a
                 class="gi-result-button"
-                href="{% if request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
+                href="{% if independent_grammar_selected %}{% url 'independent_courses' %}?tab=grammar{% elif request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
             >
                 Вернуться в сегодняшний план →
             </a>
@@ -1234,7 +1238,7 @@
 
             <a
                 class="gi-result-button"
-                href="{% if request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
+                href="{% if independent_grammar_selected %}{% url 'independent_courses' %}?tab=grammar{% elif request.session.a1_local_selected_grammar_slug == lesson.slug %}{% url 'a1_app_home' %}{% else %}{% url 'grammar:home' %}#study{% endif %}"
             >
                 Вернуться к плану на сегодня →
             </a>

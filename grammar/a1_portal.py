@@ -422,7 +422,8 @@ def _week_activity(user):
     from grammar.a1_streak import current_streak
 
     today = timezone.localdate()
-    dates = a1_week_history.credited_dates(user, today)
+    from grammar.independent_daily import credited_dates
+    dates = credited_dates(user, today)
     learning_dates = set(dates)
     recent_start = timezone.now() - timedelta(days=90)
     for model, field, extra in (
@@ -646,6 +647,10 @@ def _embedded_upgrade_context(
 # A1_WEEK_SCHEDULE_V2: calendar day is independent of advance completion.
 @login_required
 def home(request):
+    from grammar import independent_daily
+    track = independent_daily.selected_track(request.user)
+    if track:
+        return independent_daily.home(request, track)
     progress = _all_steps(request.user)
     days = _grammar_study_days(progress["steps"])
     today = timezone.localdate()
@@ -1058,6 +1063,10 @@ def rewards(request):
 
 @login_required
 def profile(request):
+    from grammar import independent_daily
+    track = independent_daily.selected_track(request.user)
+    if track or independent_daily.IndependentDailyPlan.objects.filter(user=request.user).exists():
+        return independent_daily.profile(request)
     progress = _all_steps(request.user)
     study_days = _grammar_study_days(progress["steps"])
     today = timezone.localdate()

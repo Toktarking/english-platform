@@ -17,7 +17,7 @@ from grammar.models import (
     Purchase,
     UserActivityDay,
 )
-from vocabulary.models import UserWordProgress
+from vocabulary.models import UserWordProgress, LessonPracticeProgress
 
 
 def _local_date(value):
@@ -41,6 +41,7 @@ def _streak_maps(user_ids, today):
         (A1VocabularyPracticeProgress, 'updated_at', {}),
         (GrammarLessonProgress, 'updated_at', {'lesson__level': 'A1'}),
         (UserWordProgress, 'last_reviewed_at', {}),
+        (LessonPracticeProgress, 'updated_at', {'lesson__group__level__code__iexact': 'A2'}),
     )
     for model, field, extra in sources:
         for uid, moment in model.objects.filter(
@@ -145,6 +146,13 @@ def dashboard(request):
         user_id__in=user_ids,
         completed_at__date__range=(period_start, selected),
     ).values_list("user_id", "completed_at"))
+    a2_completed = LessonPracticeProgress.objects.filter(
+        user_id__in=user_ids, lesson__group__level__code__iexact="A2",
+        stage1_completed=True, stage2_completed=True, stage3_completed=True, stage4_completed=True,
+        completed_at__isnull=False,
+    )
+    vocab_events.extend(a2_completed.filter(completed_at__date__range=(period_start, selected))
+                        .values_list("user_id", "completed_at"))
     grammar_selected = [uid for uid, moment in grammar_events]
     vocab_selected = [uid for uid, moment in vocab_events]
     users_with_tasks = set(grammar_selected) | set(vocab_selected)
@@ -164,6 +172,7 @@ def dashboard(request):
         (GrammarLessonProgress, "updated_at", {"lesson__level": "A1"}),
         (A1VocabularyPracticeProgress, "updated_at", {}),
         (UserWordProgress, "last_reviewed_at", {}),
+        (LessonPracticeProgress, "updated_at", {"lesson__group__level__code__iexact": "A2"}),
     ):
         for uid, moment in model.objects.filter(
             user_id__in=user_ids,
@@ -221,6 +230,13 @@ def dashboard(request):
             plan_dates[snap.user_id].add(snap.date)
             learning_dates[snap.user_id].add(snap.date)
 
+    from grammar.models import IndependentDailyPlan
+    for uid, date in IndependentDailyPlan.objects.filter(
+        user_id__in=user_ids, date__range=(period_start, selected), completed_at__isnull=False,
+    ).values_list("user_id", "date"):
+        plan_dates[uid].add(date)
+        learning_dates[uid].add(date)
+
     daily_plan_done = len(plan_dates)
     new_learning = len(registered_ids & set(learning_dates))
 
@@ -277,6 +293,9 @@ def dashboard(request):
             flat=True,
         )
     ):
+        vocab_totals[user_id] += 1
+
+    for user_id in a2_completed.values_list("user_id", flat=True):
         vocab_totals[user_id] += 1
 
     selected_task_counts = defaultdict(int)

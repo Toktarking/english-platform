@@ -15,7 +15,7 @@ from grammar import gradivo_admin
 from grammar import payments as gradivo_payments
 from grammar import legal_pages as gradivo_legal
 from grammar import a1_course_view, a1_learning
-from grammar import dev_tools
+from grammar import dev_tools, independent_courses
 
 
 
@@ -166,6 +166,10 @@ urlpatterns = [
 
     # A1_PORTAL_ROUTES_20261123 (LOCAL ONLY; old routes unchanged)
     path("learn/", a1_portal.home, name="a1_app_home"),
+    path("learn/courses/", independent_courses.independent_courses, name="independent_courses"),
+    path("learn/courses/select/", independent_courses.independent_course_select, name="independent_course_select"),
+    path("learn/courses/grammar/<int:original_order>/", independent_courses.independent_grammar_open,
+         name="independent_grammar_open"),
 
     # A1_MODULE_COMPLETION_POPUP_ROUTE_V1
     path(

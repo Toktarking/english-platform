@@ -216,10 +216,12 @@ def unified_practice_page(
         level=level,
     )
 
+    from grammar.independent_courses import is_independent_pilot
     return render(
         request,
         "vocabulary/group_practice.html",
         {
+            "independent_vocab": level.code.upper() == "A2" and is_independent_pilot(request.user),
             "level":
                 level,
 
