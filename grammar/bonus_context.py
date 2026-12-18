@@ -192,11 +192,17 @@ def _get_a1_day_progress(
         track = independent_daily.selected_track(request.user)
         if track:
             _, plan, row = independent_daily.daily_state(request.user, track)
-            completed = int(bool(plan and plan.completed_at))
+            total = (1 if track == "grammar" else 2) if row else 0
+            if plan and plan.completed_at:
+                completed = total
+            elif row and track != "grammar":
+                completed = int(bool(row.get("cards_done"))) + int(bool(row.get("practice_done")))
+            else:
+                completed = 0
             return {
-                "day_progress_percent": completed * 100,
+                "day_progress_percent": round(100 * completed / total) if total else 0,
                 "day_completed_steps": completed,
-                "day_total_steps": int(bool(plan or row)),
+                "day_total_steps": total,
                 "learning_day": plan.sequence_number if plan else (row["number"] if row else 0),
             }
 

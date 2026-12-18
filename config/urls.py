@@ -58,6 +58,12 @@ urlpatterns = [
         name="qa_complete_practice",
     ),
 
+    path(
+        "_qa/complete/vocabulary-a2/<int:lesson_id>/",
+        dev_tools.complete_vocabulary_a2,
+        name="qa_complete_vocabulary_a2",
+    ),
+
     # GRADIVO_BONUS_POPUP_V1
     path(
         "bonus/<int:entry_id>/seen/",

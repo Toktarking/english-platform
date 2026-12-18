@@ -1,0 +1,13 @@
+{% if independent_vocab and request.user.is_active %}
+{% if request.user.username == "toktar343" or request.user.username == "toktarqa" %}
+<style>
+.gradivo-qa-a2 {position:fixed;right:18px;bottom:24px;z-index:99999;margin:0}
+.gradivo-qa-a2 button {appearance:none;border:0;min-height:46px;padding:0 18px;border-radius:14px;background:#191527;color:#fff;font-weight:750;cursor:pointer;box-shadow:0 6px 20px rgba(25,21,39,.22)}
+@media(max-width:900px) {.gradivo-qa-a2 {right:12px;bottom:92px}.gradivo-qa-a2 button {min-height:42px;padding:0 14px;font-size:12px}}
+</style>
+<form class="gradivo-qa-a2" method="post" action="{% url 'qa_complete_vocabulary_a2' lesson.id %}" onsubmit="if (!confirm('Завершить карточки и практику этого урока A2 как пройденные?')) return false; this.querySelector('button').disabled = true; return true;">
+    {% csrf_token %}
+    <button type="submit">⚡ Завершить Vocabulary A2</button>
+</form>
+{% endif %}
+{% endif %}

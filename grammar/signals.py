@@ -189,3 +189,52 @@ def award_a1_practice_bonus(
             f"Practice {number}"
         ),
     )
+
+# GRADIVO_A2_LESSON_BONUS_V1
+# Award only when an A2 lesson becomes fully completed (cards and practice).
+# The stable lesson PK and existing award_bonus transaction prevent duplicates.
+from django.db.models.signals import pre_save
+from vocabulary.models import LessonStudyProgress, LessonPracticeProgress
+
+
+def _a2_bonus_ready(user_id, lesson_id):
+    return (
+        LessonStudyProgress.objects.filter(
+            user_id=user_id, lesson_id=lesson_id, is_finished=True,
+        ).exists()
+        and LessonPracticeProgress.objects.filter(
+            user_id=user_id, lesson_id=lesson_id,
+            completed_at__isnull=False, stage1_completed=True,
+            stage2_completed=True, stage3_completed=True, stage4_completed=True,
+        ).exists()
+    )
+
+
+@receiver(pre_save, sender=LessonStudyProgress, dispatch_uid="a2_bonus_before_cards")
+@receiver(pre_save, sender=LessonPracticeProgress, dispatch_uid="a2_bonus_before_practice")
+def _a2_bonus_before_save(sender, instance, raw=False, **kwargs):
+    instance._gradivo_a2_was_complete = True
+    if raw or instance.lesson.group.level.code.upper() != "A2":
+        return
+    # Do not treat an ordinary save of an old completed lesson as new credit.
+    instance._gradivo_a2_was_complete = _a2_bonus_ready(instance.user_id, instance.lesson_id)
+
+
+@receiver(post_save, sender=LessonStudyProgress, dispatch_uid="a2_bonus_after_cards")
+@receiver(post_save, sender=LessonPracticeProgress, dispatch_uid="a2_bonus_after_practice")
+def _award_a2_lesson_bonus(sender, instance, raw=False, **kwargs):
+    if raw or getattr(instance, "_gradivo_a2_was_complete", True):
+        return
+    if instance.lesson.group.level.code.upper() != "A2":
+        return
+    if not _a2_bonus_ready(instance.user_id, instance.lesson_id):
+        return
+    lesson = instance.lesson
+    number = lesson.global_number or lesson.number
+    award_bonus(
+        user=instance.user,
+        amount=VOCABULARY_BONUS,
+        source_type="vocabulary",
+        source_key=f"a2:vocabulary:{lesson.pk}",
+        description=f"Vocabulary A2 · Урок {number}",
+    )

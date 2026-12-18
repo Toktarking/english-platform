@@ -298,3 +298,51 @@ def complete_practice(request, group_id):
     return redirect(
         "a1_app_home"
     )
+
+
+# TEMP_QA_COMPLETE_VOCABULARY_A2_V1
+@login_required
+@require_POST
+@transaction.atomic
+def complete_vocabulary_a2(request, lesson_id):
+    """Test shortcut: complete both cards and practice for this QA user only."""
+    _qa_only(request)
+    if not request.user.is_active:
+        raise Http404()
+
+    from vocabulary.models import (
+        VocabularyLesson, LessonStudyProgress, LessonPracticeProgress,
+    )
+
+    lesson = get_object_or_404(
+        VocabularyLesson.objects.select_related("group__level"),
+        pk=lesson_id, is_active=True,
+        group__level__code__iexact="A2", group__level__is_active=True,
+    )
+    count = lesson.words.filter(is_active=True).count()
+    if not count:
+        raise Http404()
+
+    now = timezone.now()
+    study, _ = LessonStudyProgress.objects.select_for_update().get_or_create(
+        user=request.user, lesson=lesson,
+    )
+    study.current_index = count - 1
+    study.max_seen_index = max(study.max_seen_index, count - 1)
+    study.is_finished = True
+    study.finished_at = study.finished_at or now
+    study.save()
+
+    practice, _ = LessonPracticeProgress.objects.select_for_update().get_or_create(
+        user=request.user, lesson=lesson,
+    )
+    practice.current_stage = LessonPracticeProgress.Stage.COMPLETED
+    practice.practice_state = {}
+    for i in range(1, 5):
+        setattr(practice, f"stage{i}_completed", True)
+    practice.first_opened_at = practice.first_opened_at or now
+    practice.last_opened_at = now
+    practice.completed_at = practice.completed_at or now
+    # Save normally: existing post_save handlers credit the assigned daily plan.
+    practice.save()
+    return redirect("a1_app_home")
