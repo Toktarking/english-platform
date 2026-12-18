@@ -362,3 +362,27 @@ def sync_a1_bonuses(
     )
 
     return wallet
+
+@transaction.atomic
+def sync_a2_practice_bonuses(user):
+    """Credit finished A2 groups once, including previously missed rewards."""
+    from vocabulary.models import UnifiedGroupPracticeSession
+
+    wallet, _ = BonusWallet.objects.get_or_create(user=user)
+    BonusWallet.objects.select_for_update().get(pk=wallet.pk)
+    sessions = UnifiedGroupPracticeSession.objects.filter(
+        user=user, group__level__code__iexact="A2", is_completed=True,
+    ).select_related("group").order_by("completed_at", "pk")
+    existing = set(BonusLedger.objects.filter(
+        wallet=wallet, source_key__startswith="a2:practice:",
+    ).values_list("source_key", flat=True))
+    for session in sessions:
+        key = f"a2:practice:{session.group_id}"
+        if key in existing:
+            continue
+        award_bonus(
+            user=user, amount=PRACTICE_BONUS, source_type="practice",
+            source_key=key,
+            description=f"Practice A2 · {session.group.name}",
+        )
+        existing.add(key)

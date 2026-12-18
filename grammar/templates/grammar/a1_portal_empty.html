@@ -5,7 +5,7 @@
 
 {% block content %}
 
-{% a1_reward_stage_count request.user as reward_stage_count %}
+
 
 <style>
 .portal-rewards {
@@ -176,10 +176,12 @@
     </div>
 
 
-    <article class="reward-card">
+    {% for reward in reward_tracks %}
+    {% with reward_stage_count=reward.count %}
+    <article class="reward-card" data-reward-level="{{ reward.code }}">
 
         <div class="reward-card-title">
-            Режимы обучения
+            Vocabulary {{ reward.code }} · Режимы обучения
         </div>
 
         <div class="reward-card-note">
@@ -364,7 +366,7 @@
 
             <div class="reward-next">
                 Следующая награда:
-                заверши Vocabulary Practice после Module 1,
+                заверши первый Practice курса {{ reward.code }},
                 чтобы открыть Spelling.
             </div>
 
@@ -372,7 +374,7 @@
 
             <div class="reward-next">
                 Следующая награда:
-                заверши Practice после Module 2,
+                заверши второй Practice курса {{ reward.code }},
                 чтобы открыть Context.
             </div>
 
@@ -380,7 +382,7 @@
 
             <div class="reward-next">
                 Следующая награда:
-                заверши Practice после Module 3,
+                заверши третий Practice курса {{ reward.code }},
                 чтобы открыть Listening.
             </div>
 
@@ -393,7 +395,8 @@
         {% endif %}
 
     </article>
-
+    {% endwith %}
+    {% endfor %}
 
     <article class="reward-card">
 

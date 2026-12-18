@@ -7,13 +7,14 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from grammar.independent_courses import (
-    TRACKS, selected_track, track_data, track_rows,
+    TRACKS, selected_track, track_data, track_rows, group_practice_key,
 )
 from grammar.models import (
     A1VocabularyPracticeProgress, GrammarLessonProgress,
     IndependentDailyPlan,
 )
-from vocabulary.models import LessonPracticeProgress, LessonStudyProgress
+from vocabulary.models import (LessonPracticeProgress, LessonStudyProgress,
+                               UnifiedGroupPracticeSession, VocabularyGroup)
 from grammar import a1_week_history
 
 
@@ -32,9 +33,22 @@ def daily_state(user, track, today=None, *, create=False):
     plan = IndependentDailyPlan.objects.filter(user=user, track=track, date=today).first()
     row = next((r for r in rows if r["key"] == plan.lesson_key), None) if plan else next(
         (r for r in rows if not r["completed"]), None)
+    # Old deployments could pin a later lesson while earlier Practice was optional.
+    # Reassign ONLY an unfinished plan if a missing prerequisite precedes it.
+    # Never replace an already credited day.
+    if plan and not plan.completed_at and row and create:
+        preceding = rows[:rows.index(row)]
+        if any(r.get("group_practice") and not r["completed"] for r in preceding):
+            candidate = next((r for r in preceding if not r["completed"]), None)
+            if candidate:
+                IndependentDailyPlan.objects.filter(pk=plan.pk, completed_at__isnull=True).update(
+                    lesson_key=candidate["key"], sequence_number=candidate["sequence_number"],
+                    title=candidate["title"])
+                plan.refresh_from_db()
+                row = next((r for r in rows if r["key"] == plan.lesson_key), None)
     if not plan and create and row and row["available"] and not row["locked"]:
         plan, _ = IndependentDailyPlan.objects.get_or_create(user=user, track=track, date=today,
-            defaults={"lesson_key": row["key"], "sequence_number": row["number"], "title": row["title"]})
+            defaults={"lesson_key": row["key"], "sequence_number": row["sequence_number"], "title": row["title"]})
         row = next((r for r in rows if r["key"] == plan.lesson_key), None)
     return data, plan, row
 
@@ -96,19 +110,55 @@ def a2_cards_completed(sender, instance, raw=False, **kwargs):
         record_completion(instance.user_id, TRACKS.VOCABULARY_A2, instance.lesson_id, timezone.now())
 
 
+@receiver(post_save, sender=UnifiedGroupPracticeSession, dispatch_uid="independent_group_practice_daily_v1")
+def group_practice_completed(sender, instance, raw=False, **kwargs):
+    if raw or not instance.is_completed or not instance.completed_at:
+        return
+    code = instance.group.level.code.upper()
+    if code == "A2":
+        track, practice_id = TRACKS.VOCABULARY_A2, instance.group_id
+    elif code == "A1":
+        carriers = list(VocabularyGroup.objects.filter(level=instance.group.level)
+                        .order_by("order", "id").values_list("pk", flat=True))
+        if instance.group_id not in carriers:
+            return
+        practice_id = carriers.index(instance.group_id) + 1
+        if practice_id > 9:
+            return
+        track = TRACKS.VOCABULARY_A1
+    else:
+        return
+    record_completion(instance.user_id, track, group_practice_key(practice_id), instance.completed_at)
+
+
+def daily_step_counts(track, plan, row):
+    if not row:
+        return 0, 0
+    single = track == TRACKS.GRAMMAR or row.get("group_practice")
+    total = 1 if single else 2
+    if plan and plan.completed_at:
+        return total, total
+    if single:
+        return int(bool(row["completed"])), total
+    return int(bool(row.get("cards_done"))) + int(bool(row.get("practice_done"))), total
+
+
 def _dashboard_rows(data, track):
     """Adapt one curriculum to the existing Gradivo desktop/mobile cards."""
     groups = data.get("grammar_blocks", data.get("vocabulary_groups", []))
     is_grammar = track == TRACKS.GRAMMAR
     rows = []
+    track_rows(data)  # assign stable sequence positions to lessons and Practice
     for module_id, group in enumerate(groups, 1):
-        for row in group["rows"]:
+        items = group["rows"] + ([group["practice_row"]] if group.get("practice_row") else [])
+        for row in items:
+            group_practice = row.get("group_practice", False)
             url = row.get("url", "") if is_grammar else (
-                row.get("practice_url", "") if row.get("cards_done") else row.get("study_url", "")
+                row.get("practice_url", "") if group_practice or row.get("cards_done") else row.get("study_url", "")
             )
             rows.append({
                 **row,
-                "kind": "grammar" if is_grammar else "vocabulary",
+                "kind": "practice" if group_practice else ("grammar" if is_grammar else "vocabulary"),
                 "track": track,
                 "course_label": TRACKS(track).label,
                 "module_id": module_id,
@@ -141,18 +191,12 @@ def home(request, track):
         # Follow the next lesson visually, without changing today's target.
         start = max(0, min(index - 2, len(rows) - 5))
         upcoming_steps = rows[start:start + 5]
-        day_total = 1 if track == TRACKS.GRAMMAR else 2
-        if plan_done:
-            daily_done = day_total
-        elif track == TRACKS.GRAMMAR:
-            daily_done = 0
-        else:
-            daily_done = int(bool(row.get("cards_done"))) + int(bool(row.get("practice_done")))
+        daily_done, day_total = daily_step_counts(track, plan, row)
         day_percent = round(100 * daily_done / day_total)
     else:
         upcoming_steps = rows[-5:]
         day_total = daily_done = 0
-        day_percent = 100 if data["total"] and data["done"] == data["total"] else 0
+        day_percent = 100 if rows and all(item["completed"] for item in rows) else 0
 
     return render(request, "grammar/a1_portal_home.html", {
         "independent_course": True, "track": track, "track_title": TRACKS(track).label,
@@ -163,13 +207,13 @@ def home(request, track):
         "first_step": first_step, "hero_step": next_step or first_step,
         "daily_steps": [first_step] if first_step else [],
         "upcoming_steps": upcoming_steps, "next_step": next_step,
-        "learning_day": first_step["number"] if first_step else data["total"],
-        "learning_days_total": data["total"],
+        "learning_day": first_step["sequence_number"] if first_step else len(rows),
+        "learning_days_total": len(rows),
         "day_total": day_total, "done_in_day": daily_done, "day_percent": day_percent,
         "day_arc_total": 157.08, "day_arc_remaining": round(157.08 * (100-day_percent)/100, 2),
         "day_is_complete": plan_done, "next_day_available": False,
-        "course_complete": bool(data["total"] and data["done"] == data["total"]),
-        "progress_percent": round(data["done"] / data["total"] * 100) if data["total"] else 0,
+        "course_complete": bool(rows and all(item["completed"] for item in rows)),
+        "progress_percent": round(sum(bool(item["completed"]) for item in rows) / len(rows) * 100) if rows else 0,
     })
 
 
@@ -184,7 +228,8 @@ def profile(request):
     tracks = []
     for track in (TRACKS.GRAMMAR, TRACKS.VOCABULARY_A1, TRACKS.VOCABULARY_A2):
         data = track_data(request.user, track)
-        tracks.append({"title": TRACKS(track).label, "done": data["done"], "total": data["total"]})
+        tracks.append({"title": TRACKS(track).label, "done": data.get("task_done", data["done"]),
+                       "total": data.get("task_total", data["total"])})
     return render(request, "grammar/independent_profile.html", {
         "streak": current_streak(dates, today), "week_days": week_days,
         "tracks": tracks, "nav_active": "profile",

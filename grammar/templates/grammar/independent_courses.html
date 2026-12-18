@@ -110,13 +110,15 @@
  {% else %}
   <section class="ic-card">
    <h2>{{ track_title }}</h2>
-   <div class="ic-summary"><span>Уроков: {{ done }} / {{ total }}</span><span>Слов начато: {{ word_studied }} / {{ word_total }}</span></div>
+   <div class="ic-summary"><span>Уроков: {{ done }} / {{ total }} · Practice: {{ practice_done }} / {{ practice_total }}</span><span>Слов начато: {{ word_studied }} / {{ word_total }}</span></div>
    <div class="ic-track" role="progressbar" aria-label="Прогресс Vocabulary" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ progress_percent }}%"></span></div>
    {% if next_row %}
-    <p class="ic-muted">Рекомендуем продолжить: урок {{ next_row.number }} · {{ next_row.count }} слов.</p>
+    {% if next_row.group_practice %}
+    <p class="ic-muted">Следующее обязательное задание: Practice {{ next_row.number }} · закрепление группы.</p>
+    {% else %}<p class="ic-muted">Рекомендуем продолжить: урок {{ next_row.number }} · {{ next_row.count }} слов.</p>{% endif %}
     <p class="ic-muted">Новые уроки открываются с главной страницы.</p>
    {% elif total %}
-    <p class="ic-muted">Все словарные уроки завершены. Можно повторить слова или пройти закрепление групп.</p>
+    <p class="ic-muted">Все уроки и обязательные закрепления курса завершены. Можно повторить слова.</p>
    {% else %}
     <p class="ic-muted">Уроки пока не загружены в базу. Обратись к администратору.</p>
    {% endif %}
@@ -141,11 +143,16 @@
        </div>
       </div>
      {% endfor %}
-     {% if group.practice_url %}{% if group.done == group.rows|length or group.practice_done %}
-      <a class="ic-group-practice" href="{{ group.practice_url }}">Закрепление группы{% if group.practice_done %} · пройдено{% endif %}</a>
-     {% else %}
-      <p class="ic-muted">Закрепление группы откроется после словарных уроков.</p>
-     {% endif %}{% endif %}
+     {% if group.practice_row %}
+      <div class="ic-row {% if group.practice_done %}done{% endif %}">
+       <div class="ic-row-info"><span class="ic-label">Practice {{ group.practice_row.number }} · Закрепление группы</span>
+        <small>{% if group.practice_done %}Завершено{% else %}Обязательное задание перед следующей группой{% endif %}</small>
+       </div>
+       {% if group.practice_done and group.practice_url %}<a class="ic-link" href="{{ group.practice_url }}">Повторить</a>
+       {% elif group.practice_row == next_row and group.practice_row.available and not group.practice_row.locked %}<span class="ic-status">С главной</span>
+       {% else %}<span class="ic-status">Закрыто</span>{% endif %}
+      </div>
+     {% endif %}
     </div>
    </details>
   {% endfor %}

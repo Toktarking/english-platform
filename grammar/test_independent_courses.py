@@ -10,10 +10,12 @@ from grammar.models import GrammarExercise, GrammarLesson, GrammarLessonProgress
 from vocabulary.models import (
     LessonPracticeProgress, LessonStudyProgress, UserWordProgress, VocabularyGroup,
     VocabularyLesson, VocabularyLevel, VocabularyWord,
+    UnifiedGroupPracticeSession,
 )
 
 
 @override_settings(
+    GRADIVO_INDEPENDENT_FOR_ALL=False,
     GRADIVO_INDEPENDENT_PILOT_USERS="pilot",
     GRADIVO_PAYWALL_ENABLED=False,
     STORAGES={
@@ -104,6 +106,12 @@ class IndependentCoursesTests(TestCase):
         )
         response = self.client.get(reverse("independent_courses") + "?tab=vocabulary")
         self.assertEqual(response.context["done"], 1)
+        self.assertTrue(response.context["next_row"]["group_practice"])
+        UnifiedGroupPracticeSession.objects.create(
+            user=self.pilot, group=self.group,
+            phase="completed", is_completed=True,
+        )
+        response = self.client.get(reverse("independent_courses") + "?tab=vocabulary")
         self.assertIsNone(response.context["next_row"])
         self.assertContains(response, reverse("vocabulary:unified_group_practice", args=["A2", self.group.pk]))
         self.assertEqual(VocabularyWord.objects.get(pk=self.word.pk).lesson_id, self.lesson.pk)
@@ -114,12 +122,30 @@ class IndependentCoursesTests(TestCase):
         for route, args in [
             ("vocabulary:lesson_detail", ["A2", self.lesson.pk]),
             ("vocabulary:lesson_practice", ["A2", self.lesson.pk]),
-            ("vocabulary:unified_group_practice", ["A2", self.group.pk]),
         ]:
             response = self.client.get(reverse(route, args=args))
             self.assertEqual(response.status_code, 200, route)
             self.assertTrue(response.context["independent_vocab"])
             self.assertContains(response, target)
+
+        practice_url = reverse(
+            "vocabulary:unified_group_practice",
+            args=["A2", self.group.pk],
+        )
+        self.assertEqual(self.client.get(practice_url).status_code, 302)
+
+        LessonPracticeProgress.objects.update_or_create(
+            user=self.pilot, lesson=self.lesson,
+            defaults={
+                "stage1_completed": True,
+                "stage2_completed": True,
+                "stage3_completed": True,
+                "stage4_completed": True,
+            },
+        )
+        response = self.client.get(practice_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["independent_vocab"])
 
     def test_grammar_open_and_completion_return_to_independent_map(self):
         self.client.force_login(self.pilot)

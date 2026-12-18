@@ -238,6 +238,9 @@ def module_vocabulary_practice(
     request,
     module_number,
 ):
+    from grammar.independent_courses import TRACKS, group_practice_blocked
+    if module_number in A1_MODULE_VOCABULARY and group_practice_blocked(request.user, TRACKS.VOCABULARY_A1, module_number):
+        return redirect("a1_app_home")
 
     if (
         module_number

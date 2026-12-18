@@ -19,11 +19,13 @@ from grammar.test_independent_courses import IndependentCoursesTests as CourseFi
 from vocabulary.models import (
     VocabularyLevel, VocabularyGroup, VocabularyLesson, VocabularyWord,
     LessonStudyProgress, LessonPracticeProgress,
+    UnifiedGroupPracticeSession,
 )
 from gradivo_push.management.commands.send_reminders import remaining_steps
 
 
 @override_settings(
+    GRADIVO_INDEPENDENT_FOR_ALL=False,
     GRADIVO_INDEPENDENT_PILOT_USERS="pilot",
     GRADIVO_PAYWALL_ENABLED=False,
     STORAGES={
@@ -120,8 +122,8 @@ class DailyPlanTests(TestCase):
         # These are the real POST buttons on the study plan, not GET previews.
         for track, expected_total, expected_kind, topic, unexpected in (
             (TRACKS.GRAMMAR, 60, "grammar", "First grammar", "Приветствия и вежливость"),
-            (TRACKS.VOCABULARY_A1, 100, "vocabulary", "Приветствия и вежливость", "First grammar"),
-            (TRACKS.VOCABULARY_A2, 2, "vocabulary", "A2 words", "First grammar"),
+            (TRACKS.VOCABULARY_A1, 109, "vocabulary", "Приветствия и вежливость", "First grammar"),
+            (TRACKS.VOCABULARY_A2, 3, "vocabulary", "A2 words", "First grammar"),
         ):
             response = self.client.post(reverse("independent_course_select"),
                                         {"track": track, "return_to": "plan"}, follow=True)
@@ -141,7 +143,14 @@ class DailyPlanTests(TestCase):
             self.assertEqual(home.context["first_step"]["kind"], expected_kind)
             self.assertTrue(home.context["upcoming_steps"])
             self.assertTrue(all(item["track"] == track for item in home.context["upcoming_steps"]))
-            self.assertTrue(all(item["kind"] == expected_kind for item in home.context["upcoming_steps"]))
+            allowed_kinds = (
+                {"grammar"} if track == TRACKS.GRAMMAR
+                else {"vocabulary", "practice"}
+            )
+            self.assertTrue(all(
+                item["kind"] in allowed_kinds
+                for item in home.context["upcoming_steps"]
+            ))
             self.assertContains(home, "Ближайшие уроки")
             self.assertNotContains(home, "Один урок Grammar и все Vocabulary до следующей темы")
         self.assertFalse(A1DailyPlanSnapshot.objects.filter(user=self.user).exists())
@@ -310,6 +319,19 @@ class DailyPlanTests(TestCase):
                                  reverse("vocabulary:lesson_detail", args=["A2", self.v2_next.pk]))
                 self.assertEqual(response.context["hero_step"]["key"], self.v2_next.pk)
                 self.assertContains(response, "Пройти следующий урок", count=2)
+        self.assertEqual(response.context["next_step"]["kind"], "practice")
+        self.assertEqual(
+            response.context["next_step"]["url"],
+            reverse("vocabulary:unified_group_practice",
+                    args=["A2", self.v2.group_id]),
+        )
+        self.assertEqual(response.context["day_percent"], 100)
+        UnifiedGroupPracticeSession.objects.create(
+            user=self.user, group=self.v2.group,
+            phase="completed", is_completed=True,
+            completed_at=timezone.now(),
+        )
+        response = self.client.get(reverse("a1_app_home"))
         self.assertIsNone(response.context["next_step"])
         self.assertContains(response, "Все уроки курса пройдены!")
         self.assertNotContains(response, "Пройти следующий урок")

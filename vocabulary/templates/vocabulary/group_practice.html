@@ -1688,9 +1688,10 @@ Practice | {{ group.name }}
                     data.state.is_completed
                 ) {
 
-                    window.playSound(
-                        "victory"
-                    );
+                    // The bonus popup plays victory itself.
+                    if (!data.bonus || typeof window.showGradivoBonusPopup !== "function") {
+                        window.playSound("victory");
+                    }
 
                 }
 
@@ -2573,13 +2574,13 @@ Practice | {{ group.name }}
                 <div class="completed-actions">
 
                     <a
-                        href="{% if request.GET.a1_module %}{% url 'a1_app_home' %}?module_complete={{ request.GET.a1_module }}{% elif independent_vocab %}{% url 'independent_courses' %}?tab=vocabulary{% else %}{% url 'vocabulary:group_detail' level.code group.id %}{% endif %}"
+                        href="{% if request.GET.a1_module %}{% url 'a1_app_home' %}?module_complete={{ request.GET.a1_module }}{% elif independent_vocab %}{% url 'a1_app_home' %}{% else %}{% url 'vocabulary:group_detail' level.code group.id %}{% endif %}"
                         class="group-button"
                     >
                         {% if request.GET.a1_module %}
                             Завершить Module {{ request.GET.a1_module }} →
                         {% else %}
-                            Back to group
+                            {% if independent_vocab %}Продолжить обучение →{% else %}Back to group{% endif %}
                         {% endif %}
                     </a>
 
@@ -2994,7 +2995,7 @@ Practice | {{ group.name }}
     class="gradivo-qa-complete"
     method="post"
     action="{% url 'qa_complete_practice' group.id %}"
-    onsubmit="if (!confirm('Завершить этот Practice как пройденный?')) return false; if (typeof window.playSound === 'function') window.playSound('victory'); const qaForm = this; const qaButton = qaForm.querySelector('button'); if (qaButton) qaButton.disabled = true; setTimeout(function () { qaForm.submit(); }, 550); return false;"
+    onsubmit="if (!confirm('Завершить этот Practice как пройденный?')) return false; const qaForm = this; const qaButton = qaForm.querySelector('button'); if (qaButton) qaButton.disabled = true; setTimeout(function () { qaForm.submit(); }, 550); return false;"
 >
     {% csrf_token %}
 

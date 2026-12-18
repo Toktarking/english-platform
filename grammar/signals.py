@@ -238,3 +238,13 @@ def _award_a2_lesson_bonus(sender, instance, raw=False, **kwargs):
         source_key=f"a2:vocabulary:{lesson.pk}",
         description=f"Vocabulary A2 · Урок {number}",
     )
+
+@receiver(post_save, sender=UnifiedGroupPracticeSession,
+          dispatch_uid="a2_group_practice_bonus_v1")
+def award_a2_group_practice_bonus(sender, instance, raw=False, **kwargs):
+    if raw or not instance.is_completed:
+        return
+    if instance.group.level.code.upper() != "A2":
+        return
+    from grammar.bonus import sync_a2_practice_bonuses
+    sync_a2_practice_bonuses(instance.user)

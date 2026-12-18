@@ -153,6 +153,10 @@ def _sanitize_practice_state(raw, allowed_ids):
 
 @login_required
 def vocabulary_cards(request, number):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    from django.shortcuts import redirect
+    if lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A1, number):
+        return redirect("a1_app_home")
     item, source = _item(number)
     words = _words(item)
     lesson, group, level = _info(item, source)
@@ -169,6 +173,10 @@ def vocabulary_cards(request, number):
 @login_required
 @require_POST
 def vocabulary_cards_progress(request, number):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    from django.shortcuts import redirect
+    if lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A1, number):
+        return JsonResponse({"success": False, "error": "Сначала заверши Practice предыдущей группы"}, status=403)
     item, _ = _item(number)
     words = _words(item)
     try:
@@ -297,6 +305,10 @@ def _get_a1_reward_stage_count(user):
 @login_required
 
 def vocabulary_practice(request, number):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    from django.shortcuts import redirect
+    if lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A1, number):
+        return redirect("a1_app_home")
     item, source = _item(number)
     words = _words(item)
     lesson, group, level = _info(item, source)
@@ -324,6 +336,10 @@ def vocabulary_practice(request, number):
 @require_POST
 @transaction.atomic
 def vocabulary_practice_progress(request, number):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    from django.shortcuts import redirect
+    if lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A1, number):
+        return JsonResponse({"success": False, "error": "Сначала заверши Practice предыдущей группы"}, status=403)
     item, _ = _item(number)
     words = _words(item)
     valid_ids = {w.id for w in words}

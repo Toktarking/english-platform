@@ -917,6 +917,9 @@ def a1_topic_visual(
         module_id = 0
 
 
+    if _value(step, "group_practice", False):
+        return _pack("PRACTICE", "REVIEW", "default")
+
     # A2 lesson numbers are not A1 topics. Do not use the A1 artwork by number.
     if _value(step, "track", "") == "vocabulary_a2":
         return _pack("WORDS", "A2", "default")

@@ -1056,8 +1056,30 @@ def balance(request):
 
 @login_required
 def rewards(request):
+    from grammar.bonus import sync_a2_practice_bonuses
+    from grammar.templatetags.a1_rewards import a1_reward_stage_count
+    from vocabulary.models import VocabularyLevel
+    from vocabulary.views import get_unlocked_lesson_stage_count
+
+    # Reconcile previously completed A2 groups for this user only.
+    sync_a2_practice_bonuses(request.user)
+    level = VocabularyLevel.objects.filter(code__iexact="A2", is_active=True).first()
+    a2_count = get_unlocked_lesson_stage_count(request.user, level) if level else 1
+    from grammar.independent_courses import TRACKS, selected_track
+
+    track = selected_track(request.user)
+    reward_tracks = [
+        {"code": "A1", "count": a1_reward_stage_count(request.user)},
+        {"code": "A2", "count": a2_count},
+    ]
+    if track == TRACKS.VOCABULARY_A1:
+        reward_tracks = [reward_tracks[0]]
+    elif track == TRACKS.VOCABULARY_A2:
+        reward_tracks = [reward_tracks[1]]
+
     return render(request, "grammar/a1_portal_empty.html", {
         "nav_active": "rewards", "page_title": "Награды",
+        "reward_tracks": reward_tracks,
     })
 
 

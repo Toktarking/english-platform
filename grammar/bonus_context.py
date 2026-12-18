@@ -119,10 +119,21 @@ def get_bonus_popup_payload(
         ):
             practice_number = None
 
+        if entry.source_key.startswith("a2:practice:"):
+            eyebrow = "PRACTICE A2 ЗАВЕРШЁН"
+            # A2 unlocks by the count of completed groups, not group ID/order.
+            practice_number = BonusLedger.objects.filter(
+                wallet=entry.wallet, entry_type=BonusLedger.Type.EARN,
+                source_key__startswith="a2:practice:", id__lte=entry.id,
+            ).count()
         if practice_number:
-            unlock = PRACTICE_UNLOCKS.get(
-                practice_number
-            )
+            unlock = PRACTICE_UNLOCKS.get(practice_number)
+            if unlock and entry.source_key.startswith("a2:practice:"):
+                unlock = {**unlock, "text": {
+                    1: "Теперь в Vocabulary A2 доступен режим Spelling.",
+                    2: "Теперь в Vocabulary A2 доступен режим Context.",
+                    3: "Теперь в Vocabulary A2 доступен режим Listening.",
+                }[practice_number]}
     elif entry.source_type == "grammar":
         icon = "✓"
         eyebrow = "GRAMMAR ЗАВЕРШЁН"
@@ -192,18 +203,12 @@ def _get_a1_day_progress(
         track = independent_daily.selected_track(request.user)
         if track:
             _, plan, row = independent_daily.daily_state(request.user, track)
-            total = (1 if track == "grammar" else 2) if row else 0
-            if plan and plan.completed_at:
-                completed = total
-            elif row and track != "grammar":
-                completed = int(bool(row.get("cards_done"))) + int(bool(row.get("practice_done")))
-            else:
-                completed = 0
+            completed, total = independent_daily.daily_step_counts(track, plan, row)
             return {
                 "day_progress_percent": round(100 * completed / total) if total else 0,
                 "day_completed_steps": completed,
                 "day_total_steps": total,
-                "learning_day": plan.sequence_number if plan else (row["number"] if row else 0),
+                "learning_day": row["sequence_number"] if row else 0,
             }
 
         from grammar import (

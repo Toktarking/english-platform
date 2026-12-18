@@ -235,6 +235,7 @@ def _vocabulary_data(user):
             continue
         group_rows.append({
             "title": group.name, "rows": rows, "done": sum(row["completed"] for row in rows),
+            "practice_id": group.pk,
             "practice_url": reverse("vocabulary:unified_group_practice", args=[group.level.code, group.pk]),
             "practice_done": group.pk in practiced_groups,
             "open": next_row in rows,
@@ -291,6 +292,7 @@ def _vocabulary_a1_data(user):
         unlocked = bool(rows and all(row["available"] and not row["locked"] for row in rows)
                         and module["id"] <= len(carriers))
         groups.append({"title": module["title"], "rows": rows,
+                       "practice_id": module["id"],
                        "done": sum(row["completed"] for row in rows), "open": next_row in rows,
                        "practice_url": reverse("a1_module_vocabulary_practice", args=[module["id"]]) if unlocked else "",
                        "practice_done": unlocked and carriers[module["id"] - 1] in practiced})
@@ -320,15 +322,87 @@ def track_data(user, track):
     if track == TRACKS.GRAMMAR:
         return _grammar_data(user)
     if track == TRACKS.VOCABULARY_A1:
-        return _vocabulary_a1_data(user)
+        return _with_group_practices(_vocabulary_a1_data(user))
     if track == TRACKS.VOCABULARY_A2:
-        return _vocabulary_data(user)
+        return _with_group_practices(_vocabulary_data(user))
     raise ValueError("Unknown independent course")
 
 
+# Reserve a positive key namespace for group Practice without changing existing
+# lesson IDs or the IndependentDailyPlan schema (32-bit positive integer safe).
+GROUP_PRACTICE_KEY_BASE = 1 << 30
+
+
+def group_practice_key(practice_id):
+    practice_id = int(practice_id)
+    if not 0 < practice_id < GROUP_PRACTICE_KEY_BASE:
+        raise ValueError("Invalid group Practice identifier")
+    return GROUP_PRACTICE_KEY_BASE + practice_id
+
+
+def _with_group_practices(data):
+    for number, group in enumerate(data["vocabulary_groups"], 1):
+        lessons = group["rows"]
+        if not lessons:
+            continue
+        if any(row["key"] >= GROUP_PRACTICE_KEY_BASE for row in lessons):
+            raise ValueError("Vocabulary lesson key overlaps group Practice namespace")
+        group["practice_row"] = {
+            "key": group_practice_key(group["practice_id"]),
+            "number": number,
+            "title": "Закрепление группы",
+            "group_practice": True,
+            "completed": bool(group["practice_done"]),
+            "available": bool(group["practice_url"]),
+            "locked": any(row["locked"] for row in lessons),
+            "practice_url": group["practice_url"],
+        }
+    rows = track_rows(data)
+    data["next_row"] = next((row for row in rows if not row["completed"]), None)
+    data["task_total"] = len(rows)
+    data["task_done"] = sum(bool(row["completed"]) for row in rows)
+    data["practice_total"] = sum(bool(row.get("group_practice")) for row in rows)
+    data["practice_done"] = sum(bool(row.get("group_practice") and row["completed"]) for row in rows)
+    for group in data["vocabulary_groups"]:
+        group["open"] = data["next_row"] in group["rows"] or (
+            data["next_row"] is not None and data["next_row"] == group.get("practice_row"))
+    return data
+
+
 def track_rows(data):
-    return [row for group in data.get("grammar_blocks", data.get("vocabulary_groups", []))
-            for row in group["rows"]]
+    rows = []
+    for group in data.get("grammar_blocks", data.get("vocabulary_groups", [])):
+        rows.extend(group["rows"])
+        if group.get("practice_row"):
+            rows.append(group["practice_row"])
+    for sequence, row in enumerate(rows, 1):
+        row["sequence_number"] = sequence
+    return rows
+
+
+def lesson_blocked_by_group_practice(user, track, key):
+    """Completed lessons can be repeated; a new group requires previous Practice."""
+    if not is_independent_pilot(user):
+        return False
+    pending = False
+    for row in track_rows(track_data(user, track)):
+        if row["key"] == key and not row.get("group_practice"):
+            return pending and not row["completed"]
+        if row.get("group_practice") and not row["completed"]:
+            pending = True
+    return False
+
+
+def group_practice_blocked(user, track, practice_id):
+    if not is_independent_pilot(user):
+        return False
+    key = group_practice_key(practice_id)
+    pending = False
+    for row in track_rows(track_data(user, track)):
+        if row["key"] == key:
+            return not row["completed"] and (pending or row["locked"] or not row["available"])
+        pending |= not row["completed"]
+    return True
 
 
 @login_required
@@ -364,7 +438,8 @@ def independent_courses(request):
         **data, "tab": tab, "selected_track": active, "track_title": TRACKS(tab).label,
         "independent_all_users": getattr(settings, "GRADIVO_INDEPENDENT_FOR_ALL", False),
         "nav_active": "study",
-        "progress_percent": round(data["done"] / data["total"] * 100) if data["total"] else 0,
+        "progress_percent": round(data.get("task_done", data["done"]) /
+                                  data.get("task_total", data["total"]) * 100) if data["total"] else 0,
     })
 
 

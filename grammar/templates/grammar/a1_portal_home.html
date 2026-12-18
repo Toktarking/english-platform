@@ -3136,7 +3136,7 @@
 
             <div class="gd-current-badge">
 
-                {% if independent_course and plan_done and next_step %}✓ План выполнен · Следующий урок{% elif independent_course and plan_done %}✓ План выполнен{% else %}Текущий урок{% endif %} ·
+                {% if independent_course and plan_done and next_step %}✓ План выполнен · {% if next_step.group_practice %}Следующий Practice{% else %}Следующий урок{% endif %}{% elif independent_course and plan_done %}✓ План выполнен{% else %}{% if hero.group_practice %}Обязательный Practice{% else %}Текущий урок{% endif %}{% endif %} ·
                 {% if independent_course %}{{ track_title }}{% else %}Module {{ hero.module_id }}{% endif %}
 
             </div>
@@ -3147,7 +3147,7 @@
                 {% if independent_course and plan_done and not next_step %}
                     Все уроки курса пройдены!
                 {% else %}
-                    {% if independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                    {% if hero.group_practice %}Practice{% elif independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
                     {{ hero.number }} · {{ hero.title }}
                 {% endif %}
 
@@ -3164,7 +3164,7 @@
             {% if independent_course and plan_done %}
                 {% if next_step %}
                     {% if next_step.url %}
-                    <a class="gd-current-button" href="{{ next_step.url }}">Пройти следующий урок →</a>
+                    <a class="gd-current-button" href="{{ next_step.url }}">{% if next_step.group_practice %}Пройти Practice →{% else %}Пройти следующий урок →{% endif %}</a>
                     {% elif next_step.locked %}
                     <form method="post" action="{% url 'independent_course_select' %}">
                       {% csrf_token %}<input type="hidden" name="track" value="legacy">
@@ -3191,7 +3191,7 @@
                 class="gd-current-button"
                 href="{{ hero.url }}"
             >
-                Продолжить урок →
+                {% if hero.group_practice %}Пройти Practice →{% else %}Продолжить урок →{% endif %}
             </a>
 
             {% else %}
@@ -3320,7 +3320,7 @@
 
                     <div class="gd-next-name">
 
-                        {% if independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                        {% if step.group_practice %}Practice{% elif independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
 
                         {{ step.number }}
                         ·
@@ -4159,7 +4159,7 @@
         <div class="gm4-current-copy">
 
             <div class="gm4-current-badge">
-                {% if independent_course and plan_done and next_step %}✓ План выполнен · Следующий урок{% elif independent_course and plan_done %}✓ План выполнен{% else %}Текущий урок{% endif %} · {% if independent_course %}{{ track_title }}{% else %}Module {{ hero.module_id }}{% endif %}
+                {% if independent_course and plan_done and next_step %}✓ План выполнен · {% if next_step.group_practice %}Следующий Practice{% else %}Следующий урок{% endif %}{% elif independent_course and plan_done %}✓ План выполнен{% else %}{% if hero.group_practice %}Обязательный Practice{% else %}Текущий урок{% endif %}{% endif %} · {% if independent_course %}{{ track_title }}{% else %}Module {{ hero.module_id }}{% endif %}
             </div>
 
 
@@ -4168,7 +4168,7 @@
                 {% if independent_course and plan_done and not next_step %}
                     Все уроки курса пройдены!
                 {% else %}
-                    {% if independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                    {% if hero.group_practice %}Practice{% elif independent_course %}{{ track_title }}{% elif hero.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
                     {{ hero.number }} · {{ hero.title }}
                 {% endif %}
 
@@ -4183,7 +4183,7 @@
             {% if independent_course and plan_done %}
                 {% if next_step %}
                     {% if next_step.url %}
-                    <a class="gm4-current-button" href="{{ next_step.url }}">Пройти следующий урок →</a>
+                    <a class="gm4-current-button" href="{{ next_step.url }}">{% if next_step.group_practice %}Пройти Practice →{% else %}Пройти следующий урок →{% endif %}</a>
                     {% elif next_step.locked %}
                     <form method="post" action="{% url 'independent_course_select' %}">
                       {% csrf_token %}<input type="hidden" name="track" value="legacy">
@@ -4210,7 +4210,7 @@
                 class="gm4-current-button"
                 href="{{ hero.url }}"
             >
-                Продолжить урок →
+                {% if hero.group_practice %}Пройти Practice →{% else %}Продолжить урок →{% endif %}
             </a>
 
             {% else %}
@@ -4321,7 +4321,7 @@
 
                     <div class="gm4-next-name">
 
-                        {% if independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
+                        {% if step.group_practice %}Practice{% elif independent_course %}{{ step.course_label }}{% elif step.kind == "grammar" %}Grammar{% else %}Vocabulary{% endif %}
 
                         {{ step.number }}
                         ·

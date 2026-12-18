@@ -4121,6 +4121,9 @@ def lesson_detail(
     level_code,
     lesson_id,
 ):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    if level_code.upper() == "A2" and lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A2, lesson_id):
+        return redirect("a1_app_home")
 
     # TRIAL_GATE_LESSON_DETAIL
     if (
@@ -4234,6 +4237,9 @@ def lesson_study_progress(
     request,
     lesson_id,
 ):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    if VocabularyLesson.objects.filter(pk=lesson_id, group__level__code__iexact="A2").exists() and lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A2, lesson_id):
+        return JsonResponse({"success": False, "error": "Сначала заверши Practice предыдущей группы"}, status=403)
 
     lesson = get_object_or_404(
         VocabularyLesson,
@@ -4488,6 +4494,9 @@ def lesson_practice(
     level_code,
     lesson_id,
 ):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    if level_code.upper() == "A2" and lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A2, lesson_id):
+        return redirect("a1_app_home")
 
     # TRIAL_GATE_LESSON_PRACTICE
     if (
@@ -7458,6 +7467,9 @@ def lesson_practice_progress(
     request,
     lesson_id,
 ):
+    from grammar.independent_courses import TRACKS, lesson_blocked_by_group_practice
+    if VocabularyLesson.objects.filter(pk=lesson_id, group__level__code__iexact="A2").exists() and lesson_blocked_by_group_practice(request.user, TRACKS.VOCABULARY_A2, lesson_id):
+        return JsonResponse({"success": False, "error": "Сначала заверши Practice предыдущей группы"}, status=403)
 
     # TRIAL_GATE_LESSON_PROGRESS
     if (

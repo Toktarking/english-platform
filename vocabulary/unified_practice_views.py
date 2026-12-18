@@ -189,6 +189,9 @@ def unified_practice_page(
     level_code,
     group_id,
 ):
+    from grammar.independent_courses import TRACKS, group_practice_blocked
+    if VocabularyGroup.objects.filter(pk=group_id, level__code__iexact="A2").exists() and group_practice_blocked(request.user, TRACKS.VOCABULARY_A2, group_id):
+        return redirect("a1_app_home")
 
     # TRIAL_GATE_UNIFIED_PAGE
     if (
@@ -249,6 +252,9 @@ def unified_practice_state(
     level_code,
     group_id,
 ):
+    from grammar.independent_courses import TRACKS, group_practice_blocked
+    if VocabularyGroup.objects.filter(pk=group_id, level__code__iexact="A2").exists() and group_practice_blocked(request.user, TRACKS.VOCABULARY_A2, group_id):
+        return JsonResponse({"success": False, "error": "Сначала заверши предыдущие уроки и Practice"}, status=403)
 
     # TRIAL_GATE_UNIFIED_STATE
     if (
@@ -346,6 +352,9 @@ def unified_practice_answer(
     request,
     group_id,
 ):
+    from grammar.independent_courses import TRACKS, group_practice_blocked
+    if VocabularyGroup.objects.filter(pk=group_id, level__code__iexact="A2").exists() and group_practice_blocked(request.user, TRACKS.VOCABULARY_A2, group_id):
+        return JsonResponse({"success": False, "error": "Сначала заверши предыдущие уроки и Practice"}, status=403)
 
     # TRIAL_GATE_UNIFIED_ANSWER
     if (
@@ -554,6 +563,15 @@ def unified_practice_answer(
             )
 
 
+        if session.is_completed and session.group.level.code.upper() == "A2":
+            from grammar.bonus_context import get_bonus_popup_payload
+            from grammar.bonus_context import _get_a1_day_progress
+            bonus = get_bonus_popup_payload(
+                request.user, source_key=f"a2:practice:{session.group_id}",
+            )
+            if bonus:
+                bonus.update(_get_a1_day_progress(request))
+
         # -------------------------------------------------
         # RESPONSE
         # -------------------------------------------------
@@ -572,6 +590,9 @@ def unified_practice_answer(
         }
 
         if bonus:
+            if "day_total_steps" not in bonus:
+                from grammar.bonus_context import _get_a1_day_progress
+                bonus.update(_get_a1_day_progress(request))
             payload["bonus"] = bonus
 
         return JsonResponse(
@@ -633,6 +654,9 @@ def unified_practice_restart(
     request,
     group_id,
 ):
+    from grammar.independent_courses import TRACKS, group_practice_blocked
+    if VocabularyGroup.objects.filter(pk=group_id, level__code__iexact="A2").exists() and group_practice_blocked(request.user, TRACKS.VOCABULARY_A2, group_id):
+        return JsonResponse({"success": False, "error": "Сначала заверши предыдущие уроки и Practice"}, status=403)
 
     # TRIAL_GATE_UNIFIED_RESTART
     if (
